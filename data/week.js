@@ -34,12 +34,4 @@ const WEEKS = [
     ] }
 ];
 
-// Fixed sessions, drawn on This week and on the calendar. Provisional until the PI confirms.
-//   { from: "YYYY-MM-DD", to: "YYYY-MM-DD", days: [0–6, Sunday = 0], t: { zh, en } }
-const SESSIONS = [
-  { from: "2027-01-02", to: "2027-01-30", days: [6], t: { zh: "週六課 09:00–15:00", en: "Saturday session 09:00–15:00" } },
-  { from: "2027-02-13", to: "2027-03-07", days: [6, 0], t: { zh: "訓練週末", en: "Training weekend" } },
-  { from: "2027-03-13", to: "2027-06-26", days: [6], t: { zh: "週六課 09:00–15:00", en: "Saturday session 09:00–15:00" } },
-  { from: "2027-07-01", to: "2027-08-10", days: [2, 4, 6], t: { zh: "暑假時段（二、四、六）", en: "Summer session (Tue, Thu, Sat)" } },
-  { from: "2027-08-14", to: "2027-10-23", days: [6], t: { zh: "週六課 09:00–15:00", en: "Saturday session 09:00–15:00" } }
-];
+// The fixed sessions (Saturday class, training weekends, summer days) moved to CAL_REPEATS in data/calendar.js.

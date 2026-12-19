@@ -1,0 +1,1347 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//GEMS Taiwan//iGEM 2027 Project Hub//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:GEMS iGEM 2027
+X-WR-TIMEZONE:Asia/Taipei
+REFRESH-INTERVAL;VALUE=DURATION:PT12H
+X-PUBLISHED-TTL:PT12H
+BEGIN:VEVENT
+UID:N00@gems-igem-2027-hub
+DTSTAMP:20261101T000000Z
+DTSTART;VALUE=DATE:20261125
+DTEND;VALUE=DATE:20261126
+SUMMARY:System ready
+DESCRIPTION:Milestone · Everyone\nTo pass: Drive\, Hub\, Roster\, calendar
+  and Handbook live\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calend
+ ar.html#N00
+CATEGORIES:Milestone
+URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N00
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:HW01@gems-igem-2027-hub
+DTSTAMP:20261101T000000Z
+DTSTART;VALUE=DATE:20261129
+DTEND;VALUE=DATE:20261130
+SUMMARY:Join the team Discord
+DESCRIPTION:Homework · Everyone\nhttps://timmy97-tw.github.io/GEMS-iGEM-20
+ 27-Hub/calendar.html#HW01
+CATEGORIES:Homework
+URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#HW01
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:HW02@gems-igem-2027-hub
+DTSTAMP:20261101T000000Z
+DTSTART;VALUE=DATE:20261129
+DTEND;VALUE=DATE:20261130
+SUMMARY:Your first reading card
+DESCRIPTION:Homework · Everyone\nhttps://timmy97-tw.github.io/GEMS-iGEM-20
+ 27-Hub/calendar.html#HW02
+CATEGORIES:Homework
+URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#HW02
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:N01@gems-igem-2027-hub
+DTSTAMP:20261101T000000Z
+DTSTART;VALUE=DATE:20261129
+DTEND;VALUE=DATE:20261130
+SUMMARY:Discord opens\, online topic research
+DESCRIPTION:Milestone · Everyone\nTo pass: Everyone joined\; each advisor 
+ has agreed their S1 named scope\nhttps://timmy97-tw.github.io/GEMS-iGEM-20
+ 27-Hub/calendar.html#N01
+CATEGORIES:Milestone
+URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N01
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:N01a@gems-igem-2027-hub
+DTSTAMP:20261101T000000Z
+DTSTART;VALUE=DATE:20261129
+DTEND;VALUE=DATE:20261130
+SUMMARY:Advisor term starts
+DESCRIPTION:Milestone · Everyone\nDate: 29 Nov\nThe day Discord opens\, ab
+ out four weeks before First Class. The term runs to the end of the Jambore
+ e.\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N01a
+CATEGORIES:Milestone
+URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N01a
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:HW03@gems-igem-2027-hub
+DTSTAMP:20261101T000000Z
+DTSTART;VALUE=DATE:20261226
+DTEND;VALUE=DATE:20261227
+SUMMARY:Prepare one minute on one of your reading cards
+DESCRIPTION:Homework · Everyone\nhttps://timmy97-tw.github.io/GEMS-iGEM-20
+ 27-Hub/calendar.html#HW03
+CATEGORIES:Homework
+URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#HW03
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:N02@gems-igem-2027-hub
+DTSTAMP:20261101T000000Z
+DTSTART;VALUE=DATE:20261226
+DTEND;VALUE=DATE:20261227
+SUMMARY:First Class 13:00–17:00
+DESCRIPTION:Milestone · Everyone\nTo pass: Everyone confirms the Handbook\
+ nFalls on a long weekend and some schools’ winter break. To be decided.\
+ nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N02
+CATEGORIES:Milestone
+URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N02
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:N03@gems-igem-2027-hub
+DTSTAMP:20261101T000000Z
+DTSTART;VALUE=DATE:20270102
+DTEND;VALUE=DATE:20270103
+SUMMARY:Topic funnel
+DESCRIPTION:Milestone · Everyone\nDate: Sat 2–23 Jan\nTo pass: One Topic
+  Card per topic\, comments in one table\nInstructors develop topics\; stud
+ ents may propose their own.\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-H
+ ub/calendar.html#N03
+CATEGORIES:Milestone
+URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N03
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:R-sat-1@2027-01-02@gems-igem-2027-hub
+DTSTAMP:20261101T000000Z
+DTSTART:20270102T010000Z
+DTEND:20270102T070000Z
+SUMMARY:Saturday class (provisional)
+DESCRIPTION:Class · Everyone\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-
+ Hub/calendar.html#R-sat-1@2027-01-02
+CATEGORIES:Class
+URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#R-sat-1@2
+ 027-01-02
+TRANSP:OPAQUE
+END:VEVENT
+BEGIN:VEVENT
+UID:R-sat-1@2027-01-09@gems-igem-2027-hub
+DTSTAMP:20261101T000000Z
+DTSTART:20270109T010000Z
+DTEND:20270109T070000Z
+SUMMARY:Saturday class (provisional)
+DESCRIPTION:Class · Everyone\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-
+ Hub/calendar.html#R-sat-1@2027-01-09
+CATEGORIES:Class
+URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#R-sat-1@2
+ 027-01-09
+TRANSP:OPAQUE
+END:VEVENT
+BEGIN:VEVENT
+UID:R-sat-1@2027-01-16@gems-igem-2027-hub
+DTSTAMP:20261101T000000Z
+DTSTART:20270116T010000Z
+DTEND:20270116T070000Z
+SUMMARY:Saturday class (provisional)
+DESCRIPTION:Class · Everyone\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-
+ Hub/calendar.html#R-sat-1@2027-01-16
+CATEGORIES:Class
+URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#R-sat-1@2
+ 027-01-16
+TRANSP:OPAQUE
+END:VEVENT
+BEGIN:VEVENT
+UID:HW04@gems-igem-2027-hub
+DTSTAMP:20261101T000000Z
+DTSTART;VALUE=DATE:20270123
+DTEND;VALUE=DATE:20270124
+SUMMARY:Proposing a topic? One Topic Card per topic
+DESCRIPTION:Homework · Everyone\nhttps://timmy97-tw.github.io/GEMS-iGEM-20
+ 27-Hub/calendar.html#HW04
+CATEGORIES:Homework
+URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#HW04
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:R-sat-1@2027-01-23@gems-igem-2027-hub
+DTSTAMP:20261101T000000Z
+DTSTART:20270123T010000Z
+DTEND:20270123T070000Z
+SUMMARY:Saturday class (provisional)
+DESCRIPTION:Class · Everyone\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-
+ Hub/calendar.html#R-sat-1@2027-01-23
+CATEGORIES:Class
+URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#R-sat-1@2
+ 027-01-23
+TRANSP:OPAQUE
+END:VEVENT
+BEGIN:VEVENT
+UID:N03e@gems-igem-2027-hub
+DTSTAMP:20261101T000000Z
+DTSTART;VALUE=DATE:20270128
+DTEND;VALUE=DATE:20270129
+SUMMARY:Stage I Early
+DESCRIPTION:iGEM deadline · Everyone\nDate: 28 Jan?\nTo pass: Optional\nht
+ tps://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N03e
+CATEGORIES:iGEM deadline
+URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N03e
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:N04@gems-igem-2027-hub
+DTSTAMP:20261101T000000Z
+DTSTART;VALUE=DATE:20270130
+DTEND;VALUE=DATE:20270131
+SUMMARY:PK and topic decision
+DESCRIPTION:Milestone · Everyone\nTo pass: Decision Record: reasons\, obje
+ ctions\, Plan B\, open scope\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-
+ Hub/calendar.html#N04
+CATEGORIES:Milestone
+URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N04
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:R-sat-1@2027-01-30@gems-igem-2027-hub
+DTSTAMP:20261101T000000Z
+DTSTART:20270130T010000Z
+DTEND:20270130T070000Z
+SUMMARY:Saturday class (provisional)
+DESCRIPTION:Class · Everyone\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-
+ Hub/calendar.html#R-sat-1@2027-01-30
+CATEGORIES:Class
+URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#R-sat-1@2
+ 027-01-30
+TRANSP:OPAQUE
+END:VEVENT
+BEGIN:VEVENT
+UID:N05@gems-igem-2027-hub
+DTSTAMP:20261101T000000Z
+DTSTART;VALUE=DATE:20270213
+DTEND;VALUE=DATE:20270214
+SUMMARY:Post-CNY intensive training
+DESCRIPTION:Milestone · Everyone\nDate: 13 Feb–7 Mar\nTo pass: Pass the 
+ safety exam to enter the lab\; grades go to Ops\nFour weekends in a row: W
+ etlab W1–W4\, Dry lab and HP alongside.\nhttps://timmy97-tw.github.io/GE
+ MS-iGEM-2027-Hub/calendar.html#N05
+CATEGORIES:Milestone
+URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N05
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:R-training@2027-02-13@gems-igem-2027-hub
+DTSTAMP:20261101T000000Z
+DTSTART;VALUE=DATE:20270213
+DTEND;VALUE=DATE:20270214
+SUMMARY:Training weekend (provisional)
+DESCRIPTION:Training · Everyone\nhttps://timmy97-tw.github.io/GEMS-iGEM-20
+ 27-Hub/calendar.html#R-training@2027-02-13
+CATEGORIES:Training
+URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#R-trainin
+ g@2027-02-13
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:R-training@2027-02-14@gems-igem-2027-hub
+DTSTAMP:20261101T000000Z
+DTSTART;VALUE=DATE:20270214
+DTEND;VALUE=DATE:20270215
+SUMMARY:Training weekend (provisional)
+DESCRIPTION:Training · Everyone\nhttps://timmy97-tw.github.io/GEMS-iGEM-20
+ 27-Hub/calendar.html#R-training@2027-02-14
+CATEGORIES:Training
+URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#R-trainin
+ g@2027-02-14
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:R-training@2027-02-20@gems-igem-2027-hub
+DTSTAMP:20261101T000000Z
+DTSTART;VALUE=DATE:20270220
+DTEND;VALUE=DATE:20270221
+SUMMARY:Training weekend (provisional)
+DESCRIPTION:Training · Everyone\nhttps://timmy97-tw.github.io/GEMS-iGEM-20
+ 27-Hub/calendar.html#R-training@2027-02-20
+CATEGORIES:Training
+URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#R-trainin
+ g@2027-02-20
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:R-training@2027-02-21@gems-igem-2027-hub
+DTSTAMP:20261101T000000Z
+DTSTART;VALUE=DATE:20270221
+DTEND;VALUE=DATE:20270222
+SUMMARY:Training weekend (provisional)
+DESCRIPTION:Training · Everyone\nhttps://timmy97-tw.github.io/GEMS-iGEM-20
+ 27-Hub/calendar.html#R-training@2027-02-21
+CATEGORIES:Training
+URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#R-trainin
+ g@2027-02-21
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:R-training@2027-02-27@gems-igem-2027-hub
+DTSTAMP:20261101T000000Z
+DTSTART;VALUE=DATE:20270227
+DTEND;VALUE=DATE:20270228
+SUMMARY:Training weekend (provisional)
+DESCRIPTION:Training · Everyone\nhttps://timmy97-tw.github.io/GEMS-iGEM-20
+ 27-Hub/calendar.html#R-training@2027-02-27
+CATEGORIES:Training
+URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#R-trainin
+ g@2027-02-27
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:R-training@2027-02-28@gems-igem-2027-hub
+DTSTAMP:20261101T000000Z
+DTSTART;VALUE=DATE:20270228
+DTEND;VALUE=DATE:20270301
+SUMMARY:Training weekend (provisional)
+DESCRIPTION:Training · Everyone\nhttps://timmy97-tw.github.io/GEMS-iGEM-20
+ 27-Hub/calendar.html#R-training@2027-02-28
+CATEGORIES:Training
+URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#R-trainin
+ g@2027-02-28
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:R-training@2027-03-06@gems-igem-2027-hub
+DTSTAMP:20261101T000000Z
+DTSTART;VALUE=DATE:20270306
+DTEND;VALUE=DATE:20270307
+SUMMARY:Training weekend (provisional)
+DESCRIPTION:Training · Everyone\nhttps://timmy97-tw.github.io/GEMS-iGEM-20
+ 27-Hub/calendar.html#R-training@2027-03-06
+CATEGORIES:Training
+URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#R-trainin
+ g@2027-03-06
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:R-training@2027-03-07@gems-igem-2027-hub
+DTSTAMP:20261101T000000Z
+DTSTART;VALUE=DATE:20270307
+DTEND;VALUE=DATE:20270308
+SUMMARY:Training weekend (provisional)
+DESCRIPTION:Training · Everyone\nhttps://timmy97-tw.github.io/GEMS-iGEM-20
+ 27-Hub/calendar.html#R-training@2027-03-07
+CATEGORIES:Training
+URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#R-trainin
+ g@2027-03-07
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:N06@gems-igem-2027-hub
+DTSTAMP:20261101T000000Z
+DTSTART;VALUE=DATE:20270310
+DTEND;VALUE=DATE:20270311
+SUMMARY:Phase I assessment and groups
+DESCRIPTION:Milestone · Everyone\nTo pass: Groups announced\, with feedbac
+ k\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N06
+CATEGORIES:Milestone
+URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N06
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:N07@gems-igem-2027-hub
+DTSTAMP:20261101T000000Z
+DTSTART;VALUE=DATE:20270313
+DTEND;VALUE=DATE:20270314
+SUMMARY:Task groups start\, scope gate
+DESCRIPTION:Milestone · Everyone\nTo pass: Open scope closed\; task leads 
+ named\; Roadmap v1\; SOPs active\; safety and inventory ready\nhttps://tim
+ my97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N07
+CATEGORIES:Milestone
+URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N07
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:R-sat-2@2027-03-13@gems-igem-2027-hub
+DTSTAMP:20261101T000000Z
+DTSTART:20270313T010000Z
+DTEND:20270313T070000Z
+SUMMARY:Saturday class (provisional)
+DESCRIPTION:Class · Everyone\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-
+ Hub/calendar.html#R-sat-2@2027-03-13
+CATEGORIES:Class
+URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#R-sat-2@2
+ 027-03-13
+TRANSP:OPAQUE
+END:VEVENT
+BEGIN:VEVENT
+UID:N08@gems-igem-2027-hub
+DTSTAMP:20261101T000000Z
+DTSTART;VALUE=DATE:20270318
+DTEND;VALUE=DATE:20270319
+SUMMARY:Stage I Regular
+DESCRIPTION:iGEM deadline · Everyone\nDate: 18 Mar?\nTo pass: Submitted\nh
+ ttps://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N08
+CATEGORIES:iGEM deadline
+URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N08
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:R-sat-2@2027-03-20@gems-igem-2027-hub
+DTSTAMP:20261101T000000Z
+DTSTART:20270320T010000Z
+DTEND:20270320T070000Z
+SUMMARY:Saturday class (provisional)
+DESCRIPTION:Class · Everyone\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-
+ Hub/calendar.html#R-sat-2@2027-03-20
+CATEGORIES:Class
+URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#R-sat-2@2
+ 027-03-20
+TRANSP:OPAQUE
+END:VEVENT
+BEGIN:VEVENT
+UID:N09@gems-igem-2027-hub
+DTSTAMP:20261101T000000Z
+DTSTART;VALUE=DATE:20270327
+DTEND;VALUE=DATE:20270328
+SUMMARY:Sequence design review
+DESCRIPTION:Milestone · Everyone\nTo pass: Each sequence has a Construct\,
+  designer and reviewer\; order list final\nhttps://timmy97-tw.github.io/GE
+ MS-iGEM-2027-Hub/calendar.html#N09
+CATEGORIES:Milestone
+URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N09
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:R-sat-2@2027-03-27@gems-igem-2027-hub
+DTSTAMP:20261101T000000Z
+DTSTART:20270327T010000Z
+DTEND:20270327T070000Z
+SUMMARY:Saturday class (provisional)
+DESCRIPTION:Class · Everyone\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-
+ Hub/calendar.html#R-sat-2@2027-03-27
+CATEGORIES:Class
+URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#R-sat-2@2
+ 027-03-27
+TRANSP:OPAQUE
+END:VEVENT
+BEGIN:VEVENT
+UID:N11@gems-igem-2027-hub
+DTSTAMP:20261101T000000Z
+DTSTART;VALUE=DATE:20270331
+DTEND;VALUE=DATE:20270401
+SUMMARY:Summer absence declarations (proposed)
+DESCRIPTION:Milestone · Everyone\nDate: End of Mar\nTo pass: Everyone repo
+ rts\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N11
+CATEGORIES:Milestone
+URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N11
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:N11a@gems-igem-2027-hub
+DTSTAMP:20261101T000000Z
+DTSTART;VALUE=DATE:20270331
+DTEND;VALUE=DATE:20270401
+SUMMARY:Stage 2 review
+DESCRIPTION:Milestone · Everyone\nDate: End of Mar\nUnder the consent form
+ ’s standard.\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.h
+ tml#N11a
+CATEGORIES:Milestone
+URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N11a
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:N10@gems-igem-2027-hub
+DTSTAMP:20261101T000000Z
+DTSTART;VALUE=DATE:20270401
+DTEND;VALUE=DATE:20270402
+SUMMARY:IDT orders open
+DESCRIPTION:Milestone · Everyone\nTo pass: Orders match Construct IDs\nhtt
+ ps://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N10
+CATEGORIES:Milestone
+URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N10
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:R-sat-2@2027-04-03@gems-igem-2027-hub
+DTSTAMP:20261101T000000Z
+DTSTART:20270403T010000Z
+DTEND:20270403T070000Z
+SUMMARY:Saturday class (provisional)
+DESCRIPTION:Class · Everyone\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-
+ Hub/calendar.html#R-sat-2@2027-04-03
+CATEGORIES:Class
+URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#R-sat-2@2
+ 027-04-03
+TRANSP:OPAQUE
+END:VEVENT
+BEGIN:VEVENT
+UID:R-sat-2@2027-04-10@gems-igem-2027-hub
+DTSTAMP:20261101T000000Z
+DTSTART:20270410T010000Z
+DTEND:20270410T070000Z
+SUMMARY:Saturday class (provisional)
+DESCRIPTION:Class · Everyone\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-
+ Hub/calendar.html#R-sat-2@2027-04-10
+CATEGORIES:Class
+URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#R-sat-2@2
+ 027-04-10
+TRANSP:OPAQUE
+END:VEVENT
+BEGIN:VEVENT
+UID:R-sat-2@2027-04-17@gems-igem-2027-hub
+DTSTAMP:20261101T000000Z
+DTSTART:20270417T010000Z
+DTEND:20270417T070000Z
+SUMMARY:Saturday class (provisional)
+DESCRIPTION:Class · Everyone\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-
+ Hub/calendar.html#R-sat-2@2027-04-17
+CATEGORIES:Class
+URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#R-sat-2@2
+ 027-04-17
+TRANSP:OPAQUE
+END:VEVENT
+BEGIN:VEVENT
+UID:N12@gems-igem-2027-hub
+DTSTAMP:20261101T000000Z
+DTSTART;VALUE=DATE:20270424
+DTEND;VALUE=DATE:20270425
+SUMMARY:Phase II practical assessment
+DESCRIPTION:Milestone · Everyone\nTo pass: Feedback to students\nDone befo
+ re AP and the junior high exam.\nhttps://timmy97-tw.github.io/GEMS-iGEM-20
+ 27-Hub/calendar.html#N12
+CATEGORIES:Milestone
+URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N12
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:R-sat-2@2027-04-24@gems-igem-2027-hub
+DTSTAMP:20261101T000000Z
+DTSTART:20270424T010000Z
+DTEND:20270424T070000Z
+SUMMARY:Saturday class (provisional)
+DESCRIPTION:Class · Everyone\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-
+ Hub/calendar.html#R-sat-2@2027-04-24
+CATEGORIES:Class
+URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#R-sat-2@2
+ 027-04-24
+TRANSP:OPAQUE
+END:VEVENT
+BEGIN:VEVENT
+UID:R-sat-2@2027-05-01@gems-igem-2027-hub
+DTSTAMP:20261101T000000Z
+DTSTART:20270501T010000Z
+DTEND:20270501T070000Z
+SUMMARY:Saturday class (provisional)
+DESCRIPTION:Class · Everyone\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-
+ Hub/calendar.html#R-sat-2@2027-05-01
+CATEGORIES:Class
+URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#R-sat-2@2
+ 027-05-01
+TRANSP:OPAQUE
+END:VEVENT
+BEGIN:VEVENT
+UID:R-sat-2@2027-05-08@gems-igem-2027-hub
+DTSTAMP:20261101T000000Z
+DTSTART:20270508T010000Z
+DTEND:20270508T070000Z
+SUMMARY:Saturday class (provisional)
+DESCRIPTION:Class · Everyone\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-
+ Hub/calendar.html#R-sat-2@2027-05-08
+CATEGORIES:Class
+URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#R-sat-2@2
+ 027-05-08
+TRANSP:OPAQUE
+END:VEVENT
+BEGIN:VEVENT
+UID:R-sat-2@2027-05-15@gems-igem-2027-hub
+DTSTAMP:20261101T000000Z
+DTSTART:20270515T010000Z
+DTEND:20270515T070000Z
+SUMMARY:Saturday class (provisional)
+DESCRIPTION:Class · Everyone\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-
+ Hub/calendar.html#R-sat-2@2027-05-15
+CATEGORIES:Class
+URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#R-sat-2@2
+ 027-05-15
+TRANSP:OPAQUE
+END:VEVENT
+BEGIN:VEVENT
+UID:N13@gems-igem-2027-hub
+DTSTAMP:20261101T000000Z
+DTSTART;VALUE=DATE:20270520
+DTEND;VALUE=DATE:20270521
+SUMMARY:Stage I Late
+DESCRIPTION:iGEM deadline · Everyone\nDate: 20 May?\nTo pass: Should not b
+ e needed\; insurance\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/cale
+ ndar.html#N13
+CATEGORIES:iGEM deadline
+URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N13
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:R-sat-2@2027-05-22@gems-igem-2027-hub
+DTSTAMP:20261101T000000Z
+DTSTART:20270522T010000Z
+DTEND:20270522T070000Z
+SUMMARY:Saturday class (provisional)
+DESCRIPTION:Class · Everyone\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-
+ Hub/calendar.html#R-sat-2@2027-05-22
+CATEGORIES:Class
+URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#R-sat-2@2
+ 027-05-22
+TRANSP:OPAQUE
+END:VEVENT
+BEGIN:VEVENT
+UID:R-sat-2@2027-05-29@gems-igem-2027-hub
+DTSTAMP:20261101T000000Z
+DTSTART:20270529T010000Z
+DTEND:20270529T070000Z
+SUMMARY:Saturday class (provisional)
+DESCRIPTION:Class · Everyone\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-
+ Hub/calendar.html#R-sat-2@2027-05-29
+CATEGORIES:Class
+URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#R-sat-2@2
+ 027-05-29
+TRANSP:OPAQUE
+END:VEVENT
+BEGIN:VEVENT
+UID:R-sat-2@2027-06-05@gems-igem-2027-hub
+DTSTAMP:20261101T000000Z
+DTSTART:20270605T010000Z
+DTEND:20270605T070000Z
+SUMMARY:Saturday class (provisional)
+DESCRIPTION:Class · Everyone\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-
+ Hub/calendar.html#R-sat-2@2027-06-05
+CATEGORIES:Class
+URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#R-sat-2@2
+ 027-06-05
+TRANSP:OPAQUE
+END:VEVENT
+BEGIN:VEVENT
+UID:R-sat-2@2027-06-12@gems-igem-2027-hub
+DTSTAMP:20261101T000000Z
+DTSTART:20270612T010000Z
+DTEND:20270612T070000Z
+SUMMARY:Saturday class (provisional)
+DESCRIPTION:Class · Everyone\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-
+ Hub/calendar.html#R-sat-2@2027-06-12
+CATEGORIES:Class
+URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#R-sat-2@2
+ 027-06-12
+TRANSP:OPAQUE
+END:VEVENT
+BEGIN:VEVENT
+UID:N14@gems-igem-2027-hub
+DTSTAMP:20261101T000000Z
+DTSTART;VALUE=DATE:20270615
+DTEND;VALUE=DATE:20270616
+SUMMARY:Wiki site and facts v1
+DESCRIPTION:Milestone · Everyone\nTo pass: Pages tab complete\, every page
+  has an owner\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.ht
+ ml#N14
+CATEGORIES:Milestone
+URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N14
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:N15@gems-igem-2027-hub
+DTSTAMP:20261101T000000Z
+DTSTART;VALUE=DATE:20270616
+DTEND;VALUE=DATE:20270617
+SUMMARY:Safety Form v1
+DESCRIPTION:iGEM deadline · Everyone\nDate: 16 Jun?\nTo pass: Submitted\nh
+ ttps://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N15
+CATEGORIES:iGEM deadline
+URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N15
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:N16@gems-igem-2027-hub
+DTSTAMP:20261101T000000Z
+DTSTART;VALUE=DATE:20270619
+DTEND;VALUE=DATE:20270620
+SUMMARY:Mid-year external review
+DESCRIPTION:Milestone · Everyone\nTo pass: Expert views go in Decisions\nh
+ ttps://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N16
+CATEGORIES:Milestone
+URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N16
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:R-sat-2@2027-06-19@gems-igem-2027-hub
+DTSTAMP:20261101T000000Z
+DTSTART:20270619T010000Z
+DTEND:20270619T070000Z
+SUMMARY:Saturday class (provisional)
+DESCRIPTION:Class · Everyone\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-
+ Hub/calendar.html#R-sat-2@2027-06-19
+CATEGORIES:Class
+URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#R-sat-2@2
+ 027-06-19
+TRANSP:OPAQUE
+END:VEVENT
+BEGIN:VEVENT
+UID:N17@gems-igem-2027-hub
+DTSTAMP:20261101T000000Z
+DTSTART;VALUE=DATE:20270626
+DTEND;VALUE=DATE:20270627
+SUMMARY:Stage 3 review
+DESCRIPTION:Milestone · Everyone\nA record shows practice changed. A Lead 
+ Advisor may be chosen afterwards\; no fixed number\, and it may stay empty
+ .\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N17
+CATEGORIES:Milestone
+URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N17
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:R-sat-2@2027-06-26@gems-igem-2027-hub
+DTSTAMP:20261101T000000Z
+DTSTART:20270626T010000Z
+DTEND:20270626T070000Z
+SUMMARY:Saturday class (provisional)
+DESCRIPTION:Class · Everyone\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-
+ Hub/calendar.html#R-sat-2@2027-06-26
+CATEGORIES:Class
+URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#R-sat-2@2
+ 027-06-26
+TRANSP:OPAQUE
+END:VEVENT
+BEGIN:VEVENT
+UID:N18@gems-igem-2027-hub
+DTSTAMP:20261101T000000Z
+DTSTART;VALUE=DATE:20270701
+DTEND;VALUE=DATE:20270702
+SUMMARY:Summer mandatory: Tue\, Thu\, Sat
+DESCRIPTION:Milestone · Everyone\nDate: 1 Jul–10 Aug\nTo pass: Weekly Ru
+ n result rate on target\n09–12 iGEM\, 13–17 team work.\nhttps://timmy9
+ 7-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N18
+CATEGORIES:Milestone
+URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N18
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:R-summer@2027-07-01@gems-igem-2027-hub
+DTSTAMP:20261101T000000Z
+DTSTART;VALUE=DATE:20270701
+DTEND;VALUE=DATE:20270702
+SUMMARY:Summer session (Tue\, Thu\, Sat) (provisional)
+DESCRIPTION:Class · Everyone\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-
+ Hub/calendar.html#R-summer@2027-07-01
+CATEGORIES:Class
+URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#R-summer@
+ 2027-07-01
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:R-summer@2027-07-03@gems-igem-2027-hub
+DTSTAMP:20261101T000000Z
+DTSTART;VALUE=DATE:20270703
+DTEND;VALUE=DATE:20270704
+SUMMARY:Summer session (Tue\, Thu\, Sat) (provisional)
+DESCRIPTION:Class · Everyone\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-
+ Hub/calendar.html#R-summer@2027-07-03
+CATEGORIES:Class
+URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#R-summer@
+ 2027-07-03
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:R-summer@2027-07-06@gems-igem-2027-hub
+DTSTAMP:20261101T000000Z
+DTSTART;VALUE=DATE:20270706
+DTEND;VALUE=DATE:20270707
+SUMMARY:Summer session (Tue\, Thu\, Sat) (provisional)
+DESCRIPTION:Class · Everyone\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-
+ Hub/calendar.html#R-summer@2027-07-06
+CATEGORIES:Class
+URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#R-summer@
+ 2027-07-06
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:R-summer@2027-07-08@gems-igem-2027-hub
+DTSTAMP:20261101T000000Z
+DTSTART;VALUE=DATE:20270708
+DTEND;VALUE=DATE:20270709
+SUMMARY:Summer session (Tue\, Thu\, Sat) (provisional)
+DESCRIPTION:Class · Everyone\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-
+ Hub/calendar.html#R-summer@2027-07-08
+CATEGORIES:Class
+URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#R-summer@
+ 2027-07-08
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:R-summer@2027-07-10@gems-igem-2027-hub
+DTSTAMP:20261101T000000Z
+DTSTART;VALUE=DATE:20270710
+DTEND;VALUE=DATE:20270711
+SUMMARY:Summer session (Tue\, Thu\, Sat) (provisional)
+DESCRIPTION:Class · Everyone\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-
+ Hub/calendar.html#R-summer@2027-07-10
+CATEGORIES:Class
+URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#R-summer@
+ 2027-07-10
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:R-summer@2027-07-13@gems-igem-2027-hub
+DTSTAMP:20261101T000000Z
+DTSTART;VALUE=DATE:20270713
+DTEND;VALUE=DATE:20270714
+SUMMARY:Summer session (Tue\, Thu\, Sat) (provisional)
+DESCRIPTION:Class · Everyone\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-
+ Hub/calendar.html#R-summer@2027-07-13
+CATEGORIES:Class
+URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#R-summer@
+ 2027-07-13
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:N19@gems-igem-2027-hub
+DTSTAMP:20261101T000000Z
+DTSTART;VALUE=DATE:20270715
+DTEND;VALUE=DATE:20270716
+SUMMARY:Stage II Finalization
+DESCRIPTION:iGEM deadline · Everyone\nDate: 15 Jul?\nTo pass: Submitted\nh
+ ttps://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N19
+CATEGORIES:iGEM deadline
+URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N19
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:R-summer@2027-07-15@gems-igem-2027-hub
+DTSTAMP:20261101T000000Z
+DTSTART;VALUE=DATE:20270715
+DTEND;VALUE=DATE:20270716
+SUMMARY:Summer session (Tue\, Thu\, Sat) (provisional)
+DESCRIPTION:Class · Everyone\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-
+ Hub/calendar.html#R-summer@2027-07-15
+CATEGORIES:Class
+URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#R-summer@
+ 2027-07-15
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:R-summer@2027-07-17@gems-igem-2027-hub
+DTSTAMP:20261101T000000Z
+DTSTART;VALUE=DATE:20270717
+DTEND;VALUE=DATE:20270718
+SUMMARY:Summer session (Tue\, Thu\, Sat) (provisional)
+DESCRIPTION:Class · Everyone\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-
+ Hub/calendar.html#R-summer@2027-07-17
+CATEGORIES:Class
+URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#R-summer@
+ 2027-07-17
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:R-summer@2027-07-20@gems-igem-2027-hub
+DTSTAMP:20261101T000000Z
+DTSTART;VALUE=DATE:20270720
+DTEND;VALUE=DATE:20270721
+SUMMARY:Summer session (Tue\, Thu\, Sat) (provisional)
+DESCRIPTION:Class · Everyone\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-
+ Hub/calendar.html#R-summer@2027-07-20
+CATEGORIES:Class
+URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#R-summer@
+ 2027-07-20
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:R-summer@2027-07-22@gems-igem-2027-hub
+DTSTAMP:20261101T000000Z
+DTSTART;VALUE=DATE:20270722
+DTEND;VALUE=DATE:20270723
+SUMMARY:Summer session (Tue\, Thu\, Sat) (provisional)
+DESCRIPTION:Class · Everyone\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-
+ Hub/calendar.html#R-summer@2027-07-22
+CATEGORIES:Class
+URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#R-summer@
+ 2027-07-22
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:R-summer@2027-07-24@gems-igem-2027-hub
+DTSTAMP:20261101T000000Z
+DTSTART;VALUE=DATE:20270724
+DTEND;VALUE=DATE:20270725
+SUMMARY:Summer session (Tue\, Thu\, Sat) (provisional)
+DESCRIPTION:Class · Everyone\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-
+ Hub/calendar.html#R-summer@2027-07-24
+CATEGORIES:Class
+URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#R-summer@
+ 2027-07-24
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:R-summer@2027-07-27@gems-igem-2027-hub
+DTSTAMP:20261101T000000Z
+DTSTART;VALUE=DATE:20270727
+DTEND;VALUE=DATE:20270728
+SUMMARY:Summer session (Tue\, Thu\, Sat) (provisional)
+DESCRIPTION:Class · Everyone\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-
+ Hub/calendar.html#R-summer@2027-07-27
+CATEGORIES:Class
+URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#R-summer@
+ 2027-07-27
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:N20@gems-igem-2027-hub
+DTSTAMP:20261101T000000Z
+DTSTART;VALUE=DATE:20270729
+DTEND;VALUE=DATE:20270730
+SUMMARY:Promotion Video
+DESCRIPTION:iGEM deadline · Everyone\nDate: 29 Jul?\nTo pass: Submitted\; 
+ image consent checked\nShot 6–18 Jul.\nhttps://timmy97-tw.github.io/GEMS
+ -iGEM-2027-Hub/calendar.html#N20
+CATEGORIES:iGEM deadline
+URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N20
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:R-summer@2027-07-29@gems-igem-2027-hub
+DTSTAMP:20261101T000000Z
+DTSTART;VALUE=DATE:20270729
+DTEND;VALUE=DATE:20270730
+SUMMARY:Summer session (Tue\, Thu\, Sat) (provisional)
+DESCRIPTION:Class · Everyone\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-
+ Hub/calendar.html#R-summer@2027-07-29
+CATEGORIES:Class
+URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#R-summer@
+ 2027-07-29
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:R-summer@2027-07-31@gems-igem-2027-hub
+DTSTAMP:20261101T000000Z
+DTSTART;VALUE=DATE:20270731
+DTEND;VALUE=DATE:20270801
+SUMMARY:Summer session (Tue\, Thu\, Sat) (provisional)
+DESCRIPTION:Class · Everyone\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-
+ Hub/calendar.html#R-summer@2027-07-31
+CATEGORIES:Class
+URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#R-summer@
+ 2027-07-31
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:R-summer@2027-08-03@gems-igem-2027-hub
+DTSTAMP:20261101T000000Z
+DTSTART;VALUE=DATE:20270803
+DTEND;VALUE=DATE:20270804
+SUMMARY:Summer session (Tue\, Thu\, Sat) (provisional)
+DESCRIPTION:Class · Everyone\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-
+ Hub/calendar.html#R-summer@2027-08-03
+CATEGORIES:Class
+URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#R-summer@
+ 2027-08-03
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:R-summer@2027-08-05@gems-igem-2027-hub
+DTSTAMP:20261101T000000Z
+DTSTART;VALUE=DATE:20270805
+DTEND;VALUE=DATE:20270806
+SUMMARY:Summer session (Tue\, Thu\, Sat) (provisional)
+DESCRIPTION:Class · Everyone\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-
+ Hub/calendar.html#R-summer@2027-08-05
+CATEGORIES:Class
+URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#R-summer@
+ 2027-08-05
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:R-summer@2027-08-07@gems-igem-2027-hub
+DTSTAMP:20261101T000000Z
+DTSTART;VALUE=DATE:20270807
+DTEND;VALUE=DATE:20270808
+SUMMARY:Summer session (Tue\, Thu\, Sat) (provisional)
+DESCRIPTION:Class · Everyone\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-
+ Hub/calendar.html#R-summer@2027-08-07
+CATEGORIES:Class
+URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#R-summer@
+ 2027-08-07
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:R-summer@2027-08-10@gems-igem-2027-hub
+DTSTAMP:20261101T000000Z
+DTSTART;VALUE=DATE:20270810
+DTEND;VALUE=DATE:20270811
+SUMMARY:Summer session (Tue\, Thu\, Sat) (provisional)
+DESCRIPTION:Class · Everyone\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-
+ Hub/calendar.html#R-summer@2027-08-10
+CATEGORIES:Class
+URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#R-summer@
+ 2027-08-10
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:N21@gems-igem-2027-hub
+DTSTAMP:20261101T000000Z
+DTSTART;VALUE=DATE:20270814
+DTEND;VALUE=DATE:20270815
+SUMMARY:Summer Assessment
+DESCRIPTION:Milestone · Everyone\nTo pass: Feedback to students\nSame form
+ at for all three groups. Saturdays resume after school starts.\nhttps://ti
+ mmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N21
+CATEGORIES:Milestone
+URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N21
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:R-sat-3@2027-08-14@gems-igem-2027-hub
+DTSTAMP:20261101T000000Z
+DTSTART:20270814T010000Z
+DTEND:20270814T070000Z
+SUMMARY:Saturday class (provisional)
+DESCRIPTION:Class · Everyone\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-
+ Hub/calendar.html#R-sat-3@2027-08-14
+CATEGORIES:Class
+URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#R-sat-3@2
+ 027-08-14
+TRANSP:OPAQUE
+END:VEVENT
+BEGIN:VEVENT
+UID:N22@gems-igem-2027-hub
+DTSTAMP:20261101T000000Z
+DTSTART;VALUE=DATE:20270821
+DTEND;VALUE=DATE:20270822
+SUMMARY:Key visual final
+DESCRIPTION:Milestone · Everyone\nTo pass: Brand settled\nhttps://timmy97-
+ tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N22
+CATEGORIES:Milestone
+URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N22
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:R-sat-3@2027-08-21@gems-igem-2027-hub
+DTSTAMP:20261101T000000Z
+DTSTART:20270821T010000Z
+DTEND:20270821T070000Z
+SUMMARY:Saturday class (provisional)
+DESCRIPTION:Class · Everyone\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-
+ Hub/calendar.html#R-sat-3@2027-08-21
+CATEGORIES:Class
+URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#R-sat-3@2
+ 027-08-21
+TRANSP:OPAQUE
+END:VEVENT
+BEGIN:VEVENT
+UID:N23@gems-igem-2027-hub
+DTSTAMP:20261101T000000Z
+DTSTART;VALUE=DATE:20270828
+DTEND;VALUE=DATE:20270829
+SUMMARY:Crunch mode starts
+DESCRIPTION:Milestone · Everyone\nTo pass: Seven updates pause\, leaving I
+ ssues\, Pages and stand-ups\; advisor Roster reviewed under the consent fo
+ rm\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N23
+CATEGORIES:Milestone
+URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N23
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:N23a@gems-igem-2027-hub
+DTSTAMP:20261101T000000Z
+DTSTART;VALUE=DATE:20270828
+DTEND;VALUE=DATE:20270829
+SUMMARY:Roster review
+DESCRIPTION:Milestone · Everyone\nDate: 28 Aug (form: late Aug)\nReviewed 
+ under the consent form before entry on the official iGEM Team Roster.\nhtt
+ ps://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N23a
+CATEGORIES:Milestone
+URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N23a
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:R-sat-3@2027-08-28@gems-igem-2027-hub
+DTSTAMP:20261101T000000Z
+DTSTART:20270828T010000Z
+DTEND:20270828T070000Z
+SUMMARY:Saturday class (provisional)
+DESCRIPTION:Class · Everyone\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-
+ Hub/calendar.html#R-sat-3@2027-08-28
+CATEGORIES:Class
+URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#R-sat-3@2
+ 027-08-28
+TRANSP:OPAQUE
+END:VEVENT
+BEGIN:VEVENT
+UID:N24@gems-igem-2027-hub
+DTSTAMP:20261101T000000Z
+DTSTART;VALUE=DATE:20270901
+DTEND;VALUE=DATE:20270902
+SUMMARY:Team Roster Freeze
+DESCRIPTION:iGEM deadline · Everyone\nDate: 1–3 Sep?\nTo pass: Roster ch
+ ecked\nThe schedule grid says 3 Sep\, its estimate tab 1 Sep. The official
+  2026 date was 16 Sep. No members may be added after the freeze\, and only
+  those on the roster at that moment receive participation certificates.\nh
+ ttps://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N24
+CATEGORIES:iGEM deadline
+URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N24
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:R-sat-3@2027-09-04@gems-igem-2027-hub
+DTSTAMP:20261101T000000Z
+DTSTART:20270904T010000Z
+DTEND:20270904T070000Z
+SUMMARY:Saturday class (provisional)
+DESCRIPTION:Class · Everyone\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-
+ Hub/calendar.html#R-sat-3@2027-09-04
+CATEGORIES:Class
+URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#R-sat-3@2
+ 027-09-04
+TRANSP:OPAQUE
+END:VEVENT
+BEGIN:VEVENT
+UID:N25@gems-igem-2027-hub
+DTSTAMP:20261101T000000Z
+DTSTART;VALUE=DATE:20270908
+DTEND;VALUE=DATE:20270909
+SUMMARY:All consent cleared
+DESCRIPTION:Milestone · Everyone\nTo pass: No open Consent rows (4 weeks b
+ efore freeze)\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.ht
+ ml#N25
+CATEGORIES:Milestone
+URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N25
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:N26@gems-igem-2027-hub
+DTSTAMP:20261101T000000Z
+DTSTART;VALUE=DATE:20270911
+DTEND;VALUE=DATE:20270912
+SUMMARY:First full-team mock
+DESCRIPTION:Milestone · Everyone\nTo pass: Every question has someone to a
+ nswer it\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N2
+ 6
+CATEGORIES:Milestone
+URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N26
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:R-sat-3@2027-09-11@gems-igem-2027-hub
+DTSTAMP:20261101T000000Z
+DTSTART:20270911T010000Z
+DTEND:20270911T070000Z
+SUMMARY:Saturday class (provisional)
+DESCRIPTION:Class · Everyone\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-
+ Hub/calendar.html#R-sat-3@2027-09-11
+CATEGORIES:Class
+URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#R-sat-3@2
+ 027-09-11
+TRANSP:OPAQUE
+END:VEVENT
+BEGIN:VEVENT
+UID:N27@gems-igem-2027-hub
+DTSTAMP:20261101T000000Z
+DTSTART;VALUE=DATE:20270915
+DTEND;VALUE=DATE:20270916
+SUMMARY:Lab work ends\, figures final
+DESCRIPTION:Milestone · Everyone\nTo pass: Results complete\; every F sign
+ ed\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N27
+CATEGORIES:Milestone
+URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N27
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:R-sat-3@2027-09-18@gems-igem-2027-hub
+DTSTAMP:20261101T000000Z
+DTSTART:20270918T010000Z
+DTEND:20270918T070000Z
+SUMMARY:Saturday class (provisional)
+DESCRIPTION:Class · Everyone\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-
+ Hub/calendar.html#R-sat-3@2027-09-18
+CATEGORIES:Class
+URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#R-sat-3@2
+ 027-09-18
+TRANSP:OPAQUE
+END:VEVENT
+BEGIN:VEVENT
+UID:N28@gems-igem-2027-hub
+DTSTAMP:20261101T000000Z
+DTSTART;VALUE=DATE:20270922
+DTEND;VALUE=DATE:20270923
+SUMMARY:Safety Form final
+DESCRIPTION:iGEM deadline · Everyone\nDate: 22 Sep?\nTo pass: Submitted\nh
+ ttps://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N28
+CATEGORIES:iGEM deadline
+URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N28
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:R-sat-3@2027-09-25@gems-igem-2027-hub
+DTSTAMP:20261101T000000Z
+DTSTART:20270925T010000Z
+DTEND:20270925T070000Z
+SUMMARY:Saturday class (provisional)
+DESCRIPTION:Class · Everyone\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-
+ Hub/calendar.html#R-sat-3@2027-09-25
+CATEGORIES:Class
+URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#R-sat-3@2
+ 027-09-25
+TRANSP:OPAQUE
+END:VEVENT
+BEGIN:VEVENT
+UID:N29@gems-igem-2027-hub
+DTSTAMP:20261101T000000Z
+DTSTART;VALUE=DATE:20270928
+DTEND;VALUE=DATE:20270929
+SUMMARY:IDT Free Synthesis cut-off
+DESCRIPTION:iGEM deadline · Everyone\nDate: 28 Sep?\nTo pass: Confirmed\nh
+ ttps://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N29
+CATEGORIES:iGEM deadline
+URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N29
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:N30@gems-igem-2027-hub
+DTSTAMP:20261101T000000Z
+DTSTART;VALUE=DATE:20270929
+DTEND;VALUE=DATE:20270930
+SUMMARY:Last full push
+DESCRIPTION:Milestone · Everyone\nTo pass: No P0 in Issues\nhttps://timmy9
+ 7-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N30
+CATEGORIES:Milestone
+URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N30
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:R-sat-3@2027-10-02@gems-igem-2027-hub
+DTSTAMP:20261101T000000Z
+DTSTART:20271002T010000Z
+DTEND:20271002T070000Z
+SUMMARY:Saturday class (provisional)
+DESCRIPTION:Class · Everyone\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-
+ Hub/calendar.html#R-sat-3@2027-10-02
+CATEGORIES:Class
+URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#R-sat-3@2
+ 027-10-02
+TRANSP:OPAQUE
+END:VEVENT
+BEGIN:VEVENT
+UID:N31@gems-igem-2027-hub
+DTSTAMP:20261101T000000Z
+DTSTART;VALUE=DATE:20271006
+DTEND;VALUE=DATE:20271007
+SUMMARY:Wiki Freeze
+DESCRIPTION:iGEM deadline · Everyone\nDate: 6–13 Oct? (23:00)\nTo pass: 
+ Wiki\, Judging\, Attribution\, Registry and Software checked page by page\
+ nThe schedule grid says 13 Oct\, its estimate tab 6 Oct. Internal gates ba
+ ck-plan from 6 Oct\; if iGEM announces later\, that becomes buffer. The of
+ ficial 2026 date was 21 Oct. Deadlines close at 23:00 Taiwan time\, which 
+ is 15:00 UTC\, and iGEM states plainly that no extensions are given and th
+ at its servers are slow in the final minutes.\nhttps://timmy97-tw.github.i
+ o/GEMS-iGEM-2027-Hub/calendar.html#N31
+CATEGORIES:iGEM deadline
+URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N31
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:N33@gems-igem-2027-hub
+DTSTAMP:20261101T000000Z
+DTSTART;VALUE=DATE:20271009
+DTEND;VALUE=DATE:20271010
+SUMMARY:Mock judging ×3
+DESCRIPTION:Milestone · Everyone\nDate: 9–23 Oct\nTo pass: No blank impo
+ rtant question in QA\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/cale
+ ndar.html#N33
+CATEGORIES:Milestone
+URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N33
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:R-sat-3@2027-10-09@gems-igem-2027-hub
+DTSTAMP:20261101T000000Z
+DTSTART:20271009T010000Z
+DTEND:20271009T070000Z
+SUMMARY:Saturday class (provisional)
+DESCRIPTION:Class · Everyone\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-
+ Hub/calendar.html#R-sat-3@2027-10-09
+CATEGORIES:Class
+URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#R-sat-3@2
+ 027-10-09
+TRANSP:OPAQUE
+END:VEVENT
+BEGIN:VEVENT
+UID:N32@gems-igem-2027-hub
+DTSTAMP:20261101T000000Z
+DTSTART;VALUE=DATE:20271013
+DTEND;VALUE=DATE:20271014
+SUMMARY:Presentation Video
+DESCRIPTION:iGEM deadline · Everyone\nDate: 13–20 Oct?\nTo pass: Submitt
+ ed\nThe schedule grid says 20 Oct\, its estimate tab 13 Oct. The official 
+ 2026 date was 28 Oct\, and it is the only major deliverable still open aft
+ er the freeze.\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.h
+ tml#N32
+CATEGORIES:iGEM deadline
+URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N32
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:R-sat-3@2027-10-16@gems-igem-2027-hub
+DTSTAMP:20261101T000000Z
+DTSTART:20271016T010000Z
+DTEND:20271016T070000Z
+SUMMARY:Saturday class (provisional)
+DESCRIPTION:Class · Everyone\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-
+ Hub/calendar.html#R-sat-3@2027-10-16
+CATEGORIES:Class
+URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#R-sat-3@2
+ 027-10-16
+TRANSP:OPAQUE
+END:VEVENT
+BEGIN:VEVENT
+UID:R-sat-3@2027-10-23@gems-igem-2027-hub
+DTSTAMP:20261101T000000Z
+DTSTART:20271023T010000Z
+DTEND:20271023T070000Z
+SUMMARY:Saturday class (provisional)
+DESCRIPTION:Class · Everyone\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-
+ Hub/calendar.html#R-sat-3@2027-10-23
+CATEGORIES:Class
+URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#R-sat-3@2
+ 027-10-23
+TRANSP:OPAQUE
+END:VEVENT
+BEGIN:VEVENT
+UID:N34@gems-igem-2027-hub
+DTSTAMP:20261101T000000Z
+DTSTART;VALUE=DATE:20271026
+DTEND;VALUE=DATE:20271027
+SUMMARY:Paris\, travelling together
+DESCRIPTION:Milestone · Everyone\nDate: 26 Oct–3 Nov\nTo pass: Dates pro
+ visional\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N3
+ 4
+CATEGORIES:Milestone
+URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N34
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:N34j@gems-igem-2027-hub
+DTSTAMP:20261101T000000Z
+DTSTART;VALUE=DATE:20271029
+DTEND;VALUE=DATE:20271030
+SUMMARY:Grand Jamboree
+DESCRIPTION:iGEM deadline · Everyone\nDate: 29 Oct–1 Nov?\nTo pass: Subj
+ ect to the official announcement\nThe official 2026 dates were 12–16 Nov
+  in Paris. The Jamboree week has moved by up to three weeks between years 
+ and 2026 fell 15 days later than 2025\, so 2027 could land anywhere from l
+ ate October to mid November. In 2026 the Jamboree site and tickets opened 
+ in April and session assignments came at the end of September.\nhttps://ti
+ mmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N34j
+CATEGORIES:iGEM deadline
+URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N34j
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:N35@gems-igem-2027-hub
+DTSTAMP:20261101T000000Z
+DTSTART;VALUE=DATE:20271120
+DTEND;VALUE=DATE:20271121
+SUMMARY:Close-out and handover
+DESCRIPTION:Milestone · Everyone\nTo pass: De-identified templates recover
+ ed\, archive sealed\, next year’s list\nhttps://timmy97-tw.github.io/GEM
+ S-iGEM-2027-Hub/calendar.html#N35
+CATEGORIES:Milestone
+URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N35
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

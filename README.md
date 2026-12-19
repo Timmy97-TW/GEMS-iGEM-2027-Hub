@@ -10,11 +10,12 @@ It is one half of a pair. The [GEMS iGEM System](https://timmy97-tw.github.io/GE
 
 ## Pages
 
-Five pages in the nav:
+Six pages in the nav:
 
 | Page | Answers |
 |---|---|
 | `index.html` Today | What do I do now: where the season stands, this week's goals, everything dated in the next six weeks, the next milestone, the latest news, one card per board (Roadmap, Research, Growth, Members), quick links |
+| `calendar.html` Calendar | Everything with a date in one place: classes, online meetings, lab shifts, HP and outreach events, visits, milestones, homework. A list by week, a month grid and a week of time slots; filters by group and kind that the browser remembers; a calendar file for the phone |
 | `roadmap.html` Roadmap | Each pipeline's core tasks, their dates and status (done, in progress, stuck, overdue), and every milestone with its pass condition. No names and no blocker text |
 | `research.html` Research | Open research questions, every source a member read and what it means, who contributed, the AI weekly digest |
 | `attributions.html` Growth | The contribution board: every task, entry, level, attendance and hours; each person's page adds a growth curve, their research cards and their Drive photos |
@@ -32,6 +33,9 @@ Everything a person edits is one entry in `data/`. Each file starts with a comme
 |---|---|
 | Set this week's goals | Add an entry at the top of `WEEKS` in `data/week.js` |
 | Set homework | Add an entry to `data/homework.js` with a new `id` |
+| Add an event (a visit, an expert meeting, a filming day) | Add an entry to `CAL_EVENTS` in `data/calendar.js` with a new `id`, a `date`, a `kind` and a title. Times, venue label, group, note and link are optional |
+| Add something weekly (the online meeting, Saturday class) | Add an entry to `CAL_REPEATS` in `data/calendar.js`: `from`, `to`, `days`. A week it does not happen goes in `skip`; a week that differs goes in `change` |
+| Post lab shifts | Add one entry per time slot and group to `CAL_SHIFTS` in `data/calendar.js`: `date`, `start`, `end`, `group`, and optionally a `seat` and `who` |
 | Post news | Add an entry at the top of `data/announcements.js` |
 | Add a link, or open one that was "not open yet" | `data/links.js`: add a line, or fill in its `url` |
 | Change who to ask | `ASK` in `data/team.js` |
@@ -41,6 +45,10 @@ Everything a person edits is one entry in `data/`. Each file starts with a comme
 | Update the board, roadmap and research | Not by hand. Every Sunday an agent rebuilds `data/board-data.js`, `data/roadmap.js` and `data/research.js` from the Core Sheet (steps in `attribution-tools/core/WEEKLY-UPDATE.md`, outside this repo) |
 | Add or move a roadmap task | The Roadmap tab of the Core Sheet; it shows here after the next weekly update |
 | Change a milestone, seat, rule or folder | **Not here.** Edit `assets/data.js` in GEMS-iGEM-SYSTEM |
+
+Today's "Coming up" list, the dates on This week and the Calendar page all read one merged list, built by `assets/cal.js` from the milestones and breaks in `data/season.js`, the homework in `data/homework.js` and `data/calendar.js`. A date is entered once, in the file that owns it.
+
+`calendar.ics` and `calendar.en.ics` are the files a phone subscribes to from the Calendar page. Do not edit them: an Action rebuilds them when `data/calendar.js`, `data/homework.js` or `data/season.js` changes on `main`, and the nightly sync rebuilds them too. To build them yourself, run `node tools/build-ics.js`. Because the Action commits to `main`, pull before your next push.
 
 If an entry is malformed or a file has a typo that stops it loading, the page still works: it leaves that entry out and says which file at the top of every page.
 
@@ -65,6 +73,7 @@ This repo is public. Team-level information only. The one exception is the contr
 - A person's own rows live in the Hub Sheet. The hub shows team goals and links to the sheet; it does not copy the rows.
 - The Team page lists every member by display name only, from `data/roster.js` (PI decision, 19 Dec 2026). No school, no grade, no family notes, no contact details, and nobody whose place is not confirmed.
 - Seats are shown, not people. Before a name goes in `data/team.js` or `data/attributions.js`, the PI decides what a public page may show and the person agrees.
+- `data/calendar.js` follows the same rule. A venue is a short label ("GEMS Lab", "線上", "合作大學實驗室"), never a street address or a room at a school. Never a meeting link (Zoom, Meet, Discord): say where the link is posted instead. A lab shift may list display names as spelled in `data/roster.js` and nothing else about a person; leave `who` out to show the group only. Outside people are not named. Names on a shift show on the Calendar page only; they are never written into `calendar.ics` or a downloaded file.
 - Drive links are fine here because Drive checks the account. Never set a linked folder or file to "anyone with the link".
 - The Research page shows each source under the name of the member who read it (PI decision, 27 Nov 2026). The Roadmap page shows no names and no blocker text; those are only on the instructors' private meeting dashboard.
 - Photos are never in this repo. `data/board-data.js` holds Drive file IDs only, and Drive decides who can see each photo. Never share a photo folder by link.
@@ -78,6 +87,7 @@ This repo is public. Team-level information only. The one exception is the contr
 
 - `assets/hub.js`: the shell, the search and every page. `assets/hub.css`: all styles.
 - `data/`: content, Chinese and English side by side.
+- `assets/cal.js`: the one list of dated things and the `.ics` writer, shared by the pages and by `tools/build-ics.js`. `calendar.ics`, `calendar.en.ics`: generated. `.github/workflows/calendar-ics.yml`: rebuilds them.
 - `tools/sync-season.js` and `tools/sync.sh`: the sync. `.github/workflows/sync-season.yml`: its nightly run.
 - `assets/board.js` and `assets/board.css`: the contribution board on `attributions.html`. `assets/board-spec.js`: its levels, value types, roles, areas and seats, generated, no names.
 - `assets/core.js` and `assets/core.css`: the Roadmap and Research pages.
@@ -93,4 +103,4 @@ python3 -m http.server 8765
 
 Add `?now=2027-03-24` to any page to see it as it will look on that day.
 
-When `hub.js` or `hub.css` changes, raise the `?v=` number on the script and style tags in every HTML file so phones do not mix old and new files. The board's files are only on `attributions.html`; raise their `?v=` there.
+When `hub.js`, `cal.js` or `hub.css` changes, raise the `?v=` number on the script and style tags in every HTML file so phones do not mix old and new files. The board's files are only on `attributions.html`; raise their `?v=` there.

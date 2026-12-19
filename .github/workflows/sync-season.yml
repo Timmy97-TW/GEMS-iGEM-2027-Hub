@@ -18,10 +18,13 @@ jobs:
       - uses: actions/checkout@v4
       - name: Rebuild data/season.js
         run: sh tools/sync.sh
+      - name: Rebuild calendar.ics from the new milestones
+        run: node tools/build-ics.js
       - name: Commit if it changed
         run: |
-          if git diff --quiet -- data/season.js; then echo "Season data unchanged."; exit 0; fi
+          git add data/season.js calendar.ics calendar.en.ics
+          if git diff --cached --quiet; then echo "Season data unchanged."; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Sync season data from the System site" -- data/season.js
+          git commit -m "Sync season data from the System site"
           git push

@@ -1,4 +1,4 @@
-// GEMS 2027 Project Hub: the shell, the search and all nine pages.
+// GEMS 2027 Project Hub: the shell, the search and every page.
 // Content lives in data/*.js. data/season.js is copied from the System site; the rest is edited by hand.
 // A missing file or a malformed entry is skipped and named at the top of the page. It never blanks the page.
 (() => {
@@ -67,7 +67,6 @@
   const PHASES = BANDS.filter(b => ["phase", "crunch", "trip"].includes(b.kind)), OFF = BANDS.filter(b => ["break", "exam"].includes(b.kind));
   const ANN = read("announcements.js", () => ANNOUNCEMENTS, { d: "date", t: "text" });
   const WKS = read("week.js", () => WEEKS, { from: "date", goals: "list" });
-  const SES = obj(() => SESSIONS, []).filter(s => s && isDate(s.from) && isDate(s.to) && Array.isArray(s.days));
   const HW = read("homework.js", () => HOMEWORK, { id: "text", t: "text", due: "date" });
   const LNK = read("links.js", () => LINKS, { id: "text", t: "text" }), LINK = Object.fromEntries(LNK.map(l => [l.id, l]));
   const LGROUPS = obj(() => LINK_GROUPS, []).filter(g => g && g.id);
@@ -80,6 +79,16 @@
   const OUT = read("attributions.js", () => OUTSIDE, { t: "text" });
   const CRED = obj(() => CREDITS, []).filter(c => c && c.t);
   ANN.forEach((a, i) => { a.id = `${a.d}-${ANN.length - i}`; });
+  // Everything with a date, merged once by assets/cal.js: milestones, breaks and exams, homework and data/calendar.js.
+  // Today, This week and the Calendar page all read EV, so a date is never listed under two sets of rules.
+  const CALLIB = obj(() => GEMSCal, null) || (PROBLEMS.push({ path: "assets/cal.js" }), null);
+  const calRaw = ["events", "repeats", "shifts"].map((k, i) => { const v = obj([() => CAL_EVENTS, () => CAL_REPEATS, () => CAL_SHIFTS][i], null); return Array.isArray(v) ? v : null; });
+  if (calRaw.includes(null)) PROBLEMS.push({ file: "calendar.js" });
+  const CAL = CALLIB ? CALLIB.build({ nodes: NODES, bands: OFF, homework: HW, events: calRaw[0], repeats: calRaw[1], shifts: calRaw[2] }) : { events: [], skipped: 0 };
+  if (CAL.skipped) PROBLEMS.push({ file: "calendar.js", n: CAL.skipped });
+  const EV = CAL.events, EVK = Object.fromEntries(EV.map(e => [e.key, e]));
+  const CK = Object.fromEntries((CALLIB ? CALLIB.KINDS : []).map(k => [k.id, k]));
+  const evIn = (a, b) => EV.filter(e => e.d <= b && e.e >= a);
 
   // The season runs from the first phase to the last milestone. Nothing here assumes how many there are.
   const KICK = PHASES.length ? PHASES[0].s : NODES.length ? NODES[0].date : TODAY;
@@ -139,16 +148,24 @@
   const hwLive = h => h.due >= TODAY;
   const pins = () => store.json("gems27.pins", {});
   const isPinned = l => { const p = pins(); return l.id in p ? p[l.id] : !!l.pin; };
-  const dayEvents = d => [
-    ...NODES.filter(n => n.date === d).map(n => ({ c: lane(n).c, t: L(n.t), k: L(lane(n)), href: `roadmap.html#${n.n}` })),
-    ...HW.filter(h => h.due === d).map(h => ({ c: "var(--violet)", t: L(h.t), k: tx("作業截止", "Homework due"), href: `homework.html#${h.id}` })),
-    ...SES.filter(s => d >= s.from && d <= s.to && s.days.includes(dow(d))).map(s => ({ c: "var(--ink4)", t: L(s.t), k: tx("固定時段（暫定）", "Session (provisional)") }))
-  ];
+  // One event, as every list shows it. A milestone keeps the colour and the name of its lane.
+  const evC = e => (e.src === "node" ? lane(e).c : (CK[e.kind] || {}).c) || "var(--ink3)";
+  const evK = e => (e.src === "node" ? L(lane(e)) : L(CK[e.kind]));
+  const evT = e => (CALLIB ? CALLIB.title(e, lang) : L(e.t));
+  const evTime = e => (e.s ? (e.f ? `${e.s}–${e.f}` : e.s) : "");
+  const evHref = e => e.href || `calendar.html#${e.key}`;
+  const evGroup = e => e.group.map(gName).join(tx("、", ", "));
+  const evMeta = e => [evK(e), evTime(e) || (e.e > e.d ? `${md(e.d)} – ${md(e.e)}` : ""), L(e.where), e.group.includes("all") ? "" : evGroup(e), e.optional ? tx("選做", "optional") : "", e.tentative ? tx("暫定", "provisional") : ""].filter(Boolean).join(" · ");
+  const dated = e => e.kind !== "break";
+  // The remembered Calendar filters: one group (or everyone) and the kinds switched off.
+  const CF = Object.assign({ g: "all", off: [] }, store.json("gems27.cal", {}));
+  if (!Array.isArray(CF.off)) CF.off = [];
+  const mine = e => CF.g === "all" || e.group.includes("all") || e.group.includes(CF.g);
 
   // ---------- shell ----------
-  // The five pages in the nav. The others stay reachable from Today and the footer (MORE).
+  // The six pages in the nav. The others stay reachable from Today and the footer (MORE).
   const NAV = [
-    ["home", "index.html", "今天", "Today"], ["roadmap", "roadmap.html", "Roadmap", "Roadmap"], ["research", "research.html", "Research", "Research"],
+    ["home", "index.html", "今天", "Today"], ["calendar", "calendar.html", "行事曆", "Calendar"], ["roadmap", "roadmap.html", "Roadmap", "Roadmap"], ["research", "research.html", "Research", "Research"],
     ["credits", "attributions.html", "貢獻與成長", "Growth"], ["links", "links.html", "連結", "Links"]
   ].map(([k, href, zh, en]) => ({ k, href, zh, en }));
   const MORE = [
@@ -176,7 +193,7 @@
     const p = NAV.concat(MORE).find(x => x.k === PAGE);
     document.title = !p || PAGE === "home" ? SITE() : `${L(p)} · ${SITE()}`;
   }
-  const problems = () => PROBLEMS.length ? `<div class="wrap"><p class="warn">${tx("有資料沒有載入：", "Some data did not load: ")}${PROBLEMS.map(p => `<code>data/${esc(p.file)}</code> ${p.n ? tx(`略過 ${p.n} 筆格式不對的`, `${p.n} malformed ${p.n === 1 ? "entry" : "entries"} skipped`) : tx("讀不到", "could not be read")}`).join(tx("；", "; "))}${tx("。格式寫在每個檔案的開頭。", ". Each file starts with the shape of an entry.")}</p></div>` : "";
+  const problems = () => PROBLEMS.length ? `<div class="wrap"><p class="warn">${tx("有資料沒有載入：", "Some data did not load: ")}${PROBLEMS.map(p => `<code>${esc(p.path || "data/" + p.file)}</code> ${p.n ? tx(`略過 ${p.n} 筆格式不對的`, `${p.n} malformed ${p.n === 1 ? "entry" : "entries"} skipped`) : tx("讀不到", "could not be read")}`).join(tx("；", "; "))}${tx("。格式寫在每個檔案的開頭。", ". Each file starts with the shape of an entry.")}</p></div>` : "";
 
   // ---------- year ribbon ----------
   function ribbon(filter) {
@@ -211,7 +228,7 @@
   };
 
   // ================= pages: each is a list of sections, and a section that throws does not take the page down =================
-  const S = { wk: monday(TODAY), nf: "all", nv: "list", cal: TODAY.slice(0, 7), lg: "all", q: "", dl: "all" };
+  const S = { wk: monday(TODAY), nf: "all", lg: "all", q: "", dl: "all" };
   const seg = (key, opts) => `<div class="seg">${opts.map(([v, label, c]) => `<button data-set="${key}:${esc(v)}" aria-pressed="${S[key] === v}"${c ? ` style="--c:${c}"` : ""}>${c ? "<i></i>" : ""}${esc(label)}</button>`).join("")}</div>`;
   const P = {};
 
@@ -225,12 +242,15 @@
       return `<i style="left:${x(b.s)}%;width:calc(${x(addDays(b.e, 1)) - x(b.s)}% - 3px)" title="${esc(L(b.n))}"><u style="width:${fill}%"></u></i>`; }).join("")}</div>
       <p class="pt__k"><b>${esc(where)}</b><span class="tn">${showWeek ? esc(weekLabel(mon)) + tx(" ／ ", " of ") : ""}${tx(`共 ${total} 週`, showWeek ? total : `${total} weeks`)}</span></p>`;
   };
-  // Everything with a date in the next six weeks, in one list: milestones, homework and the next session.
+  // The next six weeks from the merged list: a repeating event shows its next date only, and ticked homework and
+  // lab shifts are left out. Once a group is chosen on the Calendar page, other groups' events are left out too.
   const agenda = () => {
-    const end = addDays(TODAY, 42), out = [];
-    NODES.filter(n => n.date >= TODAY && n.date <= end).forEach(n => out.push({ d: n.date, c: lane(n).c, t: L(n.t), k: L(lane(n)), href: `roadmap.html#${n.n}` }));
-    HW.filter(h => hwLive(h) && h.due <= end && !hwDone[h.id]).forEach(h => out.push({ d: h.due, c: "var(--violet)", t: L(h.t), k: tx("作業", "Homework") + (h.optional ? tx(" · 選做", " · optional") : ""), href: `homework.html#${h.id}` }));
-    for (let d = TODAY; d <= end; d = addDays(d, 1)) { const s = SES.find(x => d >= x.from && d <= x.to && x.days.includes(dow(d))); if (s) { out.push({ d, c: "var(--ink4)", t: L(s.t), k: tx("上課（暫定）", "Session (provisional)") }); break; } }
+    const seen = {}, out = [];
+    evIn(TODAY, addDays(TODAY, 42)).forEach(e => {
+      if (!dated(e) || !mine(e) || e.src === "shift" || (e.src === "hw" && hwDone[e.key]) || (e.series && seen[e.series])) return;
+      if (e.series) seen[e.series] = 1;
+      out.push({ d: e.d < TODAY ? TODAY : e.d, c: evC(e), t: evT(e), k: evMeta(e), href: evHref(e) });
+    });
     return out.sort((a, b) => a.d.localeCompare(b.d)).slice(0, 6);
   };
   const spark = v => { const m = Math.max(1, ...v); return `<div class="sp" aria-hidden="true">${v.map((n, i) => `<i${i === v.length - 1 ? ' class="is-now"' : ""} style="height:${Math.max(6, (n / m) * 100)}%"></i>`).join("")}</div>`; };
@@ -270,8 +290,8 @@
     const gs = w ? w.goals.filter(g => g && g.t) : [], nDone = gs.filter(g => g.done).length;
     const news = [...ANN.filter(a => a.pin), ...ANN.filter(a => !a.pin)].slice(0, 3);
     const goals = tile(`${tx("本週", "This week")} · ${md(mon)} – ${md(addDays(mon, 6))}`, more("week.html", gs.length ? `${nDone} / ${gs.length} ${tx("完成", "done")}` : tx("整週", "The week")), goalsHTML(w, inSeason(mon)));
-    const agT = tile(tx("接下來", "Coming up"), more("homework.html", tx("作業", "Homework")), ag.length ? `<ul class="list ag">${ag.map(e => `<li><time datetime="${e.d}"${diff(TODAY, e.d) <= 3 ? ' class="is-soon"' : ""}><b class="tn">${esc(md(e.d))}</b>${esc(wd(e.d))}</time>
-          <div>${e.href ? `<a href="${e.href}">${esc(e.t)}</a>` : `<span>${esc(e.t)}</span>`}<small><i style="--c:${e.c}"></i>${esc(e.k)}</small></div><em>${esc(rel(e.d))}</em></li>`).join("")}</ul>` : empty(tx("六週內沒有截止日。", "Nothing is due in the next six weeks.")));
+    const agT = tile(tx("接下來", "Coming up") + (CF.g === "all" ? "" : ` · ${gName(CF.g)}`), more("calendar.html", tx("行事曆", "Calendar")), ag.length ? `<ul class="list ag">${ag.map(e => `<li><time datetime="${e.d}"${diff(TODAY, e.d) <= 3 ? ' class="is-soon"' : ""}><b class="tn">${esc(md(e.d))}</b>${esc(wd(e.d))}</time>
+          <div>${e.href ? `<a href="${e.href}">${esc(e.t)}</a>` : `<span>${esc(e.t)}</span>`}<small><i style="--c:${e.c}"></i>${esc(e.k)}</small></div><em>${esc(rel(e.d))}</em></li>`).join("")}</ul>` : empty(tx("六週內沒有排定的日期。", "Nothing is scheduled in the next six weeks.")));
     const nextT = tile(tx("下一個里程碑", "Next milestone"), "", next ? `<p class="next__n">${days === 0 ? `<b>${tx("今天", "Today")}</b>` : `<b class="tn">${days}</b><span>${tx("天後", days === 1 ? "day" : "days")}</span>`}</p>
           <h3>${esc(L(next.t))}</h3><p class="next__d">${esc(nodeWhen(next))} · ${esc(L(lane(next)))}</p>
           ${L(next.pass) ? `<p class="next__pass"><span>${tx("通過條件", "To pass")}</span>${esc(L(next.pass))}</p>` : ""}
@@ -299,14 +319,117 @@
         ${mon !== monday(TODAY) ? `<button class="btn btn--ghost btn--s" data-wk="0">${tx("回到這一週", "Back to this week")}</button>` : ""}</div>`);
   }, () => {
     const mon = S.wk, w = weekEntry(mon), days = Array.from({ length: 7 }, (_, i) => addDays(mon, i));
-    const evs = days.flatMap(d => dayEvents(d).map(e => Object.assign({ d }, e)));
+    const all = evIn(mon, days[6]).filter(dated), evs = all.filter(e => e.src !== "shift"), shifts = all.length - evs.length, on = e => (e.d < mon ? mon : e.d);
     const off = [...new Set(days.map(shadeOn).filter(Boolean))];
-    return sec(`<div class="strip">${days.map(d => `<div class="sday${d === TODAY ? " is-today" : ""}${shadeOn(d) ? " is-off" : ""}"><span>${esc(wd(d))}</span><b class="tn">${utc(d).getUTCDate()}</b><p>${dayEvents(d).map(e => `<i style="--c:${e.c}"></i>`).join("")}</p></div>`).join("")}</div>
+    return sec(`<div class="strip">${days.map(d => `<div class="sday${d === TODAY ? " is-today" : ""}${shadeOn(d) ? " is-off" : ""}"><span>${esc(wd(d))}</span><b class="tn">${utc(d).getUTCDate()}</b><p>${[...new Set(all.filter(e => e.d <= d && e.e >= d).map(evC))].slice(0, 4).map(c => `<i style="--c:${c}"></i>`).join("")}</p></div>`).join("")}</div>
       ${off.length ? `<p class="note">${esc(off.map(b => `${L(b.now || b.n)}（${md(b.s)} – ${md(b.e)}）`).join(tx("；", "; ")))}</p>` : ""}
       <div class="grid" style="margin-top:20px">
       ${tile(tx("目標", "Goals"), "", goalsHTML(w, inSeason(mon)), "c7")}
-      ${tile(tx("這週的日子", "Dates this week"), "", evs.length ? `<ul class="list list--date">${evs.map(e => `<li><time datetime="${e.d}">${esc(md(e.d))}</time><div>${e.href ? `<a href="${e.href}">${esc(e.t)}</a>` : `<span>${esc(e.t)}</span>`}<small>${esc(wd(e.d))} · ${esc(e.k)}</small></div></li>`).join("")}</ul>` : empty(tx("這週沒有里程碑、作業截止或固定時段。", "No milestone, homework deadline or session this week.")), "c5")}
+      ${tile(tx("這週的日子", "Dates this week"), more(`calendar.html#w=${mon}`, tx("行事曆", "Calendar")), (evs.length ? `<ul class="list list--date">${evs.map(e => `<li><time datetime="${on(e)}">${esc(md(on(e)))}</time><div><a href="${evHref(e)}">${esc(evT(e))}</a><small>${esc(wd(on(e)))} · ${esc(evMeta(e))}</small></div></li>`).join("")}</ul>` : empty(tx("這週沒有排定的日期。", "Nothing is scheduled this week.")))
+        + (shifts ? `<p class="note"><a href="calendar.html#w=${mon}">${tx(`實驗室值班 ${shifts} 個時段`, `${shifts} lab shift${shifts === 1 ? "" : "s"}`)} →</a></p>` : ""), "c5")}
       </div><p class="note">${tx("每週都要做的事寫在", "What everyone does every week is in the")} <a href="guide.html#weekly">${tx("指南", "Guide")}</a>${tx("。", ".")}</p>`, "sec--first");
+  }];
+
+  // ----- Calendar: a list by week, a month grid and a week of time slots, all from EV -----
+  const narrow = () => { try { return matchMedia("(max-width: 700px)").matches; } catch (e) { return false; } };
+  const CGROUPS = (CALLIB ? CALLIB.GROUPS : []).map(g => g.id);
+  if (!CGROUPS.includes(CF.g) || !EV.some(e => e.group.includes(CF.g))) CF.g = "all";   // a group nothing is filed under cannot be chosen
+  Object.assign(S, { cv: /^(list|month|week)$/.test(CF.v) ? CF.v : narrow() ? "list" : "month", cg: CF.g, cd: TODAY, sel: TODAY, cn: 8, ev: "" });
+  const saveCF = () => store.set("gems27.cal", JSON.stringify({ g: CF.g, off: CF.off, v: S.cv }));
+  const shown = e => dated(e) && mine(e) && !CF.off.includes(e.kind);
+  const calIn = (a, b) => evIn(a, b).filter(shown);
+  const offNote = (a, b) => OFF.filter(x => x.s <= b && x.e >= a).map(x => `${L(x.n)} ${md(x.s)} – ${md(x.e)}`).join(tx("；", "; "));
+  const evSub = e => [evK(e), L(e.where), e.group.includes("all") || (e.src === "shift" && !L(e.t)) ? "" : evGroup(e), (e.who || []).join(tx("、", ", ")), e.optional ? tx("選做", "optional") : "", e.tentative ? tx("暫定", "provisional") : ""].filter(Boolean).join(" · ");
+  const evRow = e => `<li><button class="cev${e.e < TODAY ? " is-past" : ""}" data-ev="${esc(e.key)}"><span class="cev__t tn">${esc(evTime(e) || (e.e > e.d ? `${md(e.d)} – ${md(e.e)}` : ""))}</span><b>${esc(evT(e))}</b><small><i style="--c:${evC(e)}"></i>${esc(evSub(e))}</small></button></li>`;
+  const evChip = e => `<button class="ev" data-ev="${esc(e.key)}" style="--c:${evC(e)}" title="${esc([evTime(e), evT(e)].filter(Boolean).join(" "))}">${e.s ? `<span class="tn">${esc(e.s)}</span> ` : ""}${esc(evT(e))}</button>`;
+
+  function calList() {
+    const start = monday(S.cd), now = monday(TODAY), weeks = [];
+    for (let i = 0; i < S.cn; i++) { const mon = addDays(start, i * 7), sun = addDays(mon, 6), evs = calIn(mon, sun); if (evs.length || mon === now) weeks.push({ mon, sun, evs }); }
+    const body = weeks.map(w => {
+      const on = e => (e.d < w.mon ? w.mon : e.d), days = [...new Set(w.evs.map(on))].sort();
+      return `<section class="cw${w.mon === now ? " is-now" : ""}" id="w-${w.mon}"><header class="cw__h"><h3 class="tn">${esc(md(w.mon))} – ${esc(md(w.sun))}</h3><p>${[w.mon === now ? tx("這一週", "This week") : "", weekLabel(w.mon), phaseOn(w.mon), offNote(w.mon, w.sun)].filter(Boolean).map(esc).join(" · ")}</p></header>
+        ${days.map(d => `<div class="cd${d === TODAY ? " is-today" : ""}"><time datetime="${d}"><b class="tn">${utc(d).getUTCDate()}</b><span>${esc(wd(d))}</span></time><ul class="list">${w.evs.filter(e => on(e) === d).map(evRow).join("")}</ul></div>`).join("")}
+        ${w.evs.length ? "" : empty(tx("這週沒有排定的日期。", "Nothing is scheduled this week."))}</section>`;
+    }).join("");
+    return `<div class="cws">${body || empty(tx("這八週沒有符合篩選的日期。", "Nothing in these eight weeks matches the filters."))}</div>
+      <p class="calmore"><button class="btn btn--ghost btn--s" data-cmore>${tx("再看 8 週", "8 more weeks")}</button></p>`;
+  }
+
+  const dayPanel = d => { const list = calIn(d, d), sh = shadeOn(d);
+    return `<div class="cdp"><h3>${esc(mdw(d))}${d === TODAY ? `<span>${tx("今天", "Today")}</span>` : ""}${sh ? `<span>${esc(L(sh.now || sh.n))}</span>` : ""}</h3>${list.length ? `<ul class="list">${list.map(evRow).join("")}</ul>` : empty(tx("這天沒有排定的日期。", "Nothing is scheduled on this day."))}</div>`; };
+  function calMonth() {
+    const ym = S.cd.slice(0, 7), cells = [];
+    for (let d = monday(ym + "-01"); cells.length < 42; d = addDays(d, 1)) { if (cells.length >= 28 && cells.length % 7 === 0 && d.slice(0, 7) !== ym) break; cells.push(d); }
+    const evs = calIn(cells[0], cells[cells.length - 1]);
+    return `<div class="cal"><div class="cal__g">${cells.slice(0, 7).map(d => `<div class="cal__w">${esc(wd(d))}</div>`).join("")}${cells.map(d => { const sh = shadeOn(d), list = evs.filter(e => e.d <= d && e.e >= d);
+      return `<div class="cal__d${d.slice(0, 7) !== ym ? " is-out" : ""}${d === TODAY ? " is-today" : ""}${d === S.sel ? " is-sel" : ""}${sh ? " is-shade" : ""}"><button class="cal__n tn" data-day="${d}" aria-pressed="${d === S.sel}" aria-label="${esc(mdw(d))}${list.length ? tx(`，${list.length} 筆`, `, ${list.length} ${list.length === 1 ? "entry" : "entries"}`) : ""}">${utc(d).getUTCDate()}</button>${list.slice(0, 3).map(evChip).join("")}${list.length > 3 ? `<span class="ev__more tn">+${list.length - 3}</span>` : ""}${sh && (d === sh.s || dow(d) === 1 || d === cells[0]) ? `<span class="band">${esc(L(sh.n))}</span>` : ""}</div>`; }).join("")}</div></div>
+      ${cells.includes(S.sel) ? dayPanel(S.sel) : ""}`;
+  }
+
+  // The week as columns of time. Entries that overlap share the column side by side; the chosen day is wider,
+  // and on a phone it is the only one shown.
+  function calWeek() {
+    const mon = monday(S.cd), days = Array.from({ length: 7 }, (_, i) => addDays(mon, i)), evs = calIn(mon, days[6]);
+    if (!days.includes(S.sel)) S.sel = days.includes(TODAY) ? TODAY : mon;
+    const min = t => +t.slice(0, 2) * 60 + +t.slice(3), end = e => (e.f ? min(e.f) : min(e.s) + 60), PX = 52;
+    const timed = evs.filter(e => e.s && e.d === e.e), allDay = evs.filter(e => !e.s || e.d !== e.e);
+    const h0 = timed.length ? Math.floor(Math.min(...timed.map(e => min(e.s))) / 60) : 0, h1 = timed.length ? Math.ceil(Math.max(...timed.map(end)) / 60) : 0;
+    const col = d => {
+      const out = []; let ends = [], run = [], until = -1;
+      const flush = () => { run.forEach(o => { o.n = ends.length; }); ends = []; run = []; until = -1; };
+      timed.filter(e => e.d === d).forEach(e => { const s = min(e.s), f = end(e); if (run.length && s >= until) flush(); let i = ends.findIndex(x => x <= s); if (i < 0) i = ends.length; ends[i] = f; const o = { e, s, f, i }; run.push(o); out.push(o); until = Math.max(until, f); });
+      flush();
+      return out.map(o => `<button class="blk${o.n > 2 ? " blk--3" : o.n > 1 ? " blk--2" : ""}" data-ev="${esc(o.e.key)}" title="${esc([evTime(o.e), evT(o.e)].join(" "))}" style="top:${((o.s - h0 * 60) / 60) * PX}px;height:${Math.max(24, ((o.f - o.s) / 60) * PX - 3)}px;left:${(o.i / o.n) * 100}%;width:calc(${100 / o.n}% - 3px);--c:${evC(o.e)}"><b>${esc(evT(o.e))}</b><span class="tn">${esc(evTime(o.e))}</span><span>${esc([L(o.e.where), (o.e.who || []).join(tx("、", ", ")), o.e.tentative ? tx("暫定", "provisional") : ""].filter(Boolean).join(" · "))}</span></button>`).join("");
+    };
+    const cls = d => `${d === S.sel ? " is-sel" : ""}${shadeOn(d) ? " is-off" : ""}${d === TODAY ? " is-today" : ""}`;
+    return `<div class="wkv" style="--cols:${days.map(d => (d === S.sel ? "minmax(0,2.2fr)" : "minmax(0,1fr)")).join(" ")}">
+      <div class="wkv__r wkv__head"><span></span>${days.map(d => `<button class="sday${cls(d)}" data-day="${d}" aria-pressed="${d === S.sel}" aria-label="${esc(mdw(d))}"><span>${esc(wd(d))}</span><b class="tn">${utc(d).getUTCDate()}</b><p>${[...new Set(evs.filter(e => e.d <= d && e.e >= d).map(evC))].slice(0, 4).map(c => `<i style="--c:${c}"></i>`).join("")}</p></button>`).join("")}</div>
+      ${allDay.length ? `<div class="wkv__r wkv__all"><span class="wkv__k">${tx("整天", "All day")}</span>${days.map(d => `<div class="wkv__c${cls(d)}">${allDay.filter(e => e.d <= d && e.e >= d).map(evChip).join("")}</div>`).join("")}</div>` : ""}
+      ${timed.length ? `<div class="wkv__r wkv__grid" style="height:${(h1 - h0) * PX}px"><div class="wkv__hrs tn">${Array.from({ length: h1 - h0 }, (_, i) => `<span style="top:${i * PX}px">${String(h0 + i).padStart(2, "0")}:00</span>`).join("")}</div>${days.map(d => `<div class="wkv__c wkv__col${cls(d)}">${col(d)}</div>`).join("")}</div>` : ""}
+      ${evs.length ? "" : empty(tx("這週沒有符合篩選的日期。", "Nothing this week matches the filters."))}</div>`;
+  }
+
+  const HERE = location.href.split(/[?#]/)[0].replace(/[^/]*$/, "");
+  const icsOf = list => CALLIB.ics(list, { lang, name: tx("GEMS iGEM 2027 行事曆", "GEMS iGEM 2027"), base: HERE + "calendar.html" });
+  const download = (name, text) => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: "text/calendar;charset=utf-8" })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
+  const copyText = (text, btn) => { const done = () => { const old = btn.textContent; btn.textContent = tx("已複製", "Copied"); setTimeout(() => { btn.textContent = old; }, 1600); };
+    try { navigator.clipboard.writeText(text).then(done, () => window.prompt(tx("複製這個網址", "Copy this address"), text)); } catch (e) { window.prompt(tx("複製這個網址", "Copy this address"), text); } };
+
+  // One event in full. Its key goes in the address (#N07, #R-sat-2@2027-04-17) so the link can be shared.
+  const evWhen = e => [e.e > e.d ? `${mdw(e.d)} – ${mdw(e.e)}` : L(e.when) && L(e.when) !== md(e.d) ? `${L(e.when)}${tx("（", " (")}${longDate(e.d)}${tx("）", ")")}` : longDate(e.d), evTime(e)].filter(Boolean).join(" · ");
+  function sheetOpen(key, keepHash) {
+    const e = EVK[key]; if (!e) return;
+    let el = $("#sheet");
+    if (!el) { el = document.createElement("div"); el.id = "sheet"; el.className = "sheet"; document.body.appendChild(el); }
+    const rows = [[tx("時間", "When"), `${esc(evWhen(e))}${e.e >= TODAY ? `<small>${esc(e.d <= TODAY ? tx("今天", "today") : rel(e.d))}</small>` : ""}`], [tx("地點", "Where"), esc(L(e.where))], [tx("對象", "For"), esc(evGroup(e))],
+      [tx("值班", "On shift"), esc((e.who || []).join(tx("、", ", ")))], [tx("通過條件", "To pass"), esc(L(e.pass))], [tx("說明", "Note"), esc(L(e.note))], [tx("連結", "Link"), e.link ? linkTo(e.link) : ""]].filter(r => r[1]);
+    el.innerHTML = `<div class="sheet__box" role="dialog" aria-modal="true" aria-labelledby="sheet-t">
+      <button class="sheet__x" data-evx aria-label="${tx("關閉", "Close")}">${tx("關閉", "Close")}</button>
+      <p class="sheet__k"><i style="--c:${evC(e)}"></i>${[evK(e), e.optional ? tx("選做", "optional") : "", e.tentative ? tx("暫定", "provisional") : ""].filter(Boolean).map(esc).join(" · ")}</p>
+      <h2 id="sheet-t">${esc(evT(e))}</h2>
+      <dl>${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${v}</dd>`).join("")}</dl>
+      <div class="sheet__a">${e.src === "node" ? `<a class="btn btn--s" href="${esc(e.href)}">${tx("在 Roadmap 看", "Open in Roadmap")}</a>` : e.src === "hw" ? `<a class="btn btn--s" href="${esc(e.href)}">${tx("看作業內容", "Open the homework")}</a>` : ""}
+        <button class="btn btn--ghost btn--s" data-ics="${esc(e.key)}">${tx("加到手機行事曆", "Add to my calendar")}</button><button class="btn btn--ghost btn--s" data-copy="${esc(HERE + "calendar.html#" + e.key)}">${tx("複製連結", "Copy link")}</button></div></div>`;
+    el.classList.add("is-open"); S.ev = key;
+    if (!keepHash) try { history.replaceState(null, "", "#" + key); } catch (x) {}
+    $(".sheet__x", el).focus();
+  }
+  const sheetClose = () => { const el = $("#sheet"); if (!el || !el.classList.contains("is-open")) return; el.classList.remove("is-open"); const b = $(`[data-ev="${S.ev}"]`); S.ev = ""; try { history.replaceState(null, "", location.pathname + location.search); } catch (x) {} if (b) b.focus(); };
+
+  P.calendar = [() => head([longDate(TODAY)], tx("行事曆", "Calendar"), ""), () => {
+    const kinds = (CALLIB ? CALLIB.KINDS : []).filter(k => k.id !== "break" && EV.some(e => e.kind === k.id)), groups = CGROUPS.filter(g => g !== "all" && EV.some(e => e.group.includes(g)));
+    const mon = monday(S.cd), n = EV.filter(shown).length, step = { list: tx("四週", "four weeks"), month: tx("一個月", "month"), week: tx("一週", "week") }[S.cv];
+    const title = S.cv === "month" ? `<h2>${esc(monthName(S.cd.slice(0, 7)))}</h2>` : S.cv === "week" ? `<h2 class="tn">${esc(md(mon))} – ${esc(md(addDays(mon, 6)))}</h2><p>${[weekLabel(mon), phaseOn(mon), offNote(mon, addDays(mon, 6))].filter(Boolean).map(esc).join(" · ")}</p>` : "";
+    return sec(`<div class="bar calbar">${seg("cv", [["list", tx("清單", "List")], ["month", tx("月", "Month")], ["week", tx("週", "Week")]])}<span class="bar__gap"></span>
+        <div class="calnav"><button class="btn btn--ghost btn--s" data-cgo="0">${tx("今天", "Today")}</button><button class="rnd" data-cgo="-1" aria-label="${tx(`往前${step}`, `Back one ${step}`)}">${ic("left")}</button><button class="rnd" data-cgo="1" aria-label="${tx(`往後${step}`, `Forward one ${step}`)}">${ic("right")}</button></div></div>
+      ${groups.length ? `<div class="chips" role="group" aria-label="${tx("組別", "Group")}">${seg("cg", [["all", tx("全部組別", "All groups")], ...groups.map(g => [g, gName(g), group(g).c])])}</div>` : ""}
+      ${kinds.length > 1 ? `<div class="chips" role="group" aria-label="${tx("類型", "Kind")}">${kinds.map(k => `<button class="kc" data-ck="${k.id}" aria-pressed="${!CF.off.includes(k.id)}" style="--c:${k.c}"><i></i>${esc(L(k))}</button>`).join("")}</div>` : ""}
+      ${title ? `<div class="calt">${title}</div>` : ""}
+      <div class="calv calv--${S.cv}">${!EV.length ? empty(tx("行事曆的資料還沒載入。", "The calendar data has not loaded.")) : S.cv === "month" ? calMonth() : S.cv === "week" ? calWeek() : calList()}</div>
+      ${CALLIB && EV.length ? `<div class="calx"><button class="btn btn--ghost btn--s" data-ics="all"${n ? "" : " disabled"}>${tx(`下載 .ics（${n} 筆）`, `Download .ics (${n})`)}</button>
+        ${location.protocol === "https:" ? `<a class="btn btn--ghost btn--s" href="${esc((HERE + tx("calendar.ics", "calendar.en.ics")).replace(/^https/, "webcal"))}">${tx("訂閱", "Subscribe")}</a>` : ""}<button class="btn btn--ghost btn--s" data-copy="${esc(HERE + tx("calendar.ics", "calendar.en.ics"))}">${tx("複製訂閱網址", "Copy the feed address")}</button></div>
+      <p class="note">${tx("下載的檔案只含目前篩選的日期，之後不會更新。訂閱的行事曆含全部日期，資料改了以後會自動重建，手機大約每天抓一次。兩者都不含隊員的名字。", "The download holds the dates in the current filter and does not update later. The subscribed calendar holds every date, is rebuilt when the data changes, and phones fetch it about once a day. Neither holds a member’s name.")}</p>` : ""}`, "sec--first");
   }];
 
   // ----- Milestones -----
@@ -318,14 +441,6 @@
         ${L(n.pass) ? `<p><b>${tx("通過條件", "To pass")}</b>${esc(L(n.pass))}</p>` : ""}${L(n.d) ? `<p>${esc(L(n.d))}</p>` : ""}
         ${L(n.owner) || L(n.ok) ? `<p class="tl__who">${[L(n.owner) && `${tx("負責", "Owner")}${CO()}${L(n.owner)}`, L(n.ok) && `${tx("驗收", "Accepted by")}${CO()}${L(n.ok)}`].filter(Boolean).map(esc).join(" · ")}</p>` : ""}</div></li>`;
   const byMonth = (list, nextN) => [...new Set(list.map(n => n.date.slice(0, 7)))].map(m => `<section class="tlm"><h3>${esc(monthName(m))}</h3><ol>${list.filter(n => n.date.slice(0, 7) === m).map(n => nodeItem(n, nextN)).join("")}</ol></section>`).join("");
-  function calendar() {
-    const first = S.cal + "-01", cells = [];
-    for (let d = monday(first); cells.length < 42; d = addDays(d, 1)) { if (cells.length >= 28 && cells.length % 7 === 0 && d.slice(0, 7) !== S.cal) break; cells.push(d); }
-    return `<div class="cal"><div class="cal__h"><h3>${esc(monthName(S.cal))}</h3><div><button class="txt" data-cal="0">${tx("今天", "Today")}</button><button data-cal="-1" aria-label="${tx("上個月", "Previous month")}">${ic("left")}</button><button data-cal="1" aria-label="${tx("下個月", "Next month")}">${ic("right")}</button></div></div>
-      <div class="cal__g">${cells.slice(0, 7).map(d => `<div class="cal__w">${esc(wd(d))}</div>`).join("")}${cells.map(d => { const sh = shadeOn(d), evs = dayEvents(d).filter(e => !e.href || !e.href.startsWith("milestones") || nodePass(NODE[e.href.split("#")[1]]));
-        return `<div class="cal__d${d.slice(0, 7) !== S.cal ? " is-out" : ""}${d === TODAY ? " is-today" : ""}${sh ? " is-shade" : ""}"><b>${utc(d).getUTCDate()}</b>${evs.map(e => e.href ? `<a class="ev" href="${e.href}" style="--c:${e.c}" title="${esc(e.t)}">${esc(e.t)}</a>` : `<span class="ev" style="--c:${e.c}" title="${esc(e.t)}">${esc(e.t)}</span>`).join("")}${sh && (d === sh.s || dow(d) === 1) ? `<span class="band">${esc(L(sh.n))}</span>` : ""}</div>`; }).join("")}</div>
-      <p class="legend"><span><i style="--c:var(--violet)"></i>${tx("作業截止", "Homework due")}</span><span><i style="--c:var(--ink4)"></i>${tx("固定時段（暫定）", "Session (provisional)")}</span><span>${tx("灰底是假期或考試。", "Grey days are breaks or exams.")}</span></p></div>`;
-  }
   P.milestones = [
     () => head([`${NODES.length} ${tx("個里程碑", NODES.length === 1 ? "milestone" : "milestones")}`, `${NODES.filter(n => n.date >= TODAY).length} ${tx("個還沒到", "still ahead")}`], tx("里程碑", "Milestones"),
       tx("每個里程碑都有日期、通過條件、負責人和驗收人。", "Every milestone has a date, a pass condition, an owner and someone who accepts it.")),
@@ -333,8 +448,8 @@
     () => {
       const lanes = [...new Set(NODES.map(n => n.lane))], list = NODES.filter(nodePass), nextN = (nextNode() || {}).n;
       const past = list.filter(n => n.date < TODAY), ahead = list.filter(n => n.date >= TODAY);
-      return sec(`<div class="bar">${lanes.length > 1 ? seg("nf", [["all", tx("全部", "All")], ...lanes.map(k => [k, L(lane({ lane: k })), lane({ lane: k }).c])]) : ""}<span class="bar__gap"></span>${seg("nv", [["list", tx("時間軸", "Timeline")], ["cal", tx("月曆", "Calendar")]])}</div>
-        <div>${S.nv === "cal" ? calendar() : !NODES.length ? empty(tx("時程還沒同步過來。", "The schedule has not synced yet.")) : `
+      return sec(`<div class="bar">${lanes.length > 1 ? seg("nf", [["all", tx("全部", "All")], ...lanes.map(k => [k, L(lane({ lane: k })), lane({ lane: k }).c])]) : ""}</div>
+        <div>${!NODES.length ? empty(tx("時程還沒同步過來。", "The schedule has not synced yet.")) : `
           ${past.length ? `<details class="past" id="past"><summary>${tx(`已經過的 ${past.length} 個`, `${past.length} already passed`)}</summary>${byMonth(past, nextN)}</details>` : ""}
           ${byMonth(ahead, nextN) || empty(tx("這個分類沒有還沒到的里程碑。", "Nothing still ahead in this category."))}`}</div>
         <p class="note">${tx("每個里程碑的來龍去脈在", "The reasoning behind each one is on the")} <a href="${SYS}timeline.html"${EXT}>${tx("系統網站的時程頁", "System site’s schedule page")} ↗</a>${tx("。", ".")}</p>`);
@@ -447,12 +562,14 @@
 
   // ================= search =================
   let INDEX = null;
-  const KIND = { page: ["頁面", "Page"], node: ["里程碑", "Milestone"], hw: ["作業", "Homework"], news: ["公告", "News"], link: ["連結", "Link"], member: ["隊員", "Member"], seat: ["席位", "Seat"], ask: ["問誰", "Who to ask"], id: ["ID", "ID"], rec: ["紀錄", "Record"], rule: ["規則", "Rule"] };
+  const KIND = { page: ["頁面", "Page"], node: ["里程碑", "Milestone"], hw: ["作業", "Homework"], news: ["公告", "News"], link: ["連結", "Link"], member: ["隊員", "Member"], seat: ["席位", "Seat"], ask: ["問誰", "Who to ask"], id: ["ID", "ID"], date: ["日期", "Date"], rec: ["紀錄", "Record"], rule: ["規則", "Rule"] };
   function buildIndex() {
     const E = [], add = (k, t, s, href, hay, ext, id) => E.push({ k, t, s, href, ext, id, hay: `${t} ${s} ${hay || ""}`.toLowerCase() });
     NAV.concat(MORE).forEach(p => add("page", L(p), "", p.href, `${p.zh} ${p.en}`));
     NODES.forEach(n => add("node", L(n.t), `${nodeWhen(n)}${L(n.pass) ? " · " + L(n.pass) : ""}`, `roadmap.html#${n.n}`, `${n.n} ${both(n.t)} ${both(n.pass)} ${both(n.owner)} ${both(n.dl)}`));
     HW.forEach(h => add("hw", L(h.t), `${tx("截止", "Due")} ${mdw(h.due)}`, `homework.html#${h.id}`, `${both(h.t)} ${both(h.body)}`));
+    const pick = {}; EV.forEach(e => { if (e.src === "cal") pick[e.key] = e; else if (e.src === "rep" && (!pick[e.series] || pick[e.series].d < TODAY)) pick[e.series] = e; });
+    Object.values(pick).forEach(e => add("date", evT(e), `${mdw(e.d)} · ${evMeta(e)}`, evHref(e), `${both(e.t)} ${both(e.where)} ${both(e.note)}`));
     ANN.forEach(a => add("news", L(a.t), `${md(a.d)}${L(a.body) ? " · " + L(a.body) : ""}`, `announcements.html#a-${a.id}`, `${both(a.t)} ${both(a.body)}`));
     LNK.forEach(l => add("link", L(l.t), linkD(l) || (l.url ? l.url.replace(/^https?:\/\//, "") : ""), l.url || `links.html#${l.id}`, `${both(l.t)} ${both(l.d)} ${l.id} ${l.kind}`, !!l.url, l.id));
     ROLES.forEach(r => add("seat", `${L(r.name)} · ${r.code}`, L(r.own), `team.html#${r.code}`, `${both(r.name)} ${both(r.own)} ${(r.week || []).map(both).join(" ")}`));
@@ -505,12 +622,19 @@
     safe(shell, "shell");
     $("#main").innerHTML = problems() + (P[PAGE] || P.home).map((f, i) => safe(f, `${PAGE}#${i + 1}`)).join("");
     const cur = $(".nav__links [aria-current]"); if (cur) cur.parentElement.scrollLeft = cur.offsetLeft - (cur.parentElement.clientWidth - cur.offsetWidth) / 2;
+    if (S.ev && $("#sheet.is-open")) sheetOpen(S.ev, 1);
     $$(".rb").forEach(el => { const t = $(".rb__today", el); if (t) el.scrollLeft = t.offsetLeft - el.clientWidth / 2; });
   }
   function gotoHash() {
     let h = ""; try { h = decodeURIComponent(location.hash.slice(1)); } catch (e) {}
     if (!h) return;
-    if (PAGE === "milestones" && NODE[h] && (S.nv !== "list" || !nodePass(NODE[h]))) { S.nv = "list"; S.nf = "all"; render(); }
+    if (PAGE === "calendar") {
+      const m = /^([dw])=(\d{4}-\d\d-\d\d)$/.exec(h), e = EVK[h];
+      if (m && isDate(m[2])) { S.cd = S.sel = m[2]; if (m[1] === "w") S.cv = "week"; render(); }
+      else if (e) { S.cd = S.sel = e.d < TODAY && e.e >= TODAY ? TODAY : e.d; render(); sheetOpen(h, 1); }
+      return;
+    }
+    if (PAGE === "milestones" && NODE[h] && !nodePass(NODE[h])) { S.nf = "all"; render(); }
     if ((PAGE === "team" || PAGE === "links") && (S.q || S.lg !== "all")) { S.q = ""; S.lg = "all"; render(); }
     const el = document.getElementById(h); if (!el) return;
     for (let d = el.closest("details"); d; d = d.parentElement && d.parentElement.closest("details")) d.open = true;
@@ -520,14 +644,29 @@
   const repaintList = () => { const el = $("#list"); if (el) el.innerHTML = PAGE === "team" ? teamList() : PAGE === "links" ? linkList() : docRows(); };
 
   document.addEventListener("click", e => {
-    const el = e.target.closest("[data-lang],[data-find],[data-set],[data-wk],[data-cal],[data-pin],[data-pf],[data-palx],.pal__r,.pal");
+    const el = e.target.closest("[data-lang],[data-find],[data-set],[data-wk],[data-pin],[data-pf],[data-palx],[data-ev],[data-evx],[data-day],[data-cgo],[data-ck],[data-cmore],[data-ics],[data-copy],.pal__r,.pal,.sheet");
     if (!el) return;
     const d = el.dataset;
     if (d.lang) { lang = d.lang; store.set("lang", lang); INDEX = null; render(); }
     else if ("find" in d) palOpen();
-    else if (d.set) { const [k, v] = d.set.split(":"); S[k] = v; if (k === "dl" || k === "lg") { repaintList(); $$(`[data-set^="${k}:"]`).forEach(b => b.setAttribute("aria-pressed", b.dataset.set === d.set)); } else render(); }
+    else if (d.set) { const [k, v] = d.set.split(":"); S[k] = v; if (k === "dl" || k === "lg") { repaintList(); $$(`[data-set^="${k}:"]`).forEach(b => b.setAttribute("aria-pressed", b.dataset.set === d.set)); } else { if (k === "cv" || k === "cg") { CF.g = S.cg; saveCF(); } render(); } }
+    else if (d.ev) sheetOpen(d.ev);
+    else if ("evx" in d || (el.classList.contains("sheet") && e.target === el)) sheetClose();
+    else if (d.day) { S.sel = d.day; if (S.cv === "week" || d.day.slice(0, 7) !== S.cd.slice(0, 7)) S.cd = d.day; render(); const b = $(`[data-day="${d.day}"]`); if (b) b.focus({ preventScroll: true }); }
+    else if (d.cgo) {
+      const n = +d.cgo;
+      if (!n) S.cd = S.sel = TODAY;
+      else if (S.cv === "month") { const x = utc(S.cd.slice(0, 7) + "-01"); x.setUTCMonth(x.getUTCMonth() + n); S.cd = iso(x); }
+      else S.cd = addDays(S.cd, n * (S.cv === "week" ? 7 : 28));
+      if (n && S.cv === "week") S.sel = addDays(S.sel, n * 7);
+      render();
+      if (!n && S.cv === "list") { const w = $(".cw.is-now"); if (w) w.scrollIntoView({ block: "start" }); }
+    }
+    else if (d.ck) { CF.off = CF.off.includes(d.ck) ? CF.off.filter(k => k !== d.ck) : CF.off.concat(d.ck); saveCF(); render(); }
+    else if ("cmore" in d) { S.cn += 8; render(); }
+    else if (d.ics) { if (!CALLIB) return; if (d.ics === "all") download("gems-igem-2027.ics", icsOf(EV.filter(shown))); else if (EVK[d.ics]) download(`gems-${d.ics.replace(/[^A-Za-z0-9-]/g, "-")}.ics`, icsOf([EVK[d.ics]])); }
+    else if (d.copy) copyText(d.copy, el);
     else if (d.wk) { S.wk = +d.wk ? addDays(S.wk, +d.wk) : monday(TODAY); render(); }
-    else if (d.cal) { if (+d.cal) { const x = utc(S.cal + "-01"); x.setUTCMonth(x.getUTCMonth() + +d.cal); S.cal = iso(x).slice(0, 7); } else S.cal = TODAY.slice(0, 7); render(); }
     else if (d.pin) { const p = pins(), l = LINK[d.pin]; if (!l) return; p[l.id] = !isPinned(l); store.set("gems27.pins", JSON.stringify(p)); if (S.lg === "pins") repaintList(); else el.setAttribute("aria-pressed", p[l.id]); }
     else if (d.pf) { pal.f = d.pf; pal.i = 0; palSearch(); }
     else if ("palx" in d) palClose();
@@ -544,6 +683,7 @@
   });
   document.addEventListener("keydown", e => {
     const open = $("#pal.is-open"), typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
+    if (e.key === "Escape" && !open && $("#sheet.is-open")) { sheetClose(); return; }
     if (open) {
       if (e.key === "Escape") palClose();
       else if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); pal.i = Math.max(0, Math.min(pal.res.length - 1, pal.i + (e.key === "ArrowDown" ? 1 : -1))); $$(".pal__r").forEach((r, i) => r.classList.toggle("is-on", i === pal.i)); const on = $(".pal__r.is-on"); if (on) on.scrollIntoView({ block: "nearest" }); }

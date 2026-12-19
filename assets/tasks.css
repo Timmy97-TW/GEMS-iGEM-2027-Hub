@@ -94,10 +94,13 @@
 #page .tk-p[aria-pressed="true"] { background: var(--ink); color: #fff; }
 #page .tk-p small { font-size: 11px; color: var(--ink3); }
 #page .tk-p[aria-pressed="true"] small { color: rgba(255, 255, 255, .7); }
-#page .tk-p--more { color: var(--ink2); }
 #page .tk-meta { display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: 13px; color: var(--ink2); }
 #page .tk-meta a { font-family: var(--mono); font-size: 12px; color: var(--ink); }
 #page .tk-meta a.ok { color: var(--ink3); text-decoration: line-through; }
+#page .tk-meta a.tr { font-family: inherit; font-size: 13px; color: var(--blue); }
+#page .tk-names { font-size: 13px; color: var(--ink2); padding: 2px 10px; border-radius: 999px; background: #fff; margin-left: auto; white-space: nowrap; }
+#page .tk-names:hover { background: var(--tile2); }
+#page .tk-names[aria-expanded="true"] { background: var(--ink); color: #fff; }
 #page .tk-meta code { font-size: 12px; background: #fff; border-radius: 6px; padding: 1px 6px; }
 #page .tk-card footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 13px; color: var(--ink2); font-variant-numeric: tabular-nums; }
 #page .tk-card footer b { font-weight: 600; color: var(--ink); }

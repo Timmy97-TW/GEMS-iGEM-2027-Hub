@@ -9,6 +9,7 @@
 // TASKS.tasks  one object per task:
 //   id      "K001"            K + 3 digits, never reused
 //   parent  "T0101"           optional: the roadmap task it belongs to (ROADMAP.tasks[].id in data/roadmap.js)
+//   part    "A1"              optional: the part of the system it builds (PROJECT.parts[].id in data/project.js)
 //   type    "wet"             type of work: all | wet | dry | hp | wiki   (a tag on the task, not a team)
 //   t       { zh, en }        title, a few words
 //   done    { zh, en }        optional: what finished looks like, one sentence
@@ -19,7 +20,8 @@
 //   due     "YYYY-MM-DD"      optional: last day; a task past this day and not done shows as overdue
 //   st      "todo"            todo | doing | stuck | done
 //   needs   ["K000"]          optional: tasks that must finish first
-//   train   ["safety"]        optional: training modules to pass before joining (short ids, letters and digits)
+//   train   ["safety"]        optional: training modules to pass before joining (ids from data/training.js;
+//                             the card shows the module's title and links to training.html once it is listed there)
 //   link    "https://..."     optional: the working doc
 //
 // A row that breaks these rules is left off the page; a name that is not in the roster is not shown.

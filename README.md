@@ -23,6 +23,9 @@ Six pages in the nav:
 | `attributions.html` Growth | The contribution board: every task, entry, level, attendance and hours; each person's page adds a growth curve, their research cards and their Drive photos |
 | `links.html` Links | Drive folders, workbooks, templates, the System site, the wiki, official iGEM pages, tools |
 | `project.html` Project | What the team is building: before 23 Jan the countdown to the topic decision; after it the problem, approach, parts, open questions and scope. Reached from Today and the footer. |
+| `start.html` Start here | For a new member or anyone who lost track: a first-day checklist, the year in one strip, what repeats every week, which page answers which question, who to ask. |
+| `training.html` Training | The wet-lab training modules in order: what to read first, when each is assessed, how many of the team have passed. Shows no individual unless `showNames` is turned on. |
+| `lab.html` Lab | Before your first shift, the protocol index, equipment and how to book it, and where each order stands. |
 
 `week.html`, `homework.html`, `announcements.html`, `team.html` and `guide.html` still work and are linked from Today and the footer. `milestones.html` forwards to `roadmap.html#milestones`.
 
@@ -37,6 +40,9 @@ Everything a person edits is one entry in `data/`. Each file starts with a comme
 | Post the week (goals, decisions, notices) | After Saturday class add one entry at the top of `posts` in `data/weekly.js`; `week` is that Saturday's date. Fields are documented at the top of the file. Run `node tools/check-weekly.js` before pushing. A week runs Sunday to Saturday. |
 | Add or change a task, or record who took it | `TASKS.tasks` in `data/tasks.js`: one object per task with a new `K###` id; put display names exactly as in `data/roster.js` into `who`. Set `TASKS.claim.url` to a form to show a claim link on tasks with open seats. Run `node tools/check-tasks.js` before pushing. |
 | Fill in the project on 23 Jan | `data/project.js`: set `status: "set"` and fill `name`, `line`, `problem`, `approach`, then `parts`, `unknowns`, `claims`, `scope`. Until then list topics still in the running under `candidates`. Run `node tools/check-project.js`. |
+| Add a training module or record passes | `data/training.js`. While `showNames` is `false` write `passed` as counts (`{ safety: 24 }`), never names: the file itself is public. Run `node tools/check-training.js`. |
+| Add a protocol, a piece of equipment or an order | `data/lab.js`: `protocols`, `gear`, `orders`. No prices, addresses or names. Run `node tools/check-lab.js`. |
+| Change the Start here page | `data/start.js`. Keep each step's `id`: readers' ticks are stored under it. Run `node tools/check-start.js`. |
 | Set homework | Add an entry to `data/homework.js` with a new `id` |
 | Add an event (a visit, an expert meeting, a filming day) | Add an entry to `CAL_EVENTS` in `data/calendar.js` with a new `id`, a `date`, a `kind` and a title. Times, venue label, `task` (an ID from the roadmap, such as `T0101`), note and link are optional. `group` is optional too and means the type of work (wet, dry, hp, wiki …), not a team someone belongs to |
 | Add something weekly (the online meeting, Saturday class) | Add an entry to `CAL_REPEATS` in `data/calendar.js`: `from`, `to`, `days`. A week it does not happen goes in `skip`; a week that differs goes in `change` |

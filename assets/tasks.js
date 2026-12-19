@@ -23,9 +23,12 @@
   // ---------- validation ----------
   // Returns the rows that can be shown and every problem found. skip: true means the row was left out;
   // otherwise only the bad part was dropped (an unknown name, an unknown parent, a bad link).
-  function validate(raw, roster, roadmap) {
+  // warn: true means the row is fine as written but worth a look (tools/check-tasks.js does not fail on it).
+  // project is optional (data/project.js): when it is given, a part that it does not list is a warning.
+  function validate(raw, roster, roadmap, project) {
     const problems = [], out = { asof: null, claim: null, tasks: [], problems, people: [] };
-    const bad = (where, msg, skip) => problems.push({ where, msg, skip: !!skip });
+    const bad = (where, msg, skip, warn) => problems.push({ where, msg, skip: !!skip, warn: !!warn });
+    const PARTS = project && Array.isArray(project.parts) ? new Set(project.parts.filter(p => p && isStr(p.id)).map(p => p.id)) : null;
     const show = v => { try { return JSON.stringify(v); } catch (e) { return String(v); } };
     arr(roster).forEach(p => { if (p && isStr(p.n) && !out.people.includes(p.n)) out.people.push(p.n); });
     const NAME = new Set(out.people);
@@ -78,8 +81,13 @@
       let link = "";
       if (!none(x.link)) { if (typeof x.link === "string" && /^https?:\/\//i.test(x.link)) link = x.link; else bad(at, "link does not start with https://"); }
       if (x.needs != null && !Array.isArray(x.needs)) bad(at, "needs is not a list");
+      let part = "";
+      if (!none(x.part)) {
+        if (typeof x.part === "string" && /^[A-Za-z][A-Za-z0-9_-]*$/.test(x.part)) { part = x.part; if (PARTS && !PARTS.has(part)) bad(at, `part ${show(part)} is not a part in data/project.js`, false, true); }
+        else bad(at, `part ${show(x.part)} is not an id`);
+      }
       const st = x.st || "todo";
-      out.tasks.push({ id: x.id, parent, type: x.type, t: x.t, done: isText(x.done) ? x.done : "", seats, who, lead, s: x.s || "", due: x.due || "", st,
+      out.tasks.push({ id: x.id, parent, part, type: x.type, t: x.t, done: isText(x.done) ? x.done : "", seats, who, lead, s: x.s || "", due: x.due || "", st,
         needs: arr(x.needs).slice(), train, link, open: st === "done" ? 0 : seats - who.length, _at: at });
     });
     // needs can only point at a row that was kept
@@ -99,13 +107,13 @@
   let forced = null, cache = null;
   const data = () => cache || (cache = forced
     ? validate(forced.tasks, forced.roster, safe(() => ROADMAP))
-    : validate(safe(() => TASKS), safe(() => ROSTER), safe(() => ROADMAP)));
+    : validate(safe(() => TASKS), safe(() => ROSTER), safe(() => ROADMAP), safe(() => PROJECT)));
   const isLate = (t, today) => t.st !== "done" && !!t.due && t.due < (today || taipeiToday());
   const copy = t => Object.assign({}, t, { who: t.who.slice(), needs: t.needs.slice(), train: t.train.slice() });
 
   const api = {
     TYPES, STS, validate, isLate,
-    // Every valid task: { id, parent, type, t, done, seats, who, lead, s, due, st, needs, train, link, open }. open = seats still free (0 once done).
+    // Every valid task: { id, parent, part, type, t, done, seats, who, lead, s, due, st, needs, train, link, open }. open = seats still free (0 once done).
     list: () => data().tasks.map(copy),
     // Numbers for a card: tasks, open seats, people holding nothing that is still running, counts by status, overdue.
     summary(today) {
@@ -143,6 +151,7 @@
       Object.assign({ id, parent, type, t: { zh, en }, done: { zh: dzh, en: den }, seats, who: p(...who), lead: lead == null ? undefined : P(lead), s, due, st }, more);
     return { now: "2027-03-20", roster, tasks: { asof: "2027-03-20", claim: { url: "https://example.org/", label: { zh: "認領", en: "Claim" } }, tasks: [
       k("K001", "T0004", "all", "安全考題庫整理", "Safety exam question bank", "題庫 40 題，全隊考過一次。", "40 questions, taken once by the whole team.", 3, [0, 1, 2], 0, "2027-02-13", "2027-03-06", "done"),
+      k("K015", "T0004", "all", "安全考", "Safety exam", "全隊 31 人都考過。", "All 31 members pass.", 31, [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23], null, "2027-02-13", "2027-03-27", "doing", { train: ["safety"] }),
       k("K002", "T0004", "wet", "微量吸管練習紀錄", "Pipetting practice log", "每人交一份誤差在 2% 內的紀錄。", "Everyone hands in a log within 2% error.", 4, [3, 4, 5, 6], 3, "2027-02-20", "2027-03-07", "done"),
       k("K003", "T0005", "all", "Roadmap v1 海報", "Roadmap v1 poster", "一頁海報，貼在教室。", "A one-page poster on the classroom wall.", 2, [7, 8], 7, "2027-03-01", "2027-03-13", "doing"),
       k("K004", "T0101", "wet", "挑選啟動子與 RBS", "Pick promoters and RBS", "三組候選，每組附文獻來源。", "Three candidate sets, each with its source.", 3, [9, 10], 9, "2027-03-13", "2027-03-24", "doing", { train: ["safety"] }),
@@ -151,7 +160,7 @@
       k("K007", "T0201", "dry", "模型計畫一頁", "One-page model plan", "寫明模型要回答的問題和需要的數據。", "States the question the model answers and the data it needs.", 2, [12, 13], 12, "2027-03-06", "2027-03-20", "doing"),
       k("K008", "T0201", "dry", "文獻參數表", "Parameter table from papers", "每個參數有數值、單位和出處。", "Each parameter has a value, a unit and a source.", 3, [13], null, "2027-03-13", "2027-03-27", "todo"),
       k("K009", "T0301", "hp", "利害關係人名單", "Stakeholder list", "至少 15 位，分成四類。", "At least 15 people in four categories.", 4, [14, 15, 16], 14, "2027-03-06", "2027-03-22", "doing"),
-      k("K010", "T0301", "hp", "訪談大綱", "Interview guide", "十題，老師看過。", "Ten questions, reviewed by a teacher.", 2, [], null, "2027-03-20", "2027-03-27", "todo", { needs: ["K009"], train: ["interview"] }),
+      k("K010", "T0301", "hp", "訪談大綱", "Interview guide", "十題，老師看過。", "Ten questions, reviewed by a teacher.", 2, [], null, "2027-03-20", "2027-03-27", "todo", { needs: ["K009"], train: ["notebook"] }),
       k("K011", "T0301", "hp", "第一封邀請信", "First invitation email", "一封可以直接寄出的信。", "One email ready to send.", 1, [15], 15, "2027-03-18", "2027-03-25", "todo"),
       k("K012", "T0102", "wet", "訂單檢查表", "Order checklist", "每條序列都有兩個人核對過。", "Every sequence checked by two people.", 2, [9], null, "2027-03-27", "2027-04-01", "todo", { needs: ["K005"] }),
       k("K013", "", "wiki", "會議紀錄範本", "Meeting notes template", "一份全隊共用的範本。", "One template the whole team uses.", 1, [17], 17, "2027-03-13", "2027-03-19", "done"),
@@ -178,13 +187,15 @@
   const md = d => `${+d.slice(5, 7)}/${+d.slice(8, 10)}`;
   const qNow = (QS.get("now") || "").slice(0, 10);
 
-  let NOW, D, RMT, NODE;
+  let NOW, D, RMT, NODE, TRN;
   function load() {
     const dm = DEMO ? demo(lang) : null;
     forced = dm ? { tasks: dm.tasks, roster: dm.roster } : null; cache = null;
     D = data();
     NOW = isDate(qNow) ? qNow : dm ? dm.now : taipeiToday();
     RMT = Object.fromEntries(arr(safe(() => ROADMAP.tasks)).filter(t => t && isStr(t.id)).map(t => [t.id, t]));
+    // Module titles from data/training.js, when that file is loaded: a task then names the module and links to it.
+    TRN = {}; arr(safe(() => TRAINING.modules)).forEach(m => { if (m && isStr(m.id) && isText(m.t) && !TRN[m.id]) TRN[m.id] = m.t; });   // the first of a repeated id, as training.js keeps
     NODE = Object.fromEntries(arr(safe(() => SEASON.nodes)).filter(n => n && isStr(n.n) && isDate(n.date)).map(n => [n.n, n]));
   }
   load();
@@ -221,17 +232,17 @@
   }
   function seatDots(t) {
     const label = tx(`${t.seats} 個名額，${t.who.length} 人已接`, `${t.seats} seats, ${t.who.length} taken`);
-    if (t.seats > 12) return `<span class="tk-dots tk-dots--n" role="img" aria-label="${esc(label)}"><i style="width:${(t.who.length / t.seats) * 100}%"></i></span><span class="tk-cnt">${t.who.length} / ${t.seats}</span>`;
+    if (t.seats > 8) return `<span class="tk-dots tk-dots--n" role="img" aria-label="${esc(label)}"><i style="width:${(t.who.length / t.seats) * 100}%"></i></span><span class="tk-cnt">${t.who.length} / ${t.seats}</span>`;
     return `<span class="tk-dots" role="img" aria-label="${esc(label)}">${"<i class=\"on\"></i>".repeat(t.who.length)}${"<i></i>".repeat(t.seats - t.who.length)}</span>`;
   }
   function card(t) {
     const T = Object.fromEntries(D.tasks.map(x => [x.id, x]));
-    const all = S.more[t.id] || t.who.length <= 8, names = all ? t.who : t.who.slice(0, 7);
-    const who = names.map(n => `<button class="tk-p" data-who="${esc(n)}" aria-pressed="${S.who === n}">${esc(n)}${n === t.lead ? `<small>${tx("負責", "lead")}</small>` : ""}</button>`).join("")
-      + (all ? "" : `<button class="tk-p tk-p--more" data-more="${t.id}">+${t.who.length - 7}</button>`);
+    // More than 8 seats (an all-team task): a bar and a count, with the names behind a toggle.
+    const big = t.seats > 8, names = big && !S.more[t.id] ? [] : t.who;
+    const who = names.map(n => `<button class="tk-p" data-who="${esc(n)}" aria-pressed="${S.who === n}">${esc(n)}${n === t.lead ? `<small>${tx("負責", "lead")}</small>` : ""}</button>`).join("");
     const meta = [
       t.needs.length ? `<span>${tx("先完成", "After")} ${t.needs.map(n => `<a href="#${n}" title="${esc(L(T[n].t))}"${T[n].st === "done" ? ' class="ok"' : ""}>${n}</a>`).join(tx("、", ", "))}</span>` : "",
-      t.train.length ? `<span>${tx("需要訓練", "Training")} ${t.train.map(m => `<code>${esc(m)}</code>`).join(" ")}</span>` : ""
+      t.train.length ? `<span>${tx("需要訓練", "Training")} ${t.train.map(m => (TRN[m] ? `<a class="tr" href="training.html#${esc(m)}">${esc(L(TRN[m]))}</a>` : `<code>${esc(m)}</code>`)).join(" ")}</span>` : ""
     ].join("");
     const act = [
       t.link ? `<a href="${esc(t.link)}" target="_blank" rel="noopener">${tx("文件", "Doc")} ↗</a>` : "",
@@ -241,7 +252,7 @@
       <header><code>${t.id}</code><span class="tk-type">${esc(L(TYPE[t.type]))}</span>${chip(t)}</header>
       <h3>${esc(L(t.t))}</h3>
       ${L(t.done) ? `<p class="tk-done"><small>${tx("完成", "Done when")}</small>${esc(L(t.done))}</p>` : ""}
-      <div class="tk-seats">${seatDots(t)}${t.open > 0 ? `<b class="tk-open">${tx(`缺 ${t.open} 人`, `${t.open} open`)}</b>` : ""}</div>
+      <div class="tk-seats">${seatDots(t)}${t.open > 0 ? `<b class="tk-open">${tx(`缺 ${t.open} 人`, `${t.open} open`)}</b>` : ""}${big && t.who.length ? `<button class="tk-names" data-more="${t.id}" aria-expanded="${!!S.more[t.id]}">${tx("名單", "Names")}</button>` : ""}</div>
       ${who ? `<div class="tk-who">${who}</div>` : ""}
       ${meta ? `<p class="tk-meta">${meta}</p>` : ""}
       <footer>${dueLine(t)}${act ? `<span class="tk-act">${act}</span>` : ""}</footer>
@@ -315,7 +326,8 @@
   function render() {
     const fk = document.activeElement && el.contains(document.activeElement) ? document.activeElement.dataset.fk : "";
     const title = `<h1 class="h1">${tx("任務", "Tasks")}</h1>`;
-    const note = D.problems.length ? `<p class="tk-note">${tx(`data/tasks.js 有 ${D.problems.length} 處格式問題，其中 ${D.problems.filter(p => p.skip).length} 筆沒有顯示。`, `data/tasks.js has ${D.problems.length} format problem${D.problems.length === 1 ? "" : "s"}; ${D.problems.filter(p => p.skip).length} row(s) are not shown.`)}</p>` : "";
+    const errs = D.problems.filter(p => !p.warn);
+    const note = errs.length ? `<p class="tk-note">${tx(`data/tasks.js 有 ${errs.length} 處格式問題，其中 ${errs.filter(p => p.skip).length} 筆沒有顯示。`, `data/tasks.js has ${errs.length} format problem${errs.length === 1 ? "" : "s"}; ${errs.filter(p => p.skip).length} row(s) are not shown.`)}</p>` : "";
     if (!D.tasks.length) {
       const line = D.broken ? tx("任務資料讀不到。", "The task data could not be read.") : NOW < PUBLISH ? tx(`任務 ${md(PUBLISH)} 公布。`, `Tasks are published on ${md(PUBLISH)}.`) : tx("還沒有任務。", "No tasks yet.");
       el.innerHTML = `<div class="wrap"><div class="tk-hero">${title}<p class="tk-empty">${line}<a href="roadmap.html">${tx("看 Roadmap", "See the Roadmap")} →</a></p></div>${D.broken ? "" : note}</div>`;
@@ -350,7 +362,7 @@
     else if (d.st) { S.st = S.view === "tasks" && S.st === d.st ? "*" : d.st; S.view = "tasks"; }
     else if ("openOnly" in d) { S.open = S.view === "tasks" ? !S.open : true; S.view = "tasks"; }
     else if (d.who) { S.who = S.view === "tasks" && S.who === d.who ? "" : d.who; S.view = "tasks"; }
-    else if (d.more) S.more[d.more] = true;
+    else if (d.more) S.more[d.more] = !S.more[d.more];
     else if ("clear" in d) clear();
     save(); render();
     if (d.who && b.classList.contains("tk-pn")) scrollTo({ top: 0 });

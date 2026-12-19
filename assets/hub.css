@@ -448,7 +448,7 @@ html:lang(zh-Hant) .feed h3 { line-height: 1.45; }
 .ag small i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--c); margin-right: 7px; vertical-align: 1px; }
 .ag em { font-style: normal; font-size: 13.5px; color: var(--ink3); white-space: nowrap; padding-top: 3px; font-variant-numeric: tabular-nums; }
 .sec--tight { padding: 0 0 40px; }
-.sts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
+.sts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
 .st { display: flex; flex-direction: column; background: var(--tile); border-radius: var(--r); padding: 22px 24px 22px; min-width: 0; transition: background .2s; }
 .st:hover { background: var(--tile2); }
 .st__k { display: flex; align-items: center; justify-content: space-between; font-size: 15px; font-weight: 600; color: var(--ink2); }

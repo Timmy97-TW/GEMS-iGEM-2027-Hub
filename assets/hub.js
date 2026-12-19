@@ -169,11 +169,11 @@
   // ---------- shell ----------
   // The pages in the nav. The others stay reachable from Today and the footer (MORE).
   const NAV = [
-    ["home", "index.html", "今天", "Today"], ["tasks", "tasks.html", "任務", "Tasks"], ["calendar", "calendar.html", "行事曆", "Calendar"], ["roadmap", "roadmap.html", "Roadmap", "Roadmap"], ["research", "research.html", "Research", "Research"],
+    ["home", "index.html", "今天", "Today"], ["tasks", "tasks.html", "任務", "Tasks"], ["calendar", "calendar.html", "行事曆", "Calendar"], ["weekly", "weekly.html", "週報", "Weekly"], ["roadmap", "roadmap.html", "Roadmap", "Roadmap"], ["research", "research.html", "Research", "Research"],
     ["credits", "attributions.html", "貢獻與成長", "Growth"], ["links", "links.html", "連結", "Links"]
   ].map(([k, href, zh, en]) => ({ k, href, zh, en }));
   const MORE = [
-    ["project", "project.html", "題目", "Project"], ["weekly", "weekly.html", "週報", "Weekly"], ["week", "week.html", "本週", "This week"], ["homework", "homework.html", "作業", "Homework"], ["news", "announcements.html", "公告", "News"],
+    ["project", "project.html", "題目", "Project"], ["homework", "homework.html", "作業", "Homework"],
     ["team", "team.html", "團隊", "Team"], ["guide", "guide.html", "指南", "Guide"]
   ].map(([k, href, zh, en]) => ({ k, href, zh, en }));
   const SITE = () => tx("GEMS 2027 專案中心", "GEMS 2027 Project Hub");
@@ -261,10 +261,25 @@
   const stack = parts => `<div class="sb" aria-hidden="true">${parts.filter(p => p[0] > 0).map(([n, c]) => `<i style="flex:${n};background:${c}"></i>`).join("") || "<i></i>"}</div>`;
   const stat = (href, label, big, unit, viz, sub) => `<a class="st" href="${href}"><span class="st__k">${esc(label)}<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${IC.right}</svg></span>
       <p class="st__n"><b class="tn">${esc(big)}</b>${unit ? `<span>${esc(unit)}</span>` : ""}</p>${viz}<small>${esc(sub)}</small></a>`;
+  // The Tasks, Weekly and Project pages each expose a small validated API (assets/tasks.js, weekly.js, project.js).
+  const ext = k => { try { return window[k] || null; } catch (e) { return null; } };
+  const nextHTML = post => `<ul class="list goals">${post.next.map(g => `<li class="${g.done ? "is-done" : ""}">${g.done ? ic("check") : "<i></i>"}<div><p>${esc(L(g.t))}</p><small>${[g.done ? tx("完成", "Done") : "", g.owner ? whoHTML(g.owner) : "", g.due ? `${tx("截止", "Due")} ${esc(md(g.due))}` : "",
+    g.task ? `<a href="tasks.html#${esc(g.task)}">${esc(g.task)}</a>` : "", g.link ? linkTo(g.link) : ""].filter(Boolean).join(" · ")}</small></div></li>`).join("")}</ul>`;
+  const safeCall = f => { try { return f(); } catch (e) { return null; } };
   const NOT_YET = () => tx("尚未開始記錄", "Not recording yet");
   const byWeek = (rows, weeks) => weeks.slice(-8).map(w => rows.filter(r => r.wk === w).length);
   const boards = () => {
     const out = [];
+    const PJ = ext("HubProject"), pj = PJ && safeCall(() => PJ.summary(TODAY));
+    if (pj) {
+      if (pj.status === "set" && L(pj.name)) out.push(stat("project.html", tx("題目", "Project"), pj.counts.open, tx("個未知", pj.counts.open === 1 ? "open question" : "open questions"), stack([[pj.counts.unknowns - pj.counts.open, "var(--green)"], [pj.counts.open, "var(--tile2)"]]), L(pj.name)));
+      else if (pj.days != null && pj.days >= 0) out.push(stat("project.html", tx("題目", "Project"), pj.days, tx("天後定題", pj.days === 1 ? "day to the decision" : "days to the decision"), stack([]), `${md(pj.decide)} ${tx("定題", "topic fixed")}`));
+      else out.push(stat("project.html", tx("題目", "Project"), "–", "", stack([]), tx("選題中", "Choosing a topic")));
+    }
+    const TK = ext("HubTasks"), tk = TK && safeCall(() => TK.summary(TODAY));
+    if (tk && tk.total) out.push(stat("tasks.html", tx("任務", "Tasks"), tk.open, tx("個空位", tk.open === 1 ? "open seat" : "open seats"), stack([[tk.by.done, "var(--green)"], [tk.by.doing, "var(--blue)"], [tk.by.stuck, "var(--red)"], [tk.by.todo, "var(--tile2)"]]),
+      [`${tk.total} ${tx("項任務", "tasks")}`, tk.by.stuck ? `${tx("卡住", "Stuck")} ${tk.by.stuck}` : "", tk.late ? `${tx("逾期", "Overdue")} ${tk.late}` : ""].filter(Boolean).join(" · ")));
+    else if (TK) out.push(stat("tasks.html", tx("任務", "Tasks"), "–", "", stack([]), tx("1/30 公布", "Published on 30 Jan")));
     if (RM && Array.isArray(RM.tasks) && RM.tasks.length) {
       const now = RM.mock && isDate(RM.asof) ? RM.asof : TODAY, n = st => RM.tasks.filter(t => t.st === st).length, late = RM.tasks.filter(t => t.st !== "done" && isDate(t.e) && t.e < now).length;
       out.push(stat("roadmap.html", "Roadmap", n("done"), `/ ${RM.tasks.length}`, stack([[n("done"), "var(--green)"], [n("doing"), "var(--blue)"], [n("stuck"), "var(--red)"], [n("todo"), "var(--tile2)"]]),
@@ -285,22 +300,24 @@
     return out;
   };
   P.home = [() => {
-    const mon = monday(TODAY), w = weekEntry(mon), toKick = HAS ? diff(TODAY, KICK) : 0;
+    const mon = monday(TODAY), WK = ext("HubWeekly"), cur = WK && !WK.stale(TODAY) ? WK.current(TODAY) : null, w = cur && cur.theme ? cur : null, toKick = HAS ? diff(TODAY, KICK) : 0;
     const h1 = toKick > 0 ? tx(`距開季還有 <b class="tn">${toKick}</b> 天`, `<b class="tn">${toKick}</b> ${toKick === 1 ? "day" : "days"} to kickoff`)
       : HAS && TODAY > LAST ? tx("這一季結束了", "The season is over") : esc((w && L(w.theme)) || weekLabel(mon) || tx("今天", "Today"));
     return head([longDate(TODAY)], h1, w && L(w.note) ? esc(L(w.note)) : toKick > 0 ? tx(`${mdw(KICK)} 開季。`, `The season opens on ${mdw(KICK)}.`) : "", track(mon, !!(w && L(w.theme))));
   }, () => {
-    const mon = monday(TODAY), w = weekEntry(mon), next = nextNode(), days = next ? diff(TODAY, next.date) : 0, ag = agenda();
-    const gs = w ? w.goals.filter(g => g && g.t) : [], nDone = gs.filter(g => g.done).length;
-    const news = [...ANN.filter(a => a.pin), ...ANN.filter(a => !a.pin)].slice(0, 3);
-    const goals = tile(`${tx("本週", "This week")} · ${md(mon)} – ${md(addDays(mon, 6))}`, more("week.html", gs.length ? `${nDone} / ${gs.length} ${tx("完成", "done")}` : tx("整週", "The week")), goalsHTML(w, inSeason(mon)));
+    const next = nextNode(), days = next ? diff(TODAY, next.date) : 0, ag = agenda();
+    const WK = ext("HubWeekly"), sat = WK ? WK.week(TODAY) : addDays(monday(TODAY), 5), stale = WK && WK.stale(TODAY), post = WK && !stale ? WK.current(TODAY) : null, last = WK && WK.latest();
+    const gs = post ? post.next : [], nDone = gs.filter(g => g.done).length, w = post;
+    const news = WK ? WK.notices().slice(0, 3) : [];
+    const goals = tile(`${tx("本週", "This week")} · ${md(addDays(sat, -6))} – ${md(sat)}`, more(post ? `weekly.html#${post.week}` : "weekly.html", gs.length ? `${nDone} / ${gs.length} ${tx("完成", "done")}` : tx("週報", "Weekly")),
+      gs.length ? nextHTML(post) : empty(post ? tx("這週沒有要交的事。", "Nothing to hand in this week.") : tx("這週的週報還沒發。", "This week’s post is not up yet.")) + (!post && last ? `<p class="note"><a href="weekly.html#${last.week}">${tx(`上一篇：${md(last.week)} 那一週`, `Last post: week of ${md(last.week)}`)} →</a></p>` : ""));
     const agT = tile(tx("接下來", "Coming up"), more("calendar.html", tx("行事曆", "Calendar")), ag.length ? `<ul class="list ag">${ag.map(e => `<li><time datetime="${e.d}"${diff(TODAY, e.d) <= 3 ? ' class="is-soon"' : ""}><b class="tn">${esc(md(e.d))}</b>${esc(wd(e.d))}</time>
           <div>${e.href ? `<a href="${e.href}">${esc(e.t)}</a>` : `<span>${esc(e.t)}</span>`}<small><i style="--c:${e.c}"></i>${esc(e.k)}</small></div><em>${esc(rel(e.d))}</em></li>`).join("")}</ul>` : empty(tx("六週內沒有排定的日期。", "Nothing is scheduled in the next six weeks.")));
     const nextT = tile(tx("下一個里程碑", "Next milestone"), "", next ? `<p class="next__n">${days === 0 ? `<b>${tx("今天", "Today")}</b>` : `<b class="tn">${days}</b><span>${tx("天後", days === 1 ? "day" : "days")}</span>`}</p>
           <h3>${esc(L(next.t))}</h3><p class="next__d">${esc(nodeWhen(next))} · ${esc(L(lane(next)))}</p>
           ${L(next.pass) ? `<p class="next__pass"><span>${tx("通過條件", "To pass")}</span>${esc(L(next.pass))}</p>` : ""}
           ${more("roadmap.html#milestones", tx("全部里程碑", "All milestones"))}` : "", "tile--dark next");
-    const newsT = tile(tx("公告", "News"), more("announcements.html", tx("全部", "All")), news.length ? `<ul class="list list--date">${news.map(a => `<li><time datetime="${a.d}">${esc(md(a.d))}</time><a href="announcements.html#a-${a.id}">${esc(L(a.t))}</a></li>`).join("")}</ul>` : empty(tx("還沒有公告。", "No news yet.")));
+    const newsT = tile(tx("公告", "News"), more("weekly.html#pinned", tx("全部", "All")), news.length ? `<ul class="list list--date">${news.map(a => `<li><time datetime="${a.d}">${esc(md(a.d))}</time><a href="${a.to ? esc(a.to) : `weekly.html#${a.week}`}">${esc(L(a.t))}</a></li>`).join("")}</ul>` : empty(tx("還沒有公告。", "No news yet.")));
     // Two stacked columns: on a phone they read goals, coming up, next milestone, news.
     const over = HAS && TODAY > LAST;
     return sec(`<div class="cols"><div>${over && !w ? "" : goals}${agT}</div><div>${next ? nextT : ""}${newsT}</div></div>`, "sec--first");
@@ -512,7 +529,7 @@
 
   // ----- Attributions -----
   P.roadmap = []; P.research = [];   // rendered by assets/core.js into #core
-  P.project = []; P.tasks = []; P.weekly = [];   // each rendered by its own script (assets/project.js, tasks.js, weekly.js) into <section id="page">
+  P.project = []; P.tasks = []; P.weekly = []; P.training = []; P.lab = []; P.start = [];   // each rendered by its own script (assets/<page>.js) into <section id="page">
   P.credits = [
     () => sec(`<h2 class="h2">${tx("交給 iGEM 的 Attributions", "The Attributions page for iGEM")}</h2>
       <p class="sub">${tx("iGEM 要每一隊寫清楚：哪些是隊員自己做的，哪些有人幫忙。上面的紀錄會在 wiki 凍結前整理成正式的 Attributions 頁，送出前每個人先確認自己那一行。", "iGEM asks every team to say what its members did and where they had help. Before the wiki freezes, the record above becomes the official Attributions page, and each member checks their own line before it ships.")}</p>
@@ -544,7 +561,7 @@
     ["weekly", ["每週", "Every week"], () => { const ch = sea("chores").filter(c => c.t), rt = sea("rituals").filter(r => r.t); return ch.length || rt.length ? `<h2 class="h2">${tx("每週要做的事", "What you do every week")}</h2>
       <div class="grid">${ch.length ? tile(tx("每個人", "Everyone"), "", `<ul class="list">${ch.map(c => `<li><h3>${esc(L(c.t))}</h3><small>${[L(c.who), c.min ? `${c.min} ${tx("分鐘", "min")}` : ""].filter(Boolean).map(esc).join(" · ")}</small></li>`).join("")}</ul>`, rt.length ? "c7" : "c12") : ""}
       ${rt.length ? tile(tx("固定節奏", "The fixed rhythm"), "", `<ul class="list">${rt.map(r => `<li><h3>${esc(L(r.t))}</h3></li>`).join("")}</ul>`, ch.length ? "c5" : "c12") : ""}</div>
-      <p class="note">${tx("這一週的目標和日期在", "This week’s goals and dates are on")} <a href="week.html">${tx("本週", "This week")}</a>${tx("。", ".")}</p>` : ""; }],
+      <p class="note">${tx("這一週的目標和日期在", "This week’s goals and dates are on")} <a href="weekly.html">${tx("週報", "Weekly")}</a>${tx("。", ".")}</p>` : ""; }],
     ["gates", ["關卡", "Gates"], () => { const g = sea("gates").filter(x => x.t); return g.length ? `<h2 class="h2">${tx("關卡", "Gates")}</h2><p class="sub">${tx("這幾件事沒過，東西就不能往下走。", "Until these clear, the work does not move on.")}</p>
       <ol class="rules">${g.map(x => `<li><h3>${esc(L(x.t))}</h3><p>${esc(L(x.rule))}</p>${L(x.who) ? `<small>${esc(L(x.who))}</small>` : ""}</li>`).join("")}</ol>` : ""; }],
     ["rules", ["規則", "Rules"], () => { const p = sea("principles").filter(x => x.t); return p.length ? `<div class="h2row"><h2 class="h2">${tx("規則", "Rules")}</h2>${more(SYS + "system.html", tx("完整說明", "In full"), 1)}</div>
@@ -574,7 +591,7 @@
 
   // ================= search =================
   let INDEX = null;
-  const KIND = { page: ["頁面", "Page"], node: ["里程碑", "Milestone"], hw: ["作業", "Homework"], news: ["公告", "News"], link: ["連結", "Link"], member: ["隊員", "Member"], seat: ["席位", "Seat"], ask: ["問誰", "Who to ask"], id: ["ID", "ID"], date: ["日期", "Date"], rec: ["紀錄", "Record"], rule: ["規則", "Rule"] };
+  const KIND = { page: ["頁面", "Page"], node: ["里程碑", "Milestone"], hw: ["作業", "Homework"], news: ["公告", "News"], link: ["連結", "Link"], member: ["隊員", "Member"], task: ["任務", "Task"], seat: ["席位", "Seat"], ask: ["問誰", "Who to ask"], id: ["ID", "ID"], date: ["日期", "Date"], rec: ["紀錄", "Record"], rule: ["規則", "Rule"] };
   function buildIndex() {
     const E = [], add = (k, t, s, href, hay, ext, id) => E.push({ k, t, s, href, ext, id, hay: `${t} ${s} ${hay || ""}`.toLowerCase() });
     NAV.concat(MORE).forEach(p => add("page", L(p), "", p.href, `${p.zh} ${p.en}`));
@@ -582,7 +599,10 @@
     HW.forEach(h => add("hw", L(h.t), `${tx("截止", "Due")} ${mdw(h.due)}`, `homework.html#${h.id}`, `${both(h.t)} ${both(h.body)}`));
     const pick = {}; EV.forEach(e => { if (e.src === "cal") pick[e.key] = e; else if (e.src === "rep" && (!pick[e.series] || pick[e.series].d < TODAY)) pick[e.series] = e; });
     Object.values(pick).forEach(e => add("date", evT(e), `${mdw(e.d)} · ${evMeta(e)}`, evHref(e), `${both(e.t)} ${both(e.where)} ${both(e.note)} ${e.task} ${both(e.taskT)}`));
-    ANN.forEach(a => add("news", L(a.t), `${md(a.d)}${L(a.body) ? " · " + L(a.body) : ""}`, `announcements.html#a-${a.id}`, `${both(a.t)} ${both(a.body)}`));
+    const WKs = ext("HubWeekly"), TKs = ext("HubTasks");
+    if (WKs) { safeCall(() => WKs.notices().forEach(a => add("news", L(a.t), `${md(a.d)}${L(a.body) ? " · " + L(a.body) : ""}`, `weekly.html#${a.week}`, `${both(a.t)} ${both(a.body)}`)));
+      safeCall(() => WKs.posts().forEach(p => add("news", L(p.theme) || md(p.week), `${tx("週報", "Weekly")} · ${md(p.week)}`, `weekly.html#${p.week}`, `${both(p.theme)} ${both(p.note)} ${p.decided.map(d => both(d.t)).join(" ")} ${p.next.map(n => both(n.t)).join(" ")} ${p.did.map(both).join(" ")}`))); }
+    if (TKs) safeCall(() => TKs.list().forEach(t => add("task", `${t.id} · ${L(t.t)}`, [L(t.done), t.who.join("、")].filter(Boolean).join(" · "), `tasks.html#${t.id}`, `${both(t.t)} ${both(t.done)} ${t.who.join(" ")} ${t.type}`)));
     LNK.forEach(l => add("link", L(l.t), linkD(l) || (l.url ? l.url.replace(/^https?:\/\//, "") : ""), l.url || `links.html#${l.id}`, `${both(l.t)} ${both(l.d)} ${l.id} ${l.kind}`, !!l.url, l.id));
     ROLES.forEach(r => add("seat", `${L(r.name)} · ${r.code}`, L(r.own), `team.html#${r.code}`, `${both(r.name)} ${both(r.own)} ${(r.week || []).map(both).join(" ")}`));
     ROS.forEach(p => add("member", p.n, "", "team.html#roster"));

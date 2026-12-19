@@ -15,11 +15,14 @@ Six pages in the nav:
 | Page | Answers |
 |---|---|
 | `index.html` Today | What do I do now: where the season stands, this week's goals, everything dated in the next six weeks, the next milestone, the latest news, one card per board (Roadmap, Research, Growth, Members), quick links |
+| `tasks.html` Tasks | Who is doing what and what still needs people: small tasks grouped under the roadmap, seats taken and open, one person's tasks, and a by-person view. Empty until tasks are published on 30 Jan. |
 | `calendar.html` Calendar | Everything with a date in one place: classes, online meetings, lab shifts, HP and outreach events, visits, milestones, homework. A list by week, a month grid and a week of time slots; filters by task, type of work and kind that the browser remembers; a calendar file for the phone |
+| `weekly.html` Weekly | One post per week, written after Saturday class: what to do before next Saturday, what was decided, what happened, notices. Every decision across the season is at `weekly.html#decisions`. Replaces the old This week and News pages, which now redirect here. |
 | `roadmap.html` Roadmap | Each pipeline's core tasks, their dates and status (done, in progress, stuck, overdue), and every milestone with its pass condition. No names and no blocker text |
 | `research.html` Research | Open research questions, every source a member read and what it means, who contributed, the AI weekly digest |
 | `attributions.html` Growth | The contribution board: every task, entry, level, attendance and hours; each person's page adds a growth curve, their research cards and their Drive photos |
 | `links.html` Links | Drive folders, workbooks, templates, the System site, the wiki, official iGEM pages, tools |
+| `project.html` Project | What the team is building: before 23 Jan the countdown to the topic decision; after it the problem, approach, parts, open questions and scope. Reached from Today and the footer. |
 
 `week.html`, `homework.html`, `announcements.html`, `team.html` and `guide.html` still work and are linked from Today and the footer. `milestones.html` forwards to `roadmap.html#milestones`.
 
@@ -31,12 +34,14 @@ Everything a person edits is one entry in `data/`. Each file starts with a comme
 
 | To do this | Edit |
 |---|---|
-| Set this week's goals | Add an entry at the top of `WEEKS` in `data/week.js` |
+| Post the week (goals, decisions, notices) | After Saturday class add one entry at the top of `posts` in `data/weekly.js`; `week` is that Saturday's date. Fields are documented at the top of the file. Run `node tools/check-weekly.js` before pushing. A week runs Sunday to Saturday. |
+| Add or change a task, or record who took it | `TASKS.tasks` in `data/tasks.js`: one object per task with a new `K###` id; put display names exactly as in `data/roster.js` into `who`. Set `TASKS.claim.url` to a form to show a claim link on tasks with open seats. Run `node tools/check-tasks.js` before pushing. |
+| Fill in the project on 23 Jan | `data/project.js`: set `status: "set"` and fill `name`, `line`, `problem`, `approach`, then `parts`, `unknowns`, `claims`, `scope`. Until then list topics still in the running under `candidates`. Run `node tools/check-project.js`. |
 | Set homework | Add an entry to `data/homework.js` with a new `id` |
 | Add an event (a visit, an expert meeting, a filming day) | Add an entry to `CAL_EVENTS` in `data/calendar.js` with a new `id`, a `date`, a `kind` and a title. Times, venue label, `task` (an ID from the roadmap, such as `T0101`), note and link are optional. `group` is optional too and means the type of work (wet, dry, hp, wiki …), not a team someone belongs to |
 | Add something weekly (the online meeting, Saturday class) | Add an entry to `CAL_REPEATS` in `data/calendar.js`: `from`, `to`, `days`. A week it does not happen goes in `skip`; a week that differs goes in `change` |
 | Post lab shifts | Add one entry per time slot to `CAL_SHIFTS` in `data/calendar.js`: `date`, `start`, `end`, and optionally the `task` it is for, a `seat` and `who`. With no task it is an all-team slot |
-| Post news | Add an entry at the top of `data/announcements.js` |
+| Post news | A `notice` on that week's post in `data/weekly.js`; add `pin: true` to keep it on Today. |
 | Add a link, or open one that was "not open yet" | `data/links.js`: add a line, or fill in its `url` |
 | Change who to ask | `ASK` in `data/team.js` |
 | Add or remove a member | `data/roster.js`, and the Roster tab of the Core Sheet |

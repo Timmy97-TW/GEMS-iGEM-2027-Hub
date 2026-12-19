@@ -167,13 +167,13 @@
   if (!Array.isArray(CF.off)) CF.off = [];
 
   // ---------- shell ----------
-  // The six pages in the nav. The others stay reachable from Today and the footer (MORE).
+  // The pages in the nav. The others stay reachable from Today and the footer (MORE).
   const NAV = [
-    ["home", "index.html", "今天", "Today"], ["calendar", "calendar.html", "行事曆", "Calendar"], ["roadmap", "roadmap.html", "Roadmap", "Roadmap"], ["research", "research.html", "Research", "Research"],
+    ["home", "index.html", "今天", "Today"], ["tasks", "tasks.html", "任務", "Tasks"], ["calendar", "calendar.html", "行事曆", "Calendar"], ["roadmap", "roadmap.html", "Roadmap", "Roadmap"], ["research", "research.html", "Research", "Research"],
     ["credits", "attributions.html", "貢獻與成長", "Growth"], ["links", "links.html", "連結", "Links"]
   ].map(([k, href, zh, en]) => ({ k, href, zh, en }));
   const MORE = [
-    ["week", "week.html", "本週", "This week"], ["homework", "homework.html", "作業", "Homework"], ["news", "announcements.html", "公告", "News"],
+    ["project", "project.html", "題目", "Project"], ["weekly", "weekly.html", "週報", "Weekly"], ["week", "week.html", "本週", "This week"], ["homework", "homework.html", "作業", "Homework"], ["news", "announcements.html", "公告", "News"],
     ["team", "team.html", "團隊", "Team"], ["guide", "guide.html", "指南", "Guide"]
   ].map(([k, href, zh, en]) => ({ k, href, zh, en }));
   const SITE = () => tx("GEMS 2027 專案中心", "GEMS 2027 Project Hub");
@@ -512,6 +512,7 @@
 
   // ----- Attributions -----
   P.roadmap = []; P.research = [];   // rendered by assets/core.js into #core
+  P.project = []; P.tasks = []; P.weekly = [];   // each rendered by its own script (assets/project.js, tasks.js, weekly.js) into <section id="page">
   P.credits = [
     () => sec(`<h2 class="h2">${tx("交給 iGEM 的 Attributions", "The Attributions page for iGEM")}</h2>
       <p class="sub">${tx("iGEM 要每一隊寫清楚：哪些是隊員自己做的，哪些有人幫忙。上面的紀錄會在 wiki 凍結前整理成正式的 Attributions 頁，送出前每個人先確認自己那一行。", "iGEM asks every team to say what its members did and where they had help. Before the wiki freezes, the record above becomes the official Attributions page, and each member checks their own line before it ships.")}</p>

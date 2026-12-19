@@ -10,6 +10,8 @@ on:
       - data/calendar.js
       - data/homework.js
       - data/season.js
+      - data/tasks.js
+      - data/roadmap.js
       - assets/cal.js
       - tools/build-ics.js
   workflow_dispatch:

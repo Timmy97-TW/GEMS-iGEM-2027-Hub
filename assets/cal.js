@@ -1,8 +1,11 @@
 // GEMS 2027 Project Hub: the one list of everything with a date.
 // build() merges the milestones and breaks from data/season.js, the homework from data/homework.js and the
 // events, repeating events and lab shifts from data/calendar.js into one sorted list. An entry can point at a
-// roadmap task (task: "T0101"); its group is optional and says what type of work it is, not who belongs to it. Today, This week and the
-// Calendar page all read that list, and ics() turns it into a calendar file.
+// roadmap task (task: "T0101") or at a task on the Tasks board (task: "K004"); its group is optional and says what
+// type of work it is, not who belongs to it. Today, This week and the Calendar page all read that list, and ics()
+// turns it into a calendar file.
+// A K id is looked up in data/tasks.js when that file is on the page (or handed to build() as subtasks): the entry
+// then carries the task's title (taskT) and the roadmap task above it (taskP). Without it the entry keeps the id alone.
 // No DOM in this file: the browser loads it before hub.js, and tools/build-ics.js runs it in node.
 (function (root) {
   "use strict";
@@ -17,6 +20,8 @@
   const L = (o, lang) => (o && typeof o === "object" ? o[lang] || o.zh || o.en : o) || "";
 
   // Every kind an entry can have. The colour is a token from hub.css. A milestone keeps the colour of its lane.
+  // "deadline" in data/calendar.js is a date the team sets for itself. The official iGEM deadlines are the
+  // milestones in the deadline lane of data/season.js; kindName() gives those their own label.
   const KINDS = [
     ["class", "var(--navy2)", "上課", "Class"],
     ["meeting", "var(--sky)", "線上會議", "Online meeting"],
@@ -27,12 +32,15 @@
     ["visit", "var(--blue2)", "參訪", "Visit"],
     ["judging", "var(--navy)", "評審與模擬", "Judging"],
     ["media", "var(--pink)", "拍攝", "Filming"],
-    ["deadline", "var(--red)", "iGEM 截止", "iGEM deadline"],
+    ["deadline", "var(--red)", "截止", "Deadline"],
     ["milestone", "var(--blue)", "里程碑", "Milestone"],
     ["homework", "var(--violet)", "作業", "Homework"],
     ["break", "var(--ink4)", "假期與考試", "Break or exam"]
   ].map(([id, c, zh, en]) => ({ id, c, zh, en }));
   const KIND = Object.fromEntries(KINDS.map(k => [k.id, k]));
+  const IGEM = { zh: "iGEM 截止", en: "iGEM deadline" };
+  const isIgem = e => !!e && e.src === "node" && e.lane === "deadline";
+  const kindName = (e, lang) => L(isIgem(e) ? IGEM : KIND[e && e.kind], lang);
   const GROUPS = [
     ["all", "全隊", "Everyone"], ["wet", "Wet lab", "Wet lab"], ["dry", "Dry lab", "Dry lab"], ["hw", "Hardware", "Hardware"],
     ["hp", "Human Practices", "Human Practices"], ["wiki", "Wiki", "Wiki"], ["media", "Media", "Media"]
@@ -49,10 +57,18 @@
     const out = [], keys = {};
     let skipped = 0;
     const push = e => { if (keys[e.key]) { skipped++; return; } keys[e.key] = 1; out.push(e); };
-    const base = { s: "", f: "", group: ["all"], task: "" };
+    const base = { s: "", f: "", group: ["all"], task: "", taskP: "" };
     // A task the roadmap does not list (yet) keeps its ID and simply has no title.
-    const TASKS = Object.fromEntries(arr(src.tasks).filter(t => t && isId(t.id)).map(t => [t.id, t]));
-    const taskOk = x => x.task == null || x.task === "" || isId(x.task), taskOf = x => ({ task: x.task || "", taskT: (TASKS[x.task] || {}).t });
+    // The same holds for a K id while data/tasks.js is not on the page. A roadmap task wins if both use one id.
+    const RMT = Object.fromEntries(arr(src.tasks).filter(t => t && isId(t.id)).map(t => [t.id, t]));
+    let subs = src.subtasks;
+    if (subs == null) { try { subs = typeof TASKS !== "undefined" && TASKS ? TASKS.tasks : null; } catch (e) { subs = null; } }
+    const SUB = Object.fromEntries(arr(subs).filter(k => k && isId(k.id) && isText(k.t)).map(k => [k.id, k]));
+    const taskOk = x => x.task == null || x.task === "" || isId(x.task);
+    const taskOf = x => {
+      const r = RMT[x.task], k = r ? null : SUB[x.task];
+      return { task: x.task || "", taskT: (r || k || {}).t, taskP: k && isId(k.parent) ? k.parent : "" };
+    };
 
     arr(src.nodes).forEach(n => { if (n && isId(n.n) && isDate(n.date)) push(Object.assign({}, base, { key: n.n, src: "node", kind: n.lane === "deadline" ? "deadline" : "milestone", lane: n.lane, d: n.date, e: n.date, t: n.t, when: n.dl, pass: n.pass, note: n.d, href: "roadmap.html#" + n.n })); });
     arr(src.bands).forEach(b => { if (b && isDate(b.s) && isDate(b.e) && (b.kind === "break" || b.kind === "exam")) push(Object.assign({}, base, { key: "B-" + b.s, src: "band", kind: "break", d: b.s, e: b.e, t: b.n, note: b.now })); });
@@ -100,6 +116,10 @@
     return (task || (lang === "zh" ? (g ? `${g} 值班` : "實驗室值班") : `${g ? g + " " : "Lab "}shift`)) + (seat ? ` · ${seat}` : "");
   };
 
+  // For the pages: "K004 訓練器材清點" (the id alone when the title is not known), and where the task lives.
+  const taskLabel = (e, lang) => (e && e.task ? [e.task, L(e.taskT, lang)].filter(Boolean).join(" ") : "");
+  const taskHref = e => (!e || !e.task ? "" : (/^K\d/.test(e.task) ? "tasks.html#" : "roadmap.html#") + e.task);
+
   // ---------- .ics ----------
   // Times are Taipei (UTC+8, no summer time) and are written in UTC. Member names never go into a calendar file.
   const icsText = s => String(s || "").replace(/\\/g, "\\\\").replace(/\r?\n/g, "\\n").replace(/([,;])/g, "\\$1");
@@ -117,8 +137,8 @@
       "X-WR-CALNAME:" + icsText(opt.name || "GEMS iGEM 2027"), "X-WR-TIMEZONE:Asia/Taipei", "REFRESH-INTERVAL;VALUE=DURATION:PT12H", "X-PUBLISHED-TTL:PT12H"];
     arr(events).forEach(e => {
       const k = KIND[e.kind] || {}, desc = [
-        [L(k, lang), e.group.includes("all") ? "" : groupName(e.group, lang)].filter(Boolean).join(" · "),
-        e.task && (lang === "zh" ? "任務" : "Task") + sep + [e.task, L(e.taskT, lang)].filter(Boolean).join(" "),
+        [kindName(e, lang), e.group.includes("all") ? "" : groupName(e.group, lang)].filter(Boolean).join(" · "),
+        e.task && (lang === "zh" ? "任務" : "Task") + sep + taskLabel(e, lang),
         L(e.when, lang) && (lang === "zh" ? "日期" : "Date") + sep + L(e.when, lang),
         L(e.pass, lang) && (lang === "zh" ? "通過條件" : "To pass") + sep + L(e.pass, lang),
         L(e.note, lang),
@@ -131,7 +151,7 @@
       } else lines.push("DTSTART;VALUE=DATE:" + e.d.replace(/-/g, ""), "DTEND;VALUE=DATE:" + addDays(e.e, 1).replace(/-/g, ""));
       lines.push("SUMMARY:" + icsText(title(e, lang) + (e.tentative ? (lang === "zh" ? "（暫定）" : " (provisional)") : "")));
       if (L(e.where, lang)) lines.push("LOCATION:" + icsText(L(e.where, lang)));
-      lines.push("DESCRIPTION:" + icsText(desc), "CATEGORIES:" + icsText(k.en || e.kind));
+      lines.push("DESCRIPTION:" + icsText(desc), "CATEGORIES:" + icsText(kindName(e, "en") || e.kind));
       if (opt.base) lines.push("URL:" + opt.base + "#" + e.key);
       lines.push("TRANSP:" + (e.s ? "OPAQUE" : "TRANSPARENT"), "END:VEVENT");
     });
@@ -139,7 +159,7 @@
     return lines.map(fold).join("\r\n") + "\r\n";
   }
 
-  const api = { KINDS, GROUPS, build, title, groupName, ics };
+  const api = { KINDS, GROUPS, build, title, groupName, kindName, taskLabel, taskHref, ics };
   root.GEMSCal = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);

@@ -113,3 +113,6 @@
   #page .tr-grid th:first-child { padding-left: 16px; }
 }
 @media print { #page .tr-sel { display: none; } #page .tr-card details > .tr-more { display: grid; } #page .tr-step { break-inside: avoid; } }
+
+/* hub.js flashes a hash target with a 3 px blue ring; here the target keeps a steady 2 px black outline instead */
+#page .flash, #page.flash { animation: none; }

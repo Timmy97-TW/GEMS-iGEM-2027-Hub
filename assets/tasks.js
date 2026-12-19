@@ -190,8 +190,10 @@
   const md = d => tx(`${+d.slice(5, 7)}/${+d.slice(8, 10)}`, `${+d.slice(8, 10)} ${MON[+d.slice(5, 7) - 1]}`);
   const calm = () => { try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return false; } };
   const qNow = (QS.get("now") || "").slice(0, 10);
+  // keep ?lang and ?now when moving to another hub page
+  const keep = href => { const p = new URLSearchParams(); ["lang", "now"].forEach(k => { if (QS.get(k)) p.set(k, QS.get(k)); }); const q = p.toString(); if (!q) return href; const [u, h] = href.split("#"); return `${u}${u.includes("?") ? "&" : "?"}${q}${h ? "#" + h : ""}`; };
 
-  let NOW, D, RMT, NODE, TRN;
+  let NOW, D, RMT, NODE, TRN, PRT;
   function load() {
     const dm = DEMO ? demo(lang) : null;
     forced = dm ? { tasks: dm.tasks, roster: dm.roster } : null; cache = null;
@@ -200,12 +202,15 @@
     RMT = Object.fromEntries(arr(safe(() => ROADMAP.tasks)).filter(t => t && isStr(t.id)).map(t => [t.id, t]));
     // Module titles from data/training.js, when that file is loaded: a task then names the module and links to it.
     TRN = {}; arr(safe(() => TRAINING.modules)).forEach(m => { if (m && isStr(m.id) && isText(m.t) && !TRN[m.id]) TRN[m.id] = m.t; });   // the first of a repeated id, as training.js keeps
+    // Part titles from data/project.js, when that file is loaded: a task then names its part and links to it.
+    PRT = {}; arr(safe(() => PROJECT.parts)).forEach(x => { if (x && isStr(x.id) && isText(x.t) && !PRT[x.id]) PRT[x.id] = x.t; });
     NODE = Object.fromEntries(arr(safe(() => SEASON.nodes)).filter(n => n && isStr(n.n) && isDate(n.date)).map(n => [n.n, n]));
   }
   load();
 
-  // ---------- state: saved on this device; ?who= and ?type= open a filtered page ----------
-  const S = { view: "tasks", type: "*", st: "*", open: false, who: "", hit: "", more: {} };
+  // ---------- state: saved on this device; ?who=, ?type=, ?parent= and ?part= open a filtered page ----------
+  // parent (a roadmap task) and part (a project part) come only from the address and are never saved.
+  const S = { view: "tasks", type: "*", st: "*", open: false, who: "", parent: "", part: "", hit: "", more: {} };
   const person = n => { const k = String(n || "").trim().toLowerCase(); return D.people.find(p => p.toLowerCase() === k) || ""; };
   if (!DEMO) {
     const v = safe(() => JSON.parse(localStorage.getItem(KEY))) || {};
@@ -217,12 +222,16 @@
   }
   if (TYPE[QS.get("type")]) { S.type = QS.get("type"); S.view = "tasks"; }
   if (QS.has("who")) { S.who = person(QS.get("who")); S.view = "tasks"; }
+  const qId = k => { const v = QS.get(k) || ""; return /^[A-Za-z][\w-]{0,23}$/.test(v) ? v : ""; };
+  if (qId("parent") || qId("part")) { S.parent = qId("parent"); S.part = qId("part"); S.view = "tasks"; S.type = "*"; S.st = "*"; S.open = false; if (!QS.has("who")) S.who = ""; }
+  // dropping the filter also drops it from the address, so a reload does not bring it back
+  const dropQuery = (...ks) => { try { const u = new URL(location.href); if (!ks.some(k => u.searchParams.has(k))) return; ks.forEach(k => u.searchParams.delete(k)); history.replaceState(null, "", u); } catch (e) {} };
   const save = () => { if (!DEMO) try { localStorage.setItem(KEY, JSON.stringify({ view: S.view, type: S.type, st: S.st, open: S.open, who: S.who })); } catch (e) {} };
-  const filtered = () => S.type !== "*" || S.st !== "*" || S.open || !!S.who;
-  const clear = () => { S.type = "*"; S.st = "*"; S.open = false; S.who = ""; };
+  const filtered = () => S.type !== "*" || S.st !== "*" || S.open || !!S.who || !!S.parent || !!S.part;
+  const clear = () => { S.type = "*"; S.st = "*"; S.open = false; S.who = ""; S.parent = ""; S.part = ""; dropQuery("parent", "part"); };
 
   const late = t => isLate(t, NOW);
-  const match = t => (S.type === "*" || t.type === S.type) && (S.st === "*" || (S.st === "late" ? late(t) : t.st === S.st)) && (!S.open || t.open > 0) && (!S.who || t.who.includes(S.who));
+  const match = t => (S.type === "*" || t.type === S.type) && (S.st === "*" || (S.st === "late" ? late(t) : t.st === S.st)) && (!S.open || t.open > 0) && (!S.who || t.who.includes(S.who)) && (!S.parent || t.parent === S.parent) && (!S.part || t.part === S.part);
   const stName = k => L(ST[k]);
   const chip = t => `<span class="tk-st${late(t) ? " is-late" : ""}" style="--c:${ST[t.st].c}"><i></i>${esc(stName(t.st))}${late(t) ? tx("・逾期", " · overdue") : ""}</span>`;
   const people = n => tx(`${n} 人`, `${n} ${n === 1 ? "person" : "people"}`);
@@ -230,8 +239,9 @@
   // ---------- one card ----------
   function dueLine(t) {
     if (!t.due) return t.s ? `<span>${tx(`${md(t.s)} 開始`, `From ${md(t.s)}`)}</span>` : `<span>${tx("日期未定", "No date yet")}</span>`;
-    const span = `${t.s && t.s !== t.due ? md(t.s) + " – " : ""}${md(t.due)}`, d = diff(NOW, t.due);
-    const rel = t.st === "done" ? "" : d < 0 ? `<b class="late">${tx(`逾期 ${-d} 天`, `${-d} d overdue`)}</b>` : d === 0 ? `<b>${tx("今天截止", "Due today")}</b>` : d <= 14 ? tx(`還有 ${d} 天`, `${d} d left`) : "";
+    const span = t.s && t.s !== t.due ? `${md(t.s)} – ${md(t.due)}` : tx(`${md(t.due)} 截止`, `Due ${md(t.due)}`), d = diff(NOW, t.due);
+    const rel = t.st === "done" ? "" : d < 0 ? `<b class="late">${tx(`逾期 ${-d} 天`, `${-d} ${d === -1 ? "day" : "days"} overdue`)}</b>` : d === 0 ? `<b>${tx("今天截止", "Due today")}</b>` : d <= 14 ? tx(`還有 ${d} 天`, `${d} ${d === 1 ? "day" : "days"} left`) : "";
+    if (t.st !== "done" && d === 0 && !(t.s && t.s !== t.due)) return `<span><time datetime="${t.due}">${rel}</time></span>`;   // not "1/30 截止 · 今天截止"
     return `<span><time datetime="${t.due}">${span}</time>${rel ? ` · ${rel}` : ""}</span>`;
   }
   function seatDots(t) {
@@ -246,7 +256,7 @@
     const who = names.map(n => `<button class="tk-p" data-who="${esc(n)}" aria-pressed="${S.who === n}">${esc(n)}${n === t.lead ? `<small>${tx("負責", "lead")}</small>` : ""}</button>`).join("");
     const meta = [
       t.needs.length ? `<span>${tx("先完成", "After")} ${t.needs.map(n => `<a href="#${n}" title="${esc(L(T[n].t))}"${T[n].st === "done" ? ' class="ok"' : ""}>${n}</a>`).join(tx("、", ", "))}</span>` : "",
-      t.train.length ? `<span>${tx("需要訓練", "Training")} ${t.train.map(m => (TRN[m] ? `<a class="tr" href="training.html#${esc(m)}">${esc(L(TRN[m]))}</a>` : `<code>${esc(m)}</code>`)).join(" ")}</span>` : ""
+      t.train.length ? `<span>${tx("需要訓練", "Training")} ${t.train.map(m => (TRN[m] ? `<a class="tr" href="${keep("training.html#" + encodeURIComponent(m))}">${esc(L(TRN[m]))}</a>` : `<code>${esc(m)}</code>`)).join(" ")}</span>` : ""
     ].join("");
     const act = [
       t.link ? `<a href="${esc(t.link)}" target="_blank" rel="noopener">${tx("文件", "Doc")} ↗</a>` : "",
@@ -255,7 +265,8 @@
     return `<article class="tk-card${t.st === "done" ? " is-done" : ""}${S.hit === t.id ? " is-hit" : ""}" id="${t.id}">
       <header><code>${t.id}</code><span class="tk-type" title="${esc(L(TYPE[t.type]))}">${esc(L(SHORT[t.type]))}</span>${chip(t)}</header>
       <h3>${esc(L(t.t))}</h3>
-      ${L(t.done) ? `<p class="tk-done"><small>${tx("完成", "Done when")}</small>${esc(L(t.done))}</p>` : ""}
+      ${t.part && PRT[t.part] ? `<p class="tk-part"><a href="${keep("project.html#" + encodeURIComponent(t.part))}" title="${esc(tx("題目的組成", "Part of the project") + " " + t.part)}">${esc(L(PRT[t.part]))}</a></p>` : ""}
+      ${L(t.done) ? `<p class="tk-done"><small>${tx("完成標準", "Done when")}</small>${esc(L(t.done))}</p>` : ""}
       <div class="tk-seats">${seatDots(t)}${t.open > 0 ? `<b class="tk-open">${tx(`缺 ${t.open} 人`, `${t.open} open`)}</b>` : ""}${big && t.who.length ? `<button class="tk-names" data-more="${t.id}" aria-expanded="${!!S.more[t.id]}">${tx("名單", "Names")}</button>` : ""}</div>
       ${who ? `<div class="tk-who">${who}</div>` : ""}
       ${meta ? `<p class="tk-meta">${meta}</p>` : ""}
@@ -289,6 +300,7 @@
       <select class="tk-sel" data-sel="st" data-fk="st" aria-label="${tx("狀態", "Status")}"><option value="*">${tx("所有狀態", "Any status")}</option>${STS.map(s => `<option value="${s.k}"${S.st === s.k ? " selected" : ""}>${esc(L(s))}</option>`).join("")}<option value="late"${S.st === "late" ? " selected" : ""}>${tx("逾期", "Overdue")}</option></select>
       <button class="tk-tog" data-open-only data-fk="open" aria-pressed="${S.open}">${tx("缺人", "Needs people")}</button>
       <select class="tk-sel${S.who ? " is-on" : ""}" data-sel="who" data-fk="who" aria-label="${tx("我的任務", "My tasks")}"><option value="">${S.who ? tx("所有人", "Everyone") : tx("我的任務", "My tasks")}</option>${D.people.map(n => `<option${S.who === n ? " selected" : ""}>${esc(n)}</option>`).join("")}</select>
+      ${S.parent ? `<button class="tk-drop" data-drop="parent" data-fk="d-parent" aria-label="${esc(tx("取消篩選：", "Remove filter: ") + (RMT[S.parent] ? L(RMT[S.parent].t) : S.parent))}"><small>Roadmap</small>${esc(RMT[S.parent] ? L(RMT[S.parent].t) : S.parent)}<i aria-hidden="true">×</i></button>` : ""}${S.part ? `<button class="tk-drop" data-drop="part" data-fk="d-part" aria-label="${esc(tx("取消篩選：", "Remove filter: ") + (PRT[S.part] ? L(PRT[S.part]) : S.part))}"><small>${tx("組成", "Part")}</small>${esc(PRT[S.part] ? L(PRT[S.part]) : S.part)}<i aria-hidden="true">×</i></button>` : ""}
       <span class="tk-count">${filtered() ? `${tx(`${shown} / ${D.tasks.length} 項`, `${shown} of ${D.tasks.length}`)} <button data-clear>${tx("清除", "Clear")}</button>` : ""}</span>
     </div>`;
   }
@@ -303,7 +315,7 @@
       const ts = shown.filter(t => t.parent === k).sort((a, b) => (b.open > 0) - (a.open > 0) || (a.st === "done") - (b.st === "done") || (a.due || "9").localeCompare(b.due || "9") || a.id.localeCompare(b.id));
       const p = RMT[k], n = p && p.n && NODE[p.n], open = ts.reduce((s, t) => s + t.open, 0);
       const head = p
-        ? `<h2><a href="roadmap.html">${esc(L(p.t))}</a></h2><p><code>${esc(p.id)}</code>${isDate(p.s) && isDate(p.e) ? `<span>${md(p.s)} – ${md(p.e)}</span>` : ""}${n ? `<a class="tk-ms" href="roadmap.html#${esc(n.n)}"><i></i>${md(n.date)} ${esc(L(n.t))}</a>` : ""}</p>`
+        ? `<h2><a href="${keep("roadmap.html#" + encodeURIComponent(p.id))}">${esc(L(p.t))}</a></h2><p><code>${esc(p.id)}</code>${isDate(p.s) && isDate(p.e) ? `<span>${md(p.s)} – ${md(p.e)}</span>` : ""}${n ? `<a class="tk-ms" href="${keep("roadmap.html#" + encodeURIComponent(n.n))}"><i></i>${md(n.date)} ${esc(L(n.t))}</a>` : ""}</p>`
         : `<h2>${tx("其他", "Other")}</h2><p><span>${tx("不屬於 Roadmap 上的任務", "Not under a roadmap task")}</span></p>`;
       return `<section class="tk-grp"><header><div>${head}</div><span class="tk-gn">${tx(`${ts.length} 項`, `${ts.length} task${ts.length === 1 ? "" : "s"}`)}${open ? ` · <b>${tx(`缺 ${open} 人`, `${open} open`)}</b>` : ""}</span></header>
         <div class="tk-grid">${ts.map(card).join("")}</div></section>`;
@@ -334,7 +346,7 @@
     const note = errs.length ? `<p class="tk-note">${tx(`data/tasks.js 有 ${errs.length} 處格式問題，其中 ${errs.filter(p => p.skip).length} 筆沒有顯示。`, `data/tasks.js has ${errs.length} format problem${errs.length === 1 ? "" : "s"}; ${errs.filter(p => p.skip).length} row(s) are not shown.`)}</p>` : "";
     if (!D.tasks.length) {
       const line = D.broken ? tx("資料讀不到。", "The data could not be read.") : NOW < PUBLISH ? tx(`任務 ${md(PUBLISH)} 公布。`, `Tasks are published on ${md(PUBLISH)}.`) : tx("還沒有任務。", "No tasks yet.");
-      el.innerHTML = `<div class="wrap"><div class="tk-hero">${title}<p class="tk-empty">${line}<a href="roadmap.html">${tx("看 Roadmap", "See the Roadmap")} →</a></p></div>${D.broken ? "" : note}</div>`;
+      el.innerHTML = `<div class="wrap"><div class="tk-hero">${title}<p class="tk-empty">${line}<a href="${keep("roadmap.html")}">${tx("看 Roadmap", "See the Roadmap")} →</a></p></div>${D.broken ? "" : note}</div>`;
       return;
     }
     el.innerHTML = `<div class="wrap">
@@ -358,7 +370,7 @@
   }
 
   el.addEventListener("click", e => {
-    const b = e.target.closest("[data-view],[data-type],[data-st],[data-open-only],[data-who],[data-more],[data-clear]");
+    const b = e.target.closest("[data-view],[data-type],[data-st],[data-open-only],[data-who],[data-more],[data-clear],[data-drop]");
     if (!b) return;
     const d = b.dataset; S.hit = "";
     if (d.view) S.view = d.view;
@@ -368,6 +380,7 @@
     else if (d.who) { S.who = S.view === "tasks" && S.who === d.who ? "" : d.who; S.view = "tasks"; }
     else if (d.more) S.more[d.more] = !S.more[d.more];
     else if ("clear" in d) clear();
+    else if (d.drop) { S[d.drop] = ""; dropQuery(d.drop); }
     save(); render();
     if (d.who && b.classList.contains("tk-pn")) scrollTo({ top: 0 });
   });

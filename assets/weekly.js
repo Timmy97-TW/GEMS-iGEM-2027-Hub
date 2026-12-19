@@ -75,7 +75,10 @@
       off: () => off, isOff: d => isOff(sat(day(d))),
       isDone: n => !!n && (n.done === true || taskDone(n.task)),
       decisions: () => posts.flatMap(p => p.decided.map(x => ({ week: p.week, t: x.t, why: x.why }))),
-      notices: () => posts.flatMap(p => p.notice.map(n => ({ week: p.week, ...n }))).sort((a, b) => b.pin - a.pin || b.d.localeCompare(a.d)),
+      // Newest first. A pinned notice stays on top only while it is under 28 days old on `today` (YYYY-MM-DD, default: today in Taipei);
+      // after that it sorts by date like the rest. pin stays true either way; sticky says whether it is still held on top.
+      notices: today => { const t = day(today), on = n => n.pin && diff(n.d, t) < 28;
+        return posts.flatMap(p => p.notice.map(n => ({ week: p.week, ...n, sticky: on(n) }))).sort((a, b) => b.sticky - a.sticky || b.d.localeCompare(a.d)); },
       week: d => sat(day(d))
     };
   };
@@ -154,6 +157,8 @@
   const mdw = d => { const w = WD[utc(d).getUTCDay()]; return tx(`${md(d)}（${w[0]}）`, `${w[1]} ${md(d)}`); };
   const weekName = p => (p.until > p.week ? tx(`${md(p.week)} – ${md(p.until)} 這幾週`, `Weeks of ${md(p.week)} – ${md(p.until)}`) : tx(`${mdw(p.week)}那一週`, `Week of ${mdw(p.week)}`));
   const EXT = ' target="_blank" rel="noopener"';
+  // keep ?lang and ?now when moving to another hub page; other addresses are left alone
+  const keep = href => { if (typeof href !== "string" || !/^[\w-]+\.html([?#]|$)/.test(href)) return href; const p = new URLSearchParams(); ["lang", "now"].forEach(k => { if (QS.get(k)) p.set(k, QS.get(k)); }); const q = p.toString(); if (!q) return href; const [u, h] = href.split("#"); return `${u}${u.includes("?") ? "&" : "?"}${q}${h ? "#" + h : ""}`; };
   const calm = () => { try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return false; } };
   const CHECK = on => `<svg class="w-ck${on ? " is-on" : ""}" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.75"/>${on ? '<path d="m6.2 10.4 2.6 2.6 5-5.6"/>' : ""}</svg>`;
 
@@ -162,15 +167,15 @@
   const TASK = Object.fromEntries(arr((get(() => TASKS) || {}).tasks).filter(t => t && t.id).map(t => [t.id, t]));
   const ROLE = Object.fromEntries(arr((get(() => SEASON) || {}).roles).filter(r => r && r.code && r.name).map(r => [r.code, r]));
   const TAG = { team: ["全隊", "Team"], schedule: ["時程", "Schedule"], homework: ["作業", "Homework"], system: ["系統", "System"], igem: ["iGEM", "iGEM"] };
-  const who = o => (!o ? "" : typeof o === "object" ? L(o) : o === "all" ? tx("全隊", "Everyone") : o === "staff" ? tx("老師", "Instructors") : o === "adv" ? "Advisor" : ROLE[o] ? L(ROLE[o].name) : o);
+  const who = o => (!o ? "" : typeof o === "object" ? L(o) : o === "all" ? tx("全隊", "Team") : o === "staff" ? tx("老師", "Instructors") : o === "adv" ? "Advisor" : ROLE[o] ? L(ROLE[o].name) : o);
 
   // ---------- one post ----------
   const doItem = (n, live) => {
     const done = W.isDone(n), late = live && !done && n.due && n.due < TODAY, lk = LINK[n.link], tk = TASK[n.task];
     const meta = [
       n.owner ? esc(who(n.owner)) : "",
-      n.due ? `<span${late ? ' class="is-late"' : ""}>${tx(`${esc(mdw(n.due))}前`, `by ${esc(mdw(n.due))}`)}${late ? tx("・逾期", " · overdue") : ""}</span>` : "",
-      n.task ? `<a href="tasks.html#${esc(n.task)}"><code>${esc(n.task)}</code>${tk && L(tk.t) ? ` ${esc(L(tk.t))}` : ""}</a>` : "",
+      n.due ? `<span${late ? ' class="is-late"' : ""}>${live && !done && n.due === TODAY ? tx("今天截止", "Due today") : tx(`${esc(mdw(n.due))}截止`, `Due ${esc(mdw(n.due))}`)}${late ? ` · ${tx(`逾期 ${diff(n.due, TODAY)} 天`, `${diff(n.due, TODAY)} ${diff(n.due, TODAY) === 1 ? "day" : "days"} overdue`)}` : ""}</span>` : "",
+      n.task ? `<a href="${esc(keep("tasks.html#" + encodeURIComponent(n.task)))}"><code>${esc(n.task)}</code>${tk && L(tk.t) ? ` ${esc(L(tk.t))}` : ""}</a>` : "",
       lk ? (web(lk.url) ? `<a href="${esc(lk.url)}"${EXT}>${esc(L(lk.t))} ↗</a>` : `${esc(L(lk.t))}${tx("（尚未開放）", " (not open yet)")}`) : ""
     ].filter(Boolean).join('<i class="w-dot"> · </i>');
     return `<li class="w-do${done ? " is-done" : ""}">${CHECK(done)}<div><p><span class="w-sr">${done ? tx("已完成：", "Done: ") : tx("未完成：", "Open: ")}</span>${esc(L(n.t))}</p>${meta ? `<small>${meta}</small>` : ""}</div></li>`;
@@ -178,12 +183,12 @@
   const noticeItem = (n, withDate) => `<li class="w-nt">
     <p class="w-tag">${[withDate ? `<a href="#${n.week}" data-go="${n.week}"><time datetime="${n.d}">${ymd(n.d)}</time></a>` : "", n.pin ? `<b>${tx("置頂", "Pinned")}</b>` : "", TAG[n.tag] ? esc(tx(...TAG[n.tag])) : ""].filter(Boolean).join('<i class="w-dot"> · </i>')}</p>
     <p>${esc(L(n.t))}</p>${n.body ? `<small>${esc(L(n.body))}</small>` : ""}
-    ${n.to ? `<a class="w-go" href="${esc(n.to)}"${/^https:/.test(n.to) ? EXT : ""}>${tx("去看", "Open")} ${/^https:/.test(n.to) ? "↗" : "→"}</a>` : ""}</li>`;
+    ${n.to ? `<a class="w-go" href="${esc(keep(n.to))}"${/^https:/.test(n.to) ? EXT : ""}>${tx("去看", "Open")} ${/^https:/.test(n.to) ? "↗" : "→"}</a>` : ""}</li>`;
   const block = (title, right, body, cls) => `<section class="w-blk ${cls}"><header><h3>${esc(title)}</h3>${right ? `<span>${right}</span>` : ""}</header>${body}</section>`;
   const blocks = (p, live) => {
     const nDone = p.next.filter(W.isDone).length;
     return [
-      p.next.length ? block(tx("接下來要做的", "Do next"), nDone ? tx(`${nDone} / ${p.next.length} 完成`, `${nDone} of ${p.next.length} done`) : tx(`${p.next.length} 項`, `${p.next.length}`), `<ul class="w-list">${p.next.map(n => doItem(n, live)).join("")}</ul>`, "w-blk--next") : "",
+      p.next.length ? block(live ? tx("本週要做的", "To do this week") : tx("那一週要做的", "To do that week"), nDone ? tx(`${nDone} / ${p.next.length} 完成`, `${nDone} of ${p.next.length} done`) : tx(`${p.next.length} 項`, `${p.next.length}`), `<ul class="w-list">${p.next.map(n => doItem(n, live)).join("")}</ul>`, "w-blk--next") : "",
       p.decided.length ? block(tx("決定", "Decided"), `${p.decided.length}`, `<ul class="w-list">${p.decided.map(d => `<li><p>${esc(L(d.t))}</p>${d.why ? `<small>${esc(L(d.why))}</small>` : ""}</li>`).join("")}</ul>`, "w-blk--dec") : "",
       p.did.length ? block(tx("這週做了什麼", "What happened"), `${p.did.length}`, `<ul class="w-list w-list--plain">${p.did.map(d => `<li><p>${esc(L(d))}</p></li>`).join("")}</ul>`, "w-blk--did") : "",
       p.notice.length ? block(tx("公告", "Notices"), `${p.notice.length}`, `<ul class="w-list">${p.notice.map(n => noticeItem(n, false)).join("")}</ul>`, "w-blk--nt") : ""
@@ -221,7 +226,7 @@
   const render = () => {
     const posts = W.posts(), cur = W.current(TODAY);
     if (!cur) { root.innerHTML = `<div class="wrap"><header class="w-hero"><p class="eyebrow">${tx("週報", "Weekly")}</p><p class="lede">${tx("還沒有週報。", "No weekly post yet.")}</p></header></div>`; return; }
-    const stale = W.stale(TODAY), rest = posts.filter(p => p !== cur), decs = W.decisions(), pins = W.notices().filter(n => n.pin);
+    const stale = W.stale(TODAY), rest = posts.filter(p => p !== cur), decs = W.decisions(), pins = W.notices(TODAY).filter(n => n.pin);
     const flags = [DEMO ? tx("示範資料：這幾篇週報都是虛構的。", "Sample data: every post is invented.") : "", stale ? tx(`最新一篇是 ${md(stale.until)} 那一週的，之後還沒有新的。`, `The latest post is for the week of ${md(stale.until)}. Nothing newer yet.`) : ""].filter(Boolean);
 
     const byMonth = [...new Set(rest.map(p => p.week.slice(0, 7)))];

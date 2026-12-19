@@ -77,6 +77,8 @@
   const S = { lang: readLang() };
   const tx = (zh, en) => (S.lang === "zh" ? zh : en);
   const L = o => (o && typeof o === "object" ? o[S.lang] || o.zh || o.en || "" : o || "");
+  // keep ?lang and ?now when moving to another hub page; other addresses are left alone
+  const keep = href => { if (typeof href !== "string" || !/^[\w-]+\.html([?#]|$)/.test(href)) return href; const p = new URLSearchParams(); ["lang", "now"].forEach(k => { if (QS.get(k)) p.set(k, QS.get(k)); }); const q = p.toString(); if (!q) return href; const [u, h] = href.split("#"); return `${u}${u.includes("?") ? "&" : "?"}${q}${h ? "#" + h : ""}`; };
   const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   const md = d => tx(`${+d.slice(5, 7)}/${+d.slice(8, 10)}`, `${+d.slice(8, 10)} ${MON[+d.slice(5, 7) - 1]}`);
@@ -103,7 +105,7 @@
   // ---------- render ----------
   const stepLink = s => {
     const k = s.link;
-    if (k.kind === "page") return `<a class="s-go" href="${esc(k.href)}">${esc(pageName(k.href))} →</a>`;
+    if (k.kind === "page") return `<a class="s-go" href="${esc(keep(k.href))}">${esc(pageName(k.href))} →</a>`;
     if (k.kind === "web") return `<a class="s-go" href="${esc(k.href)}"${EXT}>${esc(k.label ? L(k.label) : tx("打開", "Open"))} ↗</a>`;
     if (k.kind === "closed") return `<span class="s-go is-closed">${esc(k.label ? L(k.label) : "")}${tx("（尚未開放）", " (not open yet)")}</span>`;
     return "";
@@ -120,8 +122,8 @@
         return `<li class="${on ? "is-done" : ""}"><button role="checkbox" aria-checked="${on}" data-step="${esc(s.id)}">${CHECK(on)}<span><b>${esc(L(s.t))}</b>${s.d ? `<small>${esc(L(s.d))}</small>` : ""}</span></button>${stepLink(s)}</li>`; }).join("")}</ol>
       <p class="s-fine">${tx("勾選只存在這台裝置。", "Ticks are saved on this device only.")}</p></section>` : "";
     const rhythm = D.rhythm.length ? `<section class="s-sec"><h2>${tx("每一週", "Every week")}</h2><div class="s-rhy">${D.rhythm.map((r, i) => { const body = `<i>${i + 1}</i><h3>${esc(L(r.t))}</h3>${r.d ? `<p>${esc(L(r.d))}</p>` : ""}${r.to ? `<span>${esc(pageName(r.to))} →</span>` : ""}`;
-      return r.to ? `<a class="tile" href="${esc(r.to)}">${body}</a>` : `<div class="tile">${body}</div>`; }).join("")}</div></section>` : "";
-    const where = D.where.length ? `<section class="s-sec"><h2>${tx("要找的東西在哪", "Where to find it")}</h2><ul class="s-map">${D.where.map(w => `<li><a href="${esc(w.to)}"><span>${esc(L(w.q))}</span><b>${esc(pageName(w.to))} →</b></a></li>`).join("")}</ul></section>` : "";
+      return r.to ? `<a class="tile" href="${esc(keep(r.to))}">${body}</a>` : `<div class="tile">${body}</div>`; }).join("")}</div></section>` : "";
+    const where = D.where.length ? `<section class="s-sec"><h2>${tx("要找的東西在哪", "Where to find it")}</h2><ul class="s-map">${D.where.map(w => `<li><a href="${esc(keep(w.to))}"><span>${esc(L(w.q))}</span><b>${esc(pageName(w.to))} →</b></a></li>`).join("")}</ul></section>` : "";
     const ask = D.ask.length ? `<section class="s-sec"><h2>${tx("該問誰", "Who to ask")}</h2><dl class="s-ask">${D.ask.map(a => `<div><dt>${esc(L(a.q))}</dt><dd>${esc(L(a.a))}</dd></div>`).join("")}</dl></section>` : "";
 
     root.innerHTML = `<div class="wrap">

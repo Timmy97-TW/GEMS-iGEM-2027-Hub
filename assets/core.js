@@ -1,6 +1,8 @@
 // Roadmap (roadmap.html) and Research (research.html). Renders into <section id="core">, outside hub.js's #main.
 // Data: data/roadmap.js (ROADMAP), data/research.js (RESEARCH), data/season.js (SEASON milestones). No requests.
 // Both data files are rebuilt each week from the Core Sheet by attribution-tools/core/build-core.js.
+// Roadmap: every task row has its ID as an anchor (roadmap.html#T0003). When data/tasks.js is on the page (with or
+// without assets/tasks.js, loaded before or after this file), a row also links to its sub-tasks on the Tasks board.
 (() => {
   "use strict";
   const root = document.getElementById("core");
@@ -12,7 +14,7 @@
 
   // ---------- language: the hub's saved choice ----------
   const readLang = () => { const q = QS.get("lang"); if (q === "en" || q === "zh") return q; try { return localStorage.getItem("lang") === "en" ? "en" : "zh"; } catch (e) { return "zh"; } };
-  const S = { lang: readLang(), pl: "*", hot: false, rq: QS.get("rq") || "", who: QS.get("who") || "", q: "", n: 40 };
+  const S = { lang: readLang(), pl: "*", hot: false, hit: "", rq: QS.get("rq") || "", who: QS.get("who") || "", q: "", n: 40 };
   const tx = (zh, en) => (S.lang === "zh" ? zh : en);
   const L = o => (o && typeof o === "object" ? o[S.lang] || o.zh || o.en || "" : o || "");
   const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -20,6 +22,8 @@
   const add = (d, n) => iso(new Date(utc(d).getTime() + n * DAY)), diff = (a, b) => Math.round((utc(b) - utc(a)) / DAY);
   const isDay = v => typeof v === "string" && /^\d{4}-\d\d-\d\d$/.test(v);
   const md = d => `${+d.slice(5, 7)}/${+d.slice(8, 10)}`;
+  // a link to another hub page keeps ?lang and ?now when this page was opened with them
+  const keep = href => { const p = new URLSearchParams(); ["lang", "now"].forEach(k => { if (QS.get(k)) p.set(k, QS.get(k)); }); const q = p.toString(); if (!q) return href; const [u, h] = href.split("#"); return `${u}${u.includes("?") ? "&" : "?"}${q}${h ? "#" + h : ""}`; };
   const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   const monL = d => tx(`${+d.slice(5, 7)} 月`, MON[+d.slice(5, 7) - 1]);
   const REAL_TODAY = isDay((QS.get("now") || "").slice(0, 10)) ? QS.get("now").slice(0, 10) : new Date(Date.now() + 8 * 36e5).toISOString().slice(0, 10);
@@ -32,7 +36,7 @@
   const chip = (k, late) => `<span class="st${late ? " st--late" : ""}" style="--c:${(ST[k] || ST.todo)[2]}"><i></i>${esc(stName(k))}${late ? tx("・逾期", " · overdue") : ""}</span>`;
 
   const hero = (eyebrow, h1, lede, mock) => `<div class="c-hero"><p class="eyebrow">${eyebrow.filter(Boolean).map(esc).join(" · ")}</p><h1 class="h1">${h1}</h1><p class="lede">${lede}</p>${mock ? `<p class="c-mock">${mock}</p>` : ""}</div>`;
-  const mockNote = d => d && d.mock ? tx(`示範資料：人名都是虛構的，日期是 ${md(d.asof)} 那一週的樣子。第一次真實更新後就會換掉。`, `Demo data: every name is invented, shown as of ${md(d.asof)}. The first real weekly update replaces it.`) : "";
+  const mockNote = d => d && d.mock ? tx(`示範資料：人名和進度都是虛構的，日期停在 ${md(d.asof)} 那一週。第一次真實更新後就會換掉。`, `Sample data: every name and status is invented, shown as of ${+d.asof.slice(8, 10)} ${MON[+d.asof.slice(5, 7) - 1]}. The first real weekly update replaces it.`) : "";
   const off = what => `<div class="wrap">${hero([], what, tx("資料讀不到。", "The data could not be read."))}</div>`;
 
   // ---------- tooltip ----------
@@ -47,6 +51,23 @@
   };
   const hideTip = () => tip && tip.classList.remove("is-on");
 
+  // ---------- sub-tasks (data/tasks.js), when the page has them ----------
+  // null: not on the page. Otherwise { T0003: { n, open } }. Read on every render, so the load order does not matter.
+  const subCounts = () => {
+    const hub = get(() => HubTasks), raw = get(() => TASKS);
+    let list = hub && typeof hub.list === "function" ? get(() => hub.list()) : null;
+    if (!Array.isArray(list)) {
+      if (!raw || !Array.isArray(raw.tasks)) return null;
+      list = raw.tasks.filter(k => k && typeof k.id === "string" && typeof k.parent === "string").map(k => {
+        const who = Array.isArray(k.who) ? k.who.length : 0, seats = Number.isInteger(k.seats) && k.seats > 0 ? k.seats : Math.max(1, who);
+        return { parent: k.parent, open: k.st === "done" ? 0 : Math.max(0, seats - who) }; });
+    }
+    const out = {};
+    list.forEach(k => { if (!k || !k.parent) return; const o = out[k.parent] || (out[k.parent] = { n: 0, open: 0 }); o.n++; o.open += k.open > 0 ? k.open : 0; });
+    return out;
+  };
+  let subsSeen = false;
+
   // ================= Roadmap =================
   function roadmap() {
     if (!RM || !Array.isArray(RM.tasks)) { root.innerHTML = off("Roadmap"); return; }
@@ -55,6 +76,9 @@
     const late = t => t.st !== "done" && t.e < NOW;
     const nodes = (Array.isArray(SEA.nodes) ? SEA.nodes : []).filter(n => n && n.n && isDay(n.date) && ["gate", "deadline"].includes(n.lane)).sort((a, b) => a.date.localeCompare(b.date));
     const NODE = Object.fromEntries(nodes.map(n => [n.n, n]));
+    const SUB = subCounts(); subsSeen = !!SUB;
+    const subLink = t => { const c = SUB && SUB[t.id]; if (!c || !c.n) return "";
+      return `<a class="g-sub" href="${esc(keep(`tasks.html?parent=${encodeURIComponent(t.id)}`))}">${tx(`${c.n} 項任務`, `${c.n} ${c.n === 1 ? "task" : "tasks"}`)}${c.open ? tx(` · ${c.open} 個空位`, ` · ${c.open} open ${c.open === 1 ? "seat" : "seats"}`) : ""}</a>`; };
 
     // pipeline health
     const health = PIPES.map(p => {
@@ -82,7 +106,7 @@
     const rows = health.filter(h => S.pl === "*" || h.p.k === S.pl).map(h => `<div class="g-sec" id="pl-${h.p.k}"><div class="g-lab">${esc(L(h.p))}</div><div></div></div>
       ${h.ts.slice().sort((a, b) => a.s.localeCompare(b.s)).map(t => {
         const lt = late(t), tag = t.st === "stuck" ? `<b class="stuck">${tx("卡住", "Stuck")}</b>` : lt ? `<b class="late">${tx(`逾期 ${diff(t.e, NOW)} 天`, `${diff(t.e, NOW)} d overdue`)}</b>` : t.st === "done" ? tx("完成", "Done") : "";
-        return `<div class="g-row${visible(t) ? "" : " is-dim"}"><div class="g-lab">${esc(L(t.t))}<small>${esc(t.id)}${t.n ? ` · ${esc(t.n)}` : ""}</small></div>
+        return `<div class="g-row${visible(t) ? "" : " is-dim"}${S.hit === t.id ? " is-hit" : ""}" id="${esc(t.id)}"><div class="g-lab">${esc(L(t.t))}<small>${esc(t.id)}${t.n ? ` · ${esc(t.n)}` : ""}</small>${subLink(t)}</div>
           <div class="g-track">${grid}${nowLine}<i class="g-bar is-${t.st}${lt ? " is-late" : ""}" style="left:${x(t.s)}%;width:${Math.max(.4, x(add(t.e, 1)) - x(t.s))}%;--c:${(ST[t.st] || ST.todo)[2]}" data-task="${esc(t.id)}" tabindex="0" aria-label="${esc(`${L(t.t)}: ${stName(t.st)}${lt ? tx("，逾期", ", overdue") : ""}, ${md(t.s)}–${md(t.e)}`)}"></i>
           ${tag ? `<span class="g-tag" style="left:${x(add(t.e, 1))}%">${tag}</span>` : ""}</div></div>`; }).join("")}`).join("");
 
@@ -92,7 +116,7 @@
     const byMonth = [...new Set(allNodes.map(n => n.date.slice(0, 7)))];
     const ms = byMonth.map(m => `<section><h3>${m.slice(0, 4)} · ${monL(m + "-01")}</h3><ol>${allNodes.filter(n => n.date.slice(0, 7) === m).map(n => {
       const ts = tasks.filter(t => t.n === n.n);
-      return `<li id="${esc(n.n)}" class="${n.date < NOW ? "is-past" : ""}${n.n === nextN ? " is-next" : ""}"><time datetime="${n.date}">${md(n.date)}${n.n === nextN ? ` · ${tx("下一個", "next")}` : ""}</time><div><p>${esc(L(n.t))}<code>${esc(n.n)}</code></p>${L(n.pass) ? `<small>${tx("過關條件：", "Pass: ")}${esc(L(n.pass))}</small>` : ""}${ts.length ? `<small>${ts.map(t => `${esc(t.id)} ${chip(t.st, late(t))}`).join(" ")}</small>` : ""}</div></li>`; }).join("")}</ol></section>`).join("");
+      return `<li id="${esc(n.n)}" class="${n.date < NOW ? "is-past" : ""}${n.n === nextN ? " is-next" : ""}${S.hit === n.n ? " is-hit" : ""}"><time datetime="${n.date}">${md(n.date)}${n.n === nextN ? ` · ${tx("下一個", "next")}` : ""}</time><div><p>${esc(L(n.t))}<code>${esc(n.n)}</code></p>${L(n.pass) ? `<small>${tx("過關條件：", "Pass: ")}${esc(L(n.pass))}</small>` : ""}${ts.length ? `<small>${ts.map(t => `${esc(t.id)} ${chip(t.st, late(t))}`).join(" ")}</small>` : ""}</div></li>`; }).join("")}</ol></section>`).join("");
 
     const nStuck = tasks.filter(t => t.st === "stuck").length, nLate = tasks.filter(late).length, nDone = tasks.filter(t => t.st === "done").length;
     root.innerHTML = `<div class="wrap">
@@ -175,7 +199,7 @@
           <div class="vbars" role="img" aria-label="${esc(tx("每週新增來源數", "Sources per week"))}">${wkN.map(([w, n]) => `<div data-tipx="${esc(`${md(w)} · ${n}`)}"><i style="height:${(n / maxW) * 100}%"></i></div>`).join("")}</div>
           <div class="vax"><span>${weeks[0] ? md(weeks[0]) : ""}</span><span>${last ? md(last) : ""}</span></div></div>
         <div class="panel"><h3>${tx("誰貢獻了來源", "Who contributed")}<span>${tx("點名字看他的貢獻頁", "Tap a name for their page")}</span></h3>
-          <div class="rank">${ranked.slice(0, 10).map((id, i) => `<a href="attributions.html?who=${esc(id)}"><span class="n">${i + 1}</span>${av(id)}<span>${esc(nm(id))}</span><span class="bar"><i style="width:${(counts[id] / maxC) * 100}%"></i></span><span class="v">${counts[id]}</span></a>`).join("")}</div>
+          <div class="rank">${ranked.slice(0, 10).map((id, i) => `<a href="${esc(keep(`attributions.html?who=${encodeURIComponent(id)}`))}"><span class="n">${i + 1}</span>${av(id)}<span>${esc(nm(id))}</span><span class="bar"><i style="width:${(counts[id] / maxC) * 100}%"></i></span><span class="v">${counts[id]}</span></a>`).join("")}</div>
           ${ranked.length > 10 ? `<p class="c-note">${tx(`另外 ${ranked.length - 10} 人也有貢獻；在下面用名字搜尋。`, `${ranked.length - 10} more contributed; search by name below.`)}</p>` : ""}</div>
       </div>
       <h2 class="c-h" id="cards">${tx("所有來源", "Every source")}</h2>
@@ -187,7 +211,7 @@
       <ol class="feed">${shown.slice(0, S.n).map(c => { const q = RQ[c.rq], u = link(c.link);
         return `<li><time datetime="${c.wk}">${md(c.wk)}</time>${av(c.p)}<div><p>${esc(c.take || c.src)}</p>
           ${c.take && c.src ? `<p class="src">${u ? `<a class="c-a" href="${esc(u)}" target="_blank" rel="noopener">${esc(c.src)} ↗</a>` : esc(c.src)}</p>` : ""}
-          <p class="meta"><a href="attributions.html?who=${esc(c.p)}">${esc(nm(c.p))}</a>${q ? ` · ${esc(q.id)} ${esc(L(q.q))}` : ""}${c.task ? ` · ${esc(c.task)}` : ""}</p></div></li>`; }).join("") || `<li><p class="empty">${tx("沒有符合的來源。", "No source matches.")}</p></li>`}</ol>
+          <p class="meta"><a href="${esc(keep(`attributions.html?who=${encodeURIComponent(c.p)}`))}">${esc(nm(c.p))}</a>${q ? ` · ${esc(q.id)} ${esc(L(q.q))}` : ""}${c.task ? ` · ${esc(c.task)}` : ""}</p></div></li>`; }).join("") || `<li><p class="empty">${tx("沒有符合的來源。", "No source matches.")}</p></li>`}</ol>
       ${shown.length > S.n ? `<button class="more-btn" data-more>${tx(`再顯示 40 筆（還有 ${shown.length - S.n}）`, `Show 40 more (${shown.length - S.n} left)`)}</button>` : ""}
       <p class="c-note">${tx("想加一張卡？在每週表單的「研究」部分填一筆就好。", "To add a card, fill in the research part of the weekly form.")}</p>
     </div>`;
@@ -212,6 +236,22 @@
   root.addEventListener("focusout", hideTip);
   addEventListener("scroll", hideTip, { passive: true });
   document.addEventListener("click", e => { const b = e.target.closest("[data-lang]"); if (b && (b.dataset.lang === "zh" || b.dataset.lang === "en")) { S.lang = b.dataset.lang; render(); } });
+  // #T0003 (a task row) or #N04 (a milestone): show it, outline it, and bring its bar into the timeline's view.
+  // Scrolling follows the page's own scroll-behavior, which hub.css turns off for reduced motion.
+  const jump = () => {
+    let id = ""; try { id = decodeURIComponent(location.hash.slice(1)); } catch (e) {}
+    let t = id && document.getElementById(id);
+    if (id && !t && PAGE !== "research" && (S.pl !== "*" || S.hot)) { S.pl = "*"; S.hot = false; render(); t = document.getElementById(id); }   // a pipeline filter takes the other rows off the page
+    if (!t || !root.contains(t)) return;
+    const row = t.classList.contains("g-row"), hit = row || !!t.closest(".ms");
+    if (hit && (S.hit !== id || (row && (S.pl !== "*" || S.hot)))) { S.hit = id; if (row) { S.pl = "*"; S.hot = false; } render(); t = document.getElementById(id); if (!t) return; }
+    if (row) { const gw = root.querySelector(".gantt"), bar = t.querySelector(".g-bar"), lab = t.querySelector(".g-lab");
+      if (gw && bar && lab) gw.scrollLeft = Math.max(0, bar.offsetLeft - (gw.clientWidth - lab.offsetWidth) * .2); }
+    t.scrollIntoView({ block: row ? "center" : "start" });
+  };
   render();
-  if (location.hash) { const t = document.getElementById(location.hash.slice(1)); if (t) t.scrollIntoView({ block: "start" }); }
+  // data/tasks.js may come later in the page than this file: draw the sub-task counts once everything has run
+  if (PAGE !== "research" && !subsSeen && document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => { if (subCounts()) { render(); jump(); } });
+  addEventListener("hashchange", jump);
+  jump();
 })();

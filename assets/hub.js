@@ -31,7 +31,8 @@
   const addDays = (d, n) => iso(new Date(utc(d).getTime() + n * DAY));
   const diff = (a, b) => Math.round((utc(b) - utc(a)) / DAY);
   const dow = d => utc(d).getUTCDay();
-  const monday = d => addDays(d, -((dow(d) + 6) % 7));
+  // A week runs Sunday to Saturday, on every page, and is numbered by its Saturday.
+  const weekOf = d => addDays(d, -dow(d));
   const fmt = (d, o) => utc(d).toLocaleDateString("en-GB", Object.assign({ timeZone: "UTC" }, o));
   const wd = d => (lang === "zh" ? "週" + "日一二三四五六"[dow(d)] : fmt(d, { weekday: "short" }));
   const md = d => (lang === "zh" ? `${utc(d).getUTCMonth() + 1}/${utc(d).getUTCDate()}` : fmt(d, { day: "numeric", month: "short" }));
@@ -94,13 +95,13 @@
   // The season runs from the first phase to the last milestone. Nothing here assumes how many there are.
   const KICK = PHASES.length ? PHASES[0].s : NODES.length ? NODES[0].date : TODAY;
   const LAST = NODES.length ? NODES[NODES.length - 1].date : PHASES.length ? PHASES[PHASES.length - 1].e : KICK;
-  const W1 = dow(KICK) === 1 ? KICK : addDays(monday(KICK), 7);
+  const W1 = dow(KICK) === 0 ? KICK : addDays(weekOf(KICK), 7);
   const HAS = PHASES.length + NODES.length > 0;
-  const weekLabel = mon => !HAS ? "" : mon > LAST ? tx("賽季結束", "Season over") : mon >= W1 ? tx(`第 ${diff(W1, mon) / 7 + 1} 週`, `Week ${diff(W1, mon) / 7 + 1}`) : mon === monday(KICK) ? tx("開季週", "Kickoff week") : tx("開季前", "Pre-season");
+  const weekLabel = mon => !HAS ? "" : mon > LAST ? tx("賽季結束", "Season over") : mon >= W1 ? tx(`第 ${diff(W1, mon) / 7 + 1} 週`, `Week ${diff(W1, mon) / 7 + 1}`) : mon === weekOf(KICK) ? tx("開季週", "Kickoff week") : tx("開季前", "Pre-season");
   const phaseOn = d => { const hit = PHASES.find(x => d >= x.s && d <= x.e); return hit && d <= LAST ? L(hit.n) : ""; };
   const shadeOn = d => OFF.find(x => d >= x.s && d <= x.e);
-  const inSeason = mon => HAS && mon >= monday(KICK) && mon <= LAST;
-  const weekEntry = mon => WKS.find(w => w.from <= mon && (isDate(w.to) ? w.to : addDays(w.from, 6)) >= mon);
+  const inSeason = mon => HAS && mon >= weekOf(KICK) && mon <= LAST;
+  const weekEntry = mon => WKS.find(w => w.from <= addDays(mon, 6) && (isDate(w.to) ? w.to : addDays(w.from, 6)) >= mon);
   const nextNode = () => NODES.find(n => n.date >= TODAY);
 
   const LANES = {
@@ -115,7 +116,7 @@
     ["ops", "var(--navy2)", "隊務", "Team ops"], ["adv", "var(--amber)", "Advisor", "Advisors"], ["staff", "var(--ink3)", "老師", "Instructors"]
   ].map(([id, c, zh, en]) => ({ id, c, zh, en }));
   const group = id => GROUPS.find(g => g.id === id) || { id, c: "var(--ink3)", zh: id || "其他", en: id || "Other" };
-  const gName = id => (id === "all" || !id ? tx("全隊", "Everyone") : L(group(id)));
+  const gName = id => (id === "all" || !id ? tx("全隊", "Team") : L(group(id)));
   const driveNote = name => { const f = sea("drive").find(x => x.name === name); return f ? L(f.holds) : ""; };
   const linkD = l => L(l.d) || driveNote(L(l.t));
 
@@ -141,7 +142,7 @@
   const head = (eyebrow, h1, lede, extra = "") => `<section class="ph"><div class="wrap"><p class="eyebrow">${eyebrow.filter(Boolean).map(esc).join("\u00A0· ")}</p><h1 class="h1">${h1}</h1>${lede ? `<p class="lede">${lede}</p>` : ""}${extra}</div></section>`;
   const sec = (body, cls = "") => `<section class="sec ${cls}"><div class="wrap">${body}</div></section>`;
   // An owner is "all", "staff", "adv", a seat code from the System site, or plain words { zh, en }.
-  const who = c => !c ? "" : typeof c === "object" ? L(c) : c === "all" ? tx("全隊", "Everyone") : c === "staff" ? tx("老師", "Instructors") : c === "adv" ? "Advisor" : ROLE[c] ? L(ROLE[c].name) : String(c);
+  const who = c => !c ? "" : typeof c === "object" ? L(c) : c === "all" ? tx("全隊", "Team") : c === "staff" ? tx("老師", "Instructors") : c === "adv" ? "Advisor" : ROLE[c] ? L(ROLE[c].name) : String(c);
   const whoHTML = c => (typeof c === "string" && ROLE[c] ? `<a href="team.html#${esc(c)}">${esc(who(c))}</a>` : esc(who(c)));
   const linkTo = (id, label) => { const l = LINK[id]; return !l ? "" : l.url ? `<a href="${esc(l.url)}"${EXT}>${esc(label || L(l.t))} ↗</a>` : `<a href="links.html#${esc(id)}">${esc(label || L(l.t))}</a>`; };
   const nodeWhen = n => (n.dl ? L(n.dl) : mdw(n.date));
@@ -157,14 +158,32 @@
   const evHref = e => e.href || `calendar.html#${e.key}`;
   const evGroup = e => e.group.map(gName).join(tx("、", ", "));
   // The task an event belongs to, as "T0101 title"; the ID alone where the title is already the event's own.
-  const taskName = id => (TASK[id] ? `${id} ${L(TASK[id].t)}` : id || "");
-  const evTask = e => (!e.task ? "" : e.src === "shift" && !L(e.t) ? (TASK[e.task] ? e.task : "") : taskName(e.task));
+  // A task is a roadmap task (T0101) or a small task on the Tasks board (K004, read through HubTasks when it is loaded).
+  let KT = null;
+  const ktask = id => { if (!KT) { KT = {}; const H = ext("HubTasks"); ((H && safeCall(() => H.list())) || []).forEach(t => { KT[t.id] = t; }); } return KT[id]; };
+  const taskT = id => (TASK[id] ? L(TASK[id].t) : ktask(id) ? L(ktask(id).t) : L((EV.find(e => e.task === id) || {}).taskT));
+  const taskName = id => (taskT(id) ? `${id} ${taskT(id)}` : id || "");
+  const taskHref = id => (TASK[id] || !/^K\d/.test(id) ? `roadmap.html#${id}` : `tasks.html#${id}`);
+  // An entry's own task goes through cal.js (taskLabel, taskHref), so the page and the .ics feed name it the same way.
+  const evLabel = e => (CALLIB && CALLIB.taskLabel ? CALLIB.taskLabel(e, lang) : taskName(e.task));
+  const evTaskHref = e => (CALLIB && CALLIB.taskHref ? CALLIB.taskHref(e) : taskHref(e.task));
+  const evTask = e => (!e.task ? "" : e.src === "shift" && !L(e.t) ? (L(e.taskT) ? e.task : "") : evLabel(e));
+  // Due dates read the same everywhere: "2/12 截止", then "逾期 3 天" or "今天截止" when that is the case.
+  const dueText = (due, done) => { const n = diff(TODAY, due); return !done && n === 0 ? tx("今天截止", "Due today") : tx(`${md(due)} 截止`, `Due ${md(due)}`) + (!done && n < 0 ? tx(` · 逾期 ${-n} 天`, ` · ${-n} ${n === -1 ? "day" : "days"} overdue`) : ""); };
+  const leftText = due => { const n = diff(TODAY, due); return n < 0 ? tx(`逾期 ${-n} 天`, `${-n} ${n === -1 ? "day" : "days"} overdue`) : n === 0 ? tx("今天截止", "Due today") : tx(`還有 ${n} 天`, `${n} ${n === 1 ? "day" : "days"} left`); };
+  // Links inside the hub keep ?lang and ?now when the page was opened with them.
+  const keep = href => { const k = []; if (QS.has("lang")) k.push(["lang", lang]); if (isDate((QS.get("now") || "").slice(0, 10))) k.push(["now", TODAY]); if (!k.length) return href;
+    const m = /^([^?#]*)(\?[^#]*)?(#.*)?$/.exec(href), q = new URLSearchParams(m[2] || ""); k.forEach(([a, b]) => q.set(a, b)); return `${m[1]}?${q}${m[3] || ""}`; };
+  const carry = root => { if (root) $$("a[href]", root).forEach(a => { const h = a.getAttribute("href"); if (/^[\w-]+\.html/.test(h)) a.setAttribute("href", keep(h)); }); };
   const evMeta = e => [evK(e), evTime(e) || (e.e > e.d ? `${md(e.d)} – ${md(e.e)}` : ""), L(e.where), evTask(e), e.group.includes("all") ? "" : evGroup(e), e.optional ? tx("選做", "optional") : "", e.tentative ? tx("暫定", "provisional") : ""].filter(Boolean).join(" · ");
   const dated = e => e.kind !== "break";
   // The remembered Calendar filters: one task, one type of work, and the kinds switched off. They narrow the
   // Calendar page only; Today and This week always show the whole team's dates.
   const CF = Object.assign({ g: "all", t: "", off: [] }, store.json("gems27.cal", {}));
   if (!Array.isArray(CF.off)) CF.off = [];
+  // calendar.html?task=K004&kind=lab,training opens the Calendar with those filters, so other pages can link in.
+  const CQ = PAGE === "calendar" && (QS.has("task") || QS.has("kind"));
+  if (CQ) { if (QS.has("task")) CF.t = QS.get("task") || ""; if (QS.has("kind")) { const on = QS.get("kind").split(",").filter(Boolean); CF.off = on.length ? (CALLIB ? CALLIB.KINDS : []).map(k => k.id).filter(k => k !== "break" && !on.includes(k)) : []; } }
 
   // ---------- shell ----------
   // The pages in the nav. The others stay reachable from Today and the footer (MORE).
@@ -233,7 +252,7 @@
   };
 
   // ================= pages: each is a list of sections, and a section that throws does not take the page down =================
-  const S = { wk: monday(TODAY), nf: "all", lg: "all", q: "", dl: "all" };
+  const S = { wk: weekOf(TODAY), nf: "all", lg: "all", q: "", dl: "all" };
   const seg = (key, opts) => `<div class="seg">${opts.map(([v, label, c]) => `<button data-set="${key}:${esc(v)}" aria-pressed="${S[key] === v}"${c ? ` style="--c:${c}"` : ""}>${c ? "<i></i>" : ""}${esc(label)}</button>`).join("")}</div>`;
   const P = {};
 
@@ -264,8 +283,8 @@
       <p class="st__n"><b class="tn">${esc(big)}</b>${unit ? `<span>${esc(unit)}</span>` : ""}</p>${viz}<small>${esc(sub)}</small></a>`;
   // The Tasks, Weekly and Project pages each expose a small validated API (assets/tasks.js, weekly.js, project.js).
   const ext = k => { try { return window[k] || null; } catch (e) { return null; } };
-  const nextHTML = post => `<ul class="list goals">${post.next.map(g => `<li class="${g.done ? "is-done" : ""}">${g.done ? ic("check") : "<i></i>"}<div><p>${esc(L(g.t))}</p><small>${[g.done ? tx("完成", "Done") : "", g.owner ? whoHTML(g.owner) : "", g.due ? `${tx("截止", "Due")} ${esc(md(g.due))}` : "",
-    g.task ? `<a href="tasks.html#${esc(g.task)}">${esc(g.task)}</a>` : "", g.link ? linkTo(g.link) : ""].filter(Boolean).join(" · ")}</small></div></li>`).join("")}</ul>`;
+  const nextHTML = post => `<ul class="list goals">${post.next.map(g => `<li class="${g.done ? "is-done" : ""}">${g.done ? ic("check") : "<i></i>"}<div><p>${esc(L(g.t))}</p><small>${[g.done ? tx("完成", "Done") : "", g.owner ? whoHTML(g.owner) : "", g.due ? esc(dueText(g.due, g.done)) : "",
+    g.task ? `<a href="${esc(taskHref(g.task))}">${esc(taskName(g.task))}</a>` : "", g.link ? linkTo(g.link) : ""].filter(Boolean).join(" · ")}</small></div></li>`).join("")}</ul>`;
   const safeCall = f => { try { return f(); } catch (e) { return null; } };
   const NOT_YET = () => tx("尚未開始記錄", "Not recording yet");
   const byWeek = (rows, weeks) => weeks.slice(-8).map(w => rows.filter(r => r.wk === w).length);
@@ -273,7 +292,7 @@
     const out = [];
     const PJ = ext("HubProject"), pj = PJ && safeCall(() => PJ.summary(TODAY));
     if (pj) {
-      if (pj.status === "set" && L(pj.name)) out.push(stat("project.html", tx("題目", "Project"), pj.counts.open, tx("個未知", pj.counts.open === 1 ? "open question" : "open questions"), stack([[pj.counts.unknowns - pj.counts.open, "var(--green)"], [pj.counts.open, "var(--tile2)"]]), L(pj.name)));
+      if (pj.status === "set" && L(pj.name)) out.push(stat("project.html", tx("題目", "Project"), pj.counts.open, tx("個未解", pj.counts.open === 1 ? "open question" : "open questions"), stack([[pj.counts.unknowns - pj.counts.open, "var(--green)"], [pj.counts.open, "var(--tile2)"]]), L(pj.name)));
       else if (pj.days != null && pj.days >= 0) out.push(stat("project.html", tx("題目", "Project"), pj.days, tx("天後定題", pj.days === 1 ? "day to the decision" : "days to the decision"), stack([]), `${md(pj.decide)} ${tx("定題", "topic fixed")}`));
       else out.push(stat("project.html", tx("題目", "Project"), "–", "", stack([]), tx("選題中", "Choosing a topic")));
     }
@@ -301,16 +320,16 @@
     return out;
   };
   P.home = [() => {
-    const mon = monday(TODAY), WK = ext("HubWeekly"), cur = WK && !WK.stale(TODAY) ? WK.current(TODAY) : null, w = cur && cur.theme ? cur : null, toKick = HAS ? diff(TODAY, KICK) : 0;
+    const mon = weekOf(TODAY), WK = ext("HubWeekly"), cur = WK && !WK.stale(TODAY) ? WK.current(TODAY) : null, w = cur && cur.theme ? cur : null, toKick = HAS ? diff(TODAY, KICK) : 0;
     const h1 = toKick > 0 ? tx(`距開季還有 <b class="tn">${toKick}</b> 天`, `<b class="tn">${toKick}</b> ${toKick === 1 ? "day" : "days"} to kickoff`)
       : HAS && TODAY > LAST ? tx("這一季結束了", "The season is over") : esc((w && L(w.theme)) || weekLabel(mon) || tx("今天", "Today"));
     return head([longDate(TODAY)], h1, w && L(w.note) ? esc(L(w.note)) : toKick > 0 ? tx(`${mdw(KICK)} 開季。`, `The season opens on ${mdw(KICK)}.`) : "", track(mon, !!(w && L(w.theme))));
   }, () => {
     const next = nextNode(), days = next ? diff(TODAY, next.date) : 0, ag = agenda();
-    const WK = ext("HubWeekly"), sat = WK ? WK.week(TODAY) : addDays(monday(TODAY), 5), stale = WK && WK.stale(TODAY), post = WK && !stale ? WK.current(TODAY) : null, last = WK && WK.latest();
+    const WK = ext("HubWeekly"), sat = WK ? WK.week(TODAY) : addDays(weekOf(TODAY), 6), stale = WK && WK.stale(TODAY), post = WK && !stale ? WK.current(TODAY) : null, last = WK && WK.latest();
     const gs = post ? post.next : [], nDone = gs.filter(g => g.done).length, w = post;
-    const news = WK ? WK.notices().slice(0, 3) : [];
-    const goals = tile(`${tx("本週", "This week")} · ${md(addDays(sat, -6))} – ${md(sat)}`, more(post ? `weekly.html#${post.week}` : "weekly.html", gs.length ? `${nDone} / ${gs.length} ${tx("完成", "done")}` : tx("週報", "Weekly")),
+    const news = WK ? WK.notices(TODAY).slice(0, 3) : [];
+    const goals = tile(`${tx("本週要做的", "To do this week")} · ${md(addDays(sat, -6))} – ${md(sat)}`, more(post ? `weekly.html#${post.week}` : "weekly.html", gs.length ? `${nDone} / ${gs.length} ${tx("完成", "done")}` : tx("週報", "Weekly")),
       gs.length ? nextHTML(post) : empty(post ? tx("這週沒有要交的事。", "Nothing to hand in this week.") : tx("這週的週報還沒發。", "This week’s post is not up yet.")) + (!post && last ? `<p class="note"><a href="weekly.html#${last.week}">${tx(`上一篇：${md(last.week)} 那一週`, `Last post: week of ${md(last.week)}`)} →</a></p>` : ""));
     const agT = tile(tx("接下來", "Coming up"), more("calendar.html", tx("行事曆", "Calendar")), ag.length ? `<ul class="list ag">${ag.map(e => `<li><time datetime="${e.d}"${diff(TODAY, e.d) <= 3 ? ' class="is-soon"' : ""}><b class="tn">${esc(md(e.d))}</b>${esc(wd(e.d))}</time>
           <div>${e.href ? `<a href="${e.href}">${esc(e.t)}</a>` : `<span>${esc(e.t)}</span>`}<small><i style="--c:${e.c}"></i>${esc(e.k)}</small></div><em>${esc(rel(e.d))}</em></li>`).join("")}</ul>` : empty(tx("六週內沒有排定的日期。", "Nothing is scheduled in the next six weeks.")));
@@ -338,7 +357,7 @@
     const mon = S.wk, sun = addDays(mon, 6), w = weekEntry(mon);
     return head([weekLabel(mon), phaseOn(mon)], `${esc(md(mon))} – ${esc(md(sun))}`, w ? [L(w.theme), L(w.note)].filter(Boolean).map(esc).join("<br>") : "",
       `<div class="wknav"><button class="rnd" data-wk="-7" aria-label="${tx("上一週", "Previous week")}">${ic("left")}</button><button class="rnd" data-wk="7" aria-label="${tx("下一週", "Next week")}">${ic("right")}</button>
-        ${mon !== monday(TODAY) ? `<button class="btn btn--ghost btn--s" data-wk="0">${tx("回到這一週", "Back to this week")}</button>` : ""}</div>`);
+        ${mon !== weekOf(TODAY) ? `<button class="btn btn--ghost btn--s" data-wk="0">${tx("回到這一週", "Back to this week")}</button>` : ""}</div>`);
   }, () => {
     const mon = S.wk, w = weekEntry(mon), days = Array.from({ length: 7 }, (_, i) => addDays(mon, i));
     const all = evIn(mon, days[6]).filter(dated), evs = all.filter(e => e.src !== "shift"), shifts = all.length - evs.length, on = e => (e.d < mon ? mon : e.d);
@@ -356,13 +375,36 @@
   const narrow = () => { try { return matchMedia("(max-width: 700px)").matches; } catch (e) { return false; } };
   const CGROUPS = (CALLIB ? CALLIB.GROUPS : []).map(g => g.id);
   if (!CGROUPS.includes(CF.g) || !EV.some(e => e.group.includes(CF.g))) CF.g = "all";   // a filter nothing is filed under cannot be chosen
-  if (typeof CF.t !== "string" || !EV.some(e => e.task === CF.t)) CF.t = "";
+  // cal.js gives an entry for a board task (K004) the roadmap task above it as taskP: choosing T0004 keeps its K entries too.
+  const taskHit = (e, t) => !!t && (e.task === t || e.taskP === t);
+  const nodeOf = t => (TASK[t] || TASK[(EV.find(e => e.task === t) || {}).taskP] || {}).n;
+  // Checked on the Calendar page only: elsewhere the page's own data may load after this file, and HubTasks must not be read before it.
+  if (typeof CF.t !== "string" || (PAGE === "calendar" && !EV.some(e => taskHit(e, CF.t)))) CF.t = "";
   Object.assign(S, { cv: /^(list|month|week)$/.test(CF.v) ? CF.v : narrow() ? "list" : "month", cg: CF.g, cd: TODAY, sel: TODAY, cn: 8, ev: "" });
-  const saveCF = () => store.set("gems27.cal", JSON.stringify({ g: CF.g, t: CF.t, off: CF.off, v: S.cv }));
+  const calKinds = () => (CALLIB ? CALLIB.KINDS : []).filter(k => k.id !== "break" && EV.some(e => e.kind === k.id));
+  const saveCF = () => { store.set("gems27.cal", JSON.stringify({ g: CF.g, t: CF.t, off: CF.off, v: S.cv }));
+    const q = new URLSearchParams(location.search), on = calKinds().map(k => k.id).filter(k => !CF.off.includes(k));
+    if (CF.t) q.set("task", CF.t); else q.delete("task");
+    if (CF.off.some(k => calKinds().some(x => x.id === k)) && on.length) q.set("kind", on.join(",")); else q.delete("kind");
+    const str = q.toString().replace(/%2C/g, ","); try { history.replaceState(null, "", location.pathname + (str ? "?" + str : "") + location.hash); } catch (e) {} };
   // A chosen task keeps its own entries and the milestone it leads to. A chosen type of work keeps that work and
   // everything not filed under a type.
   const shown = e => dated(e) && !CF.off.includes(e.kind) && (CF.g === "all" || e.group.includes("all") || e.group.includes(CF.g))
-    && (!CF.t || e.task === CF.t || (e.src === "node" && (TASK[CF.t] || {}).n === e.key));
+    && (!CF.t || taskHit(e, CF.t) || (e.src === "node" && nodeOf(CF.t) === e.key));
+  // After a filter changes, the view moves to the first entry that matches: today's or the next one, else the last one.
+  // force: always move (a task was chosen); otherwise only when the dates on screen hold nothing that matches.
+  function calFocus(force) {
+    const list = EV.filter(shown).sort((a, b) => a.d.localeCompare(b.d)); if (!list.length) return;
+    const ym = S.cd.slice(0, 7), a = S.cv === "month" ? ym + "-01" : weekOf(S.cd), b = S.cv === "month" ? ym + "-31" : addDays(a, (S.cv === "week" ? 7 : S.cn * 7) - 1);
+    const here = list.filter(e => e.d <= b && e.e >= a);
+    if (!force && here.length) {   // the month stays; the day panel moves off a day the filter has emptied
+      if (S.cv === "month" && !here.some(e => e.d <= S.sel && e.e >= S.sel)) { const e = here.find(x => x.e >= TODAY) || here[0]; S.sel = e.d < a ? a : e.d; }
+      return;
+    }
+    const e = list.find(x => x.e >= TODAY) || list[list.length - 1];
+    S.cd = S.sel = e.d < TODAY && e.e >= TODAY ? TODAY : e.d;
+  }
+  if (CQ) { calFocus(!!CF.t); if (QS.has("task") && !CF.t) { const q = new URLSearchParams(location.search); q.delete("task"); const str = q.toString().replace(/%2C/g, ","); try { history.replaceState(null, "", location.pathname + (str ? "?" + str : "") + location.hash); } catch (e) {} } }   // an unknown task leaves the address too
   const calIn = (a, b) => evIn(a, b).filter(shown);
   const offNote = (a, b) => OFF.filter(x => x.s <= b && x.e >= a).map(x => `${L(x.n)} ${md(x.s)} – ${md(x.e)}`).join(tx("；", "; "));
   const evSub = e => [evK(e), L(e.where), evTask(e), e.group.includes("all") || (e.src === "shift" && !L(e.t) && !e.task) ? "" : evGroup(e), (e.who || []).join(tx("、", ", ")), e.optional ? tx("選做", "optional") : "", e.tentative ? tx("暫定", "provisional") : ""].filter(Boolean).join(" · ");
@@ -370,7 +412,7 @@
   const evChip = e => `<button class="ev" data-ev="${esc(e.key)}" style="--c:${evC(e)}" title="${esc([evTime(e), evT(e)].filter(Boolean).join(" "))}">${e.s ? `<span class="tn">${esc(e.s)}</span> ` : ""}${esc(evT(e))}</button>`;
 
   function calList() {
-    const start = monday(S.cd), now = monday(TODAY), weeks = [];
+    const start = weekOf(S.cd), now = weekOf(TODAY), weeks = [];
     for (let i = 0; i < S.cn; i++) { const mon = addDays(start, i * 7), sun = addDays(mon, 6), evs = calIn(mon, sun); if (evs.length || mon === now) weeks.push({ mon, sun, evs }); }
     const body = weeks.map(w => {
       const on = e => (e.d < w.mon ? w.mon : e.d), days = [...new Set(w.evs.map(on))].sort();
@@ -386,17 +428,17 @@
     return `<div class="cdp"><h3>${esc(mdw(d))}${d === TODAY ? `<span>${tx("今天", "Today")}</span>` : ""}${sh ? `<span>${esc(L(sh.now || sh.n))}</span>` : ""}</h3>${list.length ? `<ul class="list">${list.map(evRow).join("")}</ul>` : empty(tx("這天沒有排定的日期。", "Nothing is scheduled on this day."))}</div>`; };
   function calMonth() {
     const ym = S.cd.slice(0, 7), cells = [];
-    for (let d = monday(ym + "-01"); cells.length < 42; d = addDays(d, 1)) { if (cells.length >= 28 && cells.length % 7 === 0 && d.slice(0, 7) !== ym) break; cells.push(d); }
+    for (let d = weekOf(ym + "-01"); cells.length < 42; d = addDays(d, 1)) { if (cells.length >= 28 && cells.length % 7 === 0 && d.slice(0, 7) !== ym) break; cells.push(d); }
     const evs = calIn(cells[0], cells[cells.length - 1]);
     return `<div class="cal"><div class="cal__g">${cells.slice(0, 7).map(d => `<div class="cal__w">${esc(wd(d))}</div>`).join("")}${cells.map(d => { const sh = shadeOn(d), list = evs.filter(e => e.d <= d && e.e >= d);
-      return `<div class="cal__d${d.slice(0, 7) !== ym ? " is-out" : ""}${d === TODAY ? " is-today" : ""}${d === S.sel ? " is-sel" : ""}${sh ? " is-shade" : ""}"><button class="cal__n tn" data-day="${d}" aria-pressed="${d === S.sel}" aria-label="${esc(mdw(d))}${list.length ? tx(`，${list.length} 筆`, `, ${list.length} ${list.length === 1 ? "entry" : "entries"}`) : ""}">${utc(d).getUTCDate()}</button>${list.slice(0, 3).map(evChip).join("")}${list.length > 3 ? `<span class="ev__more tn">+${list.length - 3}</span>` : ""}${sh && (d === sh.s || dow(d) === 1 || d === cells[0]) ? `<span class="band">${esc(L(sh.n))}</span>` : ""}</div>`; }).join("")}</div></div>
+      return `<div class="cal__d${d.slice(0, 7) !== ym ? " is-out" : ""}${d === TODAY ? " is-today" : ""}${d === S.sel ? " is-sel" : ""}${sh ? " is-shade" : ""}"><button class="cal__n tn" data-day="${d}" aria-pressed="${d === S.sel}" aria-label="${esc(mdw(d))}${list.length ? tx(`，${list.length} 筆`, `, ${list.length} ${list.length === 1 ? "entry" : "entries"}`) : ""}">${utc(d).getUTCDate()}</button>${list.slice(0, 3).map(evChip).join("")}${list.length > 3 ? `<span class="ev__more tn">+${list.length - 3}</span>` : ""}${sh && (d === sh.s || dow(d) === 0 || d === cells[0]) ? `<span class="band">${esc(L(sh.n))}</span>` : ""}</div>`; }).join("")}</div></div>
       ${cells.includes(S.sel) ? dayPanel(S.sel) : ""}`;
   }
 
   // The week as columns of time. Entries that overlap share the column side by side; the chosen day is wider,
   // and on a phone it is the only one shown.
   function calWeek() {
-    const mon = monday(S.cd), days = Array.from({ length: 7 }, (_, i) => addDays(mon, i)), evs = calIn(mon, days[6]);
+    const mon = weekOf(S.cd), days = Array.from({ length: 7 }, (_, i) => addDays(mon, i)), evs = calIn(mon, days[6]);
     if (!days.includes(S.sel)) S.sel = days.includes(TODAY) ? TODAY : mon;
     const min = t => +t.slice(0, 2) * 60 + +t.slice(3), end = e => (e.f ? min(e.f) : min(e.s) + 60), PX = 52;
     const timed = evs.filter(e => e.s && e.d === e.e), allDay = evs.filter(e => !e.s || e.d !== e.e);
@@ -429,7 +471,7 @@
     let el = $("#sheet");
     if (!el) { el = document.createElement("div"); el.id = "sheet"; el.className = "sheet"; document.body.appendChild(el); }
     const rows = [[tx("時間", "When"), `${esc(evWhen(e))}${e.e >= TODAY ? `<small>${esc(e.d <= TODAY ? tx("今天", "today") : rel(e.d))}</small>` : ""}`], [tx("地點", "Where"), esc(L(e.where))],
-      [tx("任務", "Task"), e.task ? `<a href="roadmap.html">${esc(taskName(e.task))}</a>` : ""], [tx("工作類型", "Type of work"), e.group.includes("all") ? "" : esc(evGroup(e))],
+      [tx("任務", "Task"), e.task ? `<a href="${esc(evTaskHref(e))}">${esc(evLabel(e))}</a>` : ""], [tx("工作類型", "Type of work"), e.group.includes("all") ? "" : esc(evGroup(e))],
       [tx("值班", "On shift"), esc((e.who || []).join(tx("、", ", ")))], [tx("通過條件", "To pass"), esc(L(e.pass))], [tx("說明", "Note"), esc(L(e.note))], [tx("連結", "Link"), e.link ? linkTo(e.link) : ""]].filter(r => r[1]);
     el.innerHTML = `<div class="sheet__box" role="dialog" aria-modal="true" aria-labelledby="sheet-t">
       <button class="sheet__x" data-evx aria-label="${tx("關閉", "Close")}">${tx("關閉", "Close")}</button>
@@ -438,16 +480,16 @@
       <dl>${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${v}</dd>`).join("")}</dl>
       <div class="sheet__a">${e.src === "node" ? `<a class="btn btn--s" href="${esc(e.href)}">${tx("在 Roadmap 看", "Open in Roadmap")}</a>` : e.src === "hw" ? `<a class="btn btn--s" href="${esc(e.href)}">${tx("看作業內容", "Open the homework")}</a>` : ""}
         <button class="btn btn--ghost btn--s" data-ics="${esc(e.key)}">${tx("加到手機行事曆", "Add to my calendar")}</button><button class="btn btn--ghost btn--s" data-copy="${esc(HERE + "calendar.html#" + e.key)}">${tx("複製連結", "Copy link")}</button></div></div>`;
-    el.classList.add("is-open"); S.ev = key;
+    el.classList.add("is-open"); S.ev = key; carry(el);
     if (!keepHash) try { history.replaceState(null, "", "#" + key); } catch (x) {}
     $(".sheet__x", el).focus();
   }
   const sheetClose = () => { const el = $("#sheet"); if (!el || !el.classList.contains("is-open")) return; el.classList.remove("is-open"); const b = $(`[data-ev="${S.ev}"]`); S.ev = ""; try { history.replaceState(null, "", location.pathname + location.search); } catch (x) {} if (b) b.focus(); };
 
   P.calendar = [() => head([longDate(TODAY)], tx("行事曆", "Calendar"), ""), () => {
-    const kinds = (CALLIB ? CALLIB.KINDS : []).filter(k => k.id !== "break" && EV.some(e => e.kind === k.id)), groups = CGROUPS.filter(g => g !== "all" && EV.some(e => e.group.includes(g)));
-    const tasks = [...new Set(EV.map(e => e.task).filter(Boolean))].sort();
-    const mon = monday(S.cd), n = EV.filter(shown).length, step = { list: tx("四週", "four weeks"), month: tx("一個月", "month"), week: tx("一週", "week") }[S.cv];
+    const kinds = calKinds(), groups = CGROUPS.filter(g => g !== "all" && EV.some(e => e.group.includes(g)));
+    const tasks = [...new Set(EV.flatMap(e => (e.task ? [e.task, e.taskP] : [])).filter(Boolean))].sort();
+    const mon = weekOf(S.cd), n = EV.filter(shown).length, step = { list: tx("四週", "four weeks"), month: tx("一個月", "month"), week: tx("一週", "week") }[S.cv];
     const title = S.cv === "month" ? `<h2>${esc(monthName(S.cd.slice(0, 7)))}</h2>` : S.cv === "week" ? `<h2 class="tn">${esc(md(mon))} – ${esc(md(addDays(mon, 6)))}</h2><p>${[weekLabel(mon), phaseOn(mon), offNote(mon, addDays(mon, 6))].filter(Boolean).map(esc).join(" · ")}</p>` : "";
     return sec(`<div class="bar calbar">${seg("cv", [["list", tx("清單", "List")], ["month", tx("月", "Month")], ["week", tx("週", "Week")]])}<span class="bar__gap"></span>
         <div class="calnav"><button class="btn btn--ghost btn--s" data-cgo="0">${tx("今天", "Today")}</button><button class="rnd" data-cgo="-1" aria-label="${tx(`往前${step}`, `Back one ${step}`)}">${ic("left")}</button><button class="rnd" data-cgo="1" aria-label="${tx(`往後${step}`, `Forward one ${step}`)}">${ic("right")}</button></div></div>
@@ -488,7 +530,7 @@
   const hwItem = h => { const live = hwLive(h), soon = isDate(h.assigned) && h.assigned > TODAY, how = h.submit && L(h.submit.how), to = h.submit && h.submit.link ? linkTo(h.submit.link) : "";
     return `<article class="hw tile${live ? "" : " is-closed"}${hwDone[h.id] ? " is-ticked" : ""}" id="${esc(h.id)}">
       <div class="hw__date"><b class="tn">${utc(h.due).getUTCDate()}</b><span>${esc(monthShort(h.due))}</span><small>${esc(wd(h.due))}</small></div>
-      <div class="hw__body"><p class="hw__k">${[live ? `${tx("截止", "Due")} ${rel(h.due)}` : tx("已截止", "Closed"), soon ? tx(`${md(h.assigned)} 發布`, `set on ${md(h.assigned)}`) : "", h.optional ? tx("選做", "Optional") : "", gName(h.group)].filter(Boolean).map(x => `<span>${esc(x)}</span>`).join("")}</p>
+      <div class="hw__body"><p class="hw__k">${[live ? leftText(h.due) : tx("已截止", "Closed"), soon ? tx(`${md(h.assigned)} 發布`, `set on ${md(h.assigned)}`) : "", h.optional ? tx("選做", "Optional") : "", gName(h.group)].filter(Boolean).map(x => `<span>${esc(x)}</span>`).join("")}</p>
         <h3>${esc(L(h.t))}</h3>${L(h.body) ? `<p>${esc(L(h.body))}</p>` : ""}
         ${how || to || h.review ? `<dl>${how || to ? `<dt>${tx("交到哪裡", "Hand in")}</dt><dd>${esc(how)} ${to}</dd>` : ""}${h.review ? `<dt>${tx("誰會看", "Read by")}</dt><dd>${whoHTML(h.review)}</dd>` : ""}</dl>` : ""}
         <label class="hw__done"><input type="checkbox" data-hw="${esc(h.id)}"${hwDone[h.id] ? " checked" : ""}>${tx("我交了", "Handed in")}</label></div></article>`; };
@@ -592,18 +634,24 @@
 
   // ================= search =================
   let INDEX = null;
-  const KIND = { page: ["頁面", "Page"], node: ["里程碑", "Milestone"], hw: ["作業", "Homework"], news: ["公告", "News"], link: ["連結", "Link"], member: ["隊員", "Member"], task: ["任務", "Task"], seat: ["席位", "Seat"], ask: ["問誰", "Who to ask"], id: ["ID", "ID"], date: ["日期", "Date"], rec: ["紀錄", "Record"], rule: ["規則", "Rule"] };
+  const KIND = { page: ["頁面", "Page"], node: ["里程碑", "Milestone"], hw: ["作業", "Homework"], news: ["公告", "News"], link: ["連結", "Link"], member: ["隊員", "Member"], task: ["任務", "Task"], train: ["訓練", "Training"], proto: ["Protocol", "Protocol"], deliv: ["交付物", "Deliverable"], run: ["實驗", "Experiment"], seat: ["席位", "Seat"], ask: ["問誰", "Who to ask"], id: ["ID", "ID"], date: ["日期", "Date"], rec: ["紀錄", "Record"], rule: ["規則", "Rule"] };
   function buildIndex() {
     const E = [], add = (k, t, s, href, hay, ext, id) => E.push({ k, t, s, href, ext, id, hay: `${t} ${s} ${hay || ""}`.toLowerCase() });
     NAV.concat(MORE).forEach(p => add("page", L(p), "", p.href, `${p.zh} ${p.en}`));
     NODES.forEach(n => add("node", L(n.t), `${nodeWhen(n)}${L(n.pass) ? " · " + L(n.pass) : ""}`, `roadmap.html#${n.n}`, `${n.n} ${both(n.t)} ${both(n.pass)} ${both(n.owner)} ${both(n.dl)}`));
-    HW.forEach(h => add("hw", L(h.t), `${tx("截止", "Due")} ${mdw(h.due)}`, `homework.html#${h.id}`, `${both(h.t)} ${both(h.body)}`));
+    HW.forEach(h => add("hw", L(h.t), tx(`${mdw(h.due)} 截止`, `Due ${mdw(h.due)}`), `homework.html#${h.id}`, `${both(h.t)} ${both(h.body)}`));
     const pick = {}; EV.forEach(e => { if (e.src === "cal") pick[e.key] = e; else if (e.src === "rep" && (!pick[e.series] || pick[e.series].d < TODAY)) pick[e.series] = e; });
     Object.values(pick).forEach(e => add("date", evT(e), `${mdw(e.d)} · ${evMeta(e)}`, evHref(e), `${both(e.t)} ${both(e.where)} ${both(e.note)} ${e.task} ${both(e.taskT)}`));
     const WKs = ext("HubWeekly"), TKs = ext("HubTasks");
-    if (WKs) { safeCall(() => WKs.notices().forEach(a => add("news", L(a.t), `${md(a.d)}${L(a.body) ? " · " + L(a.body) : ""}`, `weekly.html#${a.week}`, `${both(a.t)} ${both(a.body)}`)));
+    if (WKs) { safeCall(() => WKs.notices(TODAY).forEach(a => add("news", L(a.t), `${md(a.d)}${L(a.body) ? " · " + L(a.body) : ""}`, `weekly.html#${a.week}`, `${both(a.t)} ${both(a.body)}`)));
       safeCall(() => WKs.posts().forEach(p => add("news", L(p.theme) || md(p.week), `${tx("週報", "Weekly")} · ${md(p.week)}`, `weekly.html#${p.week}`, `${both(p.theme)} ${both(p.note)} ${p.decided.map(d => both(d.t)).join(" ")} ${p.next.map(n => both(n.t)).join(" ")} ${p.did.map(both).join(" ")}`))); }
     if (TKs) safeCall(() => TKs.list().forEach(t => add("task", `${t.id} · ${L(t.t)}`, [L(t.done), t.who.join("、")].filter(Boolean).join(" · "), `tasks.html#${t.id}`, `${both(t.t)} ${both(t.done)} ${t.who.join(" ")} ${t.type}`)));
+    // The pages below add themselves only where their own script is loaded; tasks and weekly posts load on every page.
+    const each = (k, get, f) => { const H = ext(k); if (H) safeCall(() => get(H).forEach(x => { if (x && x.id) f(x); })); };
+    each("HubTraining", H => H.modules(), m => add("train", L(m.t), L(m.goal), `training.html#${m.id}`, `${m.id} ${both(m.t)} ${both(m.goal)}`));
+    each("HubLab", H => H.protocols(), x => add("proto", `${x.id} · ${L(x.t)}`, L(x.use), `lab.html#${x.id}`, `${both(x.t)} ${both(x.use)}`));
+    each("HubDeliverables", H => H.items(), x => add("deliv", `${x.id} · ${L(x.t)}`, L(x.need), `deliverables.html#${x.id}`, `${both(x.t)} ${both(x.need)}`));
+    each("HubRuns", H => H.constructs().concat(H.runs()), x => add("run", `${x.id} · ${L(x.t)}`, L(x.what) || L(x.aim), `runs.html#${x.id}`, `${both(x.t)} ${both(x.what)} ${both(x.aim)}`));
     LNK.forEach(l => add("link", L(l.t), linkD(l) || (l.url ? l.url.replace(/^https?:\/\//, "") : ""), l.url || `links.html#${l.id}`, `${both(l.t)} ${both(l.d)} ${l.id} ${l.kind}`, !!l.url, l.id));
     ROLES.forEach(r => add("seat", `${L(r.name)} · ${r.code}`, L(r.own), `team.html#${r.code}`, `${both(r.name)} ${both(r.own)} ${(r.week || []).map(both).join(" ")}`));
     ROS.forEach(p => add("member", p.n, "", "team.html#roster"));
@@ -633,18 +681,19 @@
       : `<p class="pal__none">${tx("找不到。換個詞試試，中英文都可以。", "Nothing found. Try another word, in Chinese or English.")}</p>`;
     const kinds = Object.keys(KIND).filter(k => k !== "page" && INDEX.some(e => e.k === k));
     $("#pal-filters").innerHTML = [["all", tx("全部", "All")], ...kinds.map(k => [k, tx(...KIND[k])])].map(([k, t]) => `<button data-pf="${k}" aria-pressed="${pal.f === k}">${esc(t)}</button>`).join("");
+    carry($("#pal-list"));
     const on = $(".pal__r.is-on"); if (on) on.scrollIntoView({ block: "nearest" });
   }
   function palOpen(q) {
     let el = $("#pal");
     if (!el) { el = document.createElement("div"); el.id = "pal"; el.className = "pal"; document.body.appendChild(el); }
-    el.innerHTML = `<div class="pal__box" role="dialog" aria-modal="true" aria-label="${tx("搜尋", "Search")}"><div class="pal__in">${ic("search")}<input id="pal-q" type="search" autocomplete="off" spellcheck="false" placeholder="${tx("搜尋里程碑、作業、連結、席位、ID", "Search milestones, homework, links, seats, IDs")}"><button data-palx aria-label="${tx("關閉", "Close")}">${tx("關閉", "Close")}</button></div>
+    el.innerHTML = `<div class="pal__box" role="dialog" aria-modal="true" aria-label="${tx("搜尋", "Search")}"><div class="pal__in">${ic("search")}<input id="pal-q" type="search" autocomplete="off" spellcheck="false" placeholder="${tx("搜尋任務、里程碑、作業、連結、席位", "Search tasks, milestones, homework, links, seats")}"><button data-palx aria-label="${tx("關閉", "Close")}">${tx("關閉", "Close")}</button></div>
       <div class="pal__filters" id="pal-filters"></div><div class="pal__list" id="pal-list"></div></div>`;
     el.classList.add("is-open"); pal.q = q || ""; pal.i = 0; pal.f = "all";
     const inp = $("#pal-q"); inp.value = pal.q; inp.focus(); palSearch();
   }
   const palClose = () => { const el = $("#pal"); if (el && el.classList.contains("is-open")) { el.classList.remove("is-open"); const b = $("[data-find]"); if (b) b.focus(); } };
-  const palGo = e => { if (!e) return; palClose(); if (e.ext) window.open(e.href, "_blank", "noopener"); else if (e.href.split("#")[0] === (location.pathname.split("/").pop() || "index.html")) { location.hash = e.href.split("#")[1] || ""; gotoHash(); } else location.href = e.href; };
+  const palGo = e => { if (!e) return; palClose(); if (e.ext) window.open(e.href, "_blank", "noopener"); else if (e.href.split("#")[0] === (location.pathname.split("/").pop() || "index.html")) { location.hash = e.href.split("#")[1] || ""; gotoHash(); } else location.href = keep(e.href); };
 
   // ================= render and events =================
   function safe(fn, name) {
@@ -654,6 +703,7 @@
   function render() {
     safe(shell, "shell");
     $("#main").innerHTML = problems() + (P[PAGE] || P.home).map((f, i) => safe(f, `${PAGE}#${i + 1}`)).join("");
+    carry($("#nav")); carry($("#main")); carry($("#foot"));
     const cur = $(".nav__links [aria-current]"); if (cur) cur.parentElement.scrollLeft = cur.offsetLeft - (cur.parentElement.clientWidth - cur.offsetWidth) / 2;
     if (S.ev && $("#sheet.is-open")) sheetOpen(S.ev, 1);
     $$(".rb").forEach(el => { const t = $(".rb__today", el); if (t) el.scrollLeft = t.offsetLeft - el.clientWidth / 2; });
@@ -663,7 +713,7 @@
     if (!h) return;
     if (PAGE === "calendar") {
       const m = /^([dw])=(\d{4}-\d\d-\d\d)$/.exec(h), e = EVK[h], t = /^t=(.+)$/.exec(h);
-      if (t && EV.some(x => x.task === t[1])) { CF.t = t[1]; saveCF(); render(); }
+      if (t && EV.some(x => taskHit(x, t[1]))) { CF.t = t[1]; saveCF(); calFocus(true); render(); }
       else if (m && isDate(m[2])) { S.cd = S.sel = m[2]; if (m[1] === "w") S.cv = "week"; render(); }
       else if (e) { S.cd = S.sel = e.d < TODAY && e.e >= TODAY ? TODAY : e.d; render(); sheetOpen(h, 1); }
       return;
@@ -673,7 +723,8 @@
     const el = document.getElementById(h); if (!el) return;
     for (let d = el.closest("details"); d; d = d.parentElement && d.parentElement.closest("details")) d.open = true;
     el.scrollIntoView({ block: el.classList.contains("gsec") || el.tagName === "DETAILS" ? "start" : "center" });
-    if (!el.classList.contains("gsec")) { el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash"); }
+    $$(".flash").forEach(x => x.classList.remove("flash"));
+    if (!el.classList.contains("gsec")) el.classList.add("flash");
   }
   const repaintList = () => { const el = $("#list"); if (el) el.innerHTML = PAGE === "team" ? teamList() : PAGE === "links" ? linkList() : docRows(); };
 
@@ -681,9 +732,11 @@
     const el = e.target.closest("[data-lang],[data-find],[data-set],[data-wk],[data-pin],[data-pf],[data-palx],[data-ev],[data-evx],[data-day],[data-cgo],[data-ck],[data-cmore],[data-ics],[data-copy],.pal__r,.pal,.sheet");
     if (!el) return;
     const d = el.dataset;
-    if (d.lang) { lang = d.lang; store.set("lang", lang); INDEX = null; render(); }
+    if (d.lang) { lang = d.lang; store.set("lang", lang); INDEX = null;
+      if (QS.has("lang")) { QS.set("lang", lang); const q = new URLSearchParams(location.search); q.set("lang", lang); try { history.replaceState(null, "", location.pathname + "?" + q + location.hash); } catch (x) {} }
+      render(); }
     else if ("find" in d) palOpen();
-    else if (d.set) { const [k, v] = d.set.split(":"); S[k] = v; if (k === "dl" || k === "lg") { repaintList(); $$(`[data-set^="${k}:"]`).forEach(b => b.setAttribute("aria-pressed", b.dataset.set === d.set)); } else { if (k === "cv" || k === "cg") { CF.g = S.cg; saveCF(); } render(); } }
+    else if (d.set) { const [k, v] = d.set.split(":"); S[k] = v; if (k === "dl" || k === "lg") { repaintList(); $$(`[data-set^="${k}:"]`).forEach(b => b.setAttribute("aria-pressed", b.dataset.set === d.set)); } else { if (k === "cv" || k === "cg") { CF.g = S.cg; saveCF(); if (k === "cg") calFocus(false); } render(); } }
     else if (d.ev) sheetOpen(d.ev);
     else if ("evx" in d || (el.classList.contains("sheet") && e.target === el)) sheetClose();
     else if (d.day) { S.sel = d.day; if (S.cv === "week" || d.day.slice(0, 7) !== S.cd.slice(0, 7)) S.cd = d.day; render(); const b = $(`[data-day="${d.day}"]`); if (b) b.focus({ preventScroll: true }); }
@@ -696,11 +749,11 @@
       render();
       if (!n && S.cv === "list") { const w = $(".cw.is-now"); if (w) w.scrollIntoView({ block: "start" }); }
     }
-    else if (d.ck) { CF.off = CF.off.includes(d.ck) ? CF.off.filter(k => k !== d.ck) : CF.off.concat(d.ck); saveCF(); render(); }
+    else if (d.ck) { CF.off = CF.off.includes(d.ck) ? CF.off.filter(k => k !== d.ck) : CF.off.concat(d.ck); saveCF(); calFocus(false); render(); }
     else if ("cmore" in d) { S.cn += 8; render(); }
     else if (d.ics) { if (!CALLIB) return; if (d.ics === "all") download("gems-igem-2027.ics", icsOf(EV.filter(shown))); else if (EVK[d.ics]) download(`gems-${d.ics.replace(/[^A-Za-z0-9-]/g, "-")}.ics`, icsOf([EVK[d.ics]])); }
     else if (d.copy) copyText(d.copy, el);
-    else if (d.wk) { S.wk = +d.wk ? addDays(S.wk, +d.wk) : monday(TODAY); render(); }
+    else if (d.wk) { S.wk = +d.wk ? addDays(S.wk, +d.wk) : weekOf(TODAY); render(); }
     else if (d.pin) { const p = pins(), l = LINK[d.pin]; if (!l) return; p[l.id] = !isPinned(l); store.set("gems27.pins", JSON.stringify(p)); if (S.lg === "pins") repaintList(); else el.setAttribute("aria-pressed", p[l.id]); }
     else if (d.pf) { pal.f = d.pf; pal.i = 0; palSearch(); }
     else if ("palx" in d) palClose();
@@ -709,7 +762,7 @@
   });
   document.addEventListener("change", e => {
     const d = e.target.dataset;
-    if ("ct" in d) { CF.t = e.target.value; saveCF(); render(); const s = $("[data-ct]"); if (s) s.focus(); }
+    if ("ct" in d) { CF.t = e.target.value; saveCF(); calFocus(!!CF.t); render(); const s = $("[data-ct]"); if (s) s.focus(); }
     else if (d.hw) { hwDone[d.hw] = e.target.checked; store.set("gems27.hw", JSON.stringify(hwDone)); e.target.closest(".hw").classList.toggle("is-ticked", e.target.checked); }
   });
   document.addEventListener("input", e => {

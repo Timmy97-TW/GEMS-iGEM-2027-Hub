@@ -11,9 +11,12 @@
 // kind:  "class" | "meeting" | "lab" | "hp" | "outreach" | "training" | "visit" | "judging" | "media" | "deadline"
 //        class = in-person class · meeting = online meeting · lab = wet-lab session or hardware build
 //        hp = expert or stakeholder meeting · outreach = outreach and education events · visit = a visit to another lab
-//        judging = mock judging and the real thing · media = filming and photos · deadline = a date the team sets itself
-// task:  "T0101", an ID from data/roadmap.js. Optional, and the usual way to say what an entry is for: the page
-//        shows the task's name, and readers can filter by task. Leave it out for something the whole team does.
+//        judging = mock judging and the real thing · media = filming and photos
+//        deadline = a date the team sets itself; the page labels it 「截止」/ "Deadline". The official iGEM deadlines
+//        are milestones in data/season.js (lane "deadline", labelled 「iGEM 截止」): do not repeat them here.
+// task:  "T0101", an ID from data/roadmap.js, or "K004", an ID from data/tasks.js. Optional, and the usual way to
+//        say what an entry is for: the page shows the task's name, and readers can filter by task. Leave it out
+//        for something the whole team does.
 // group: "wet" | "dry" | "hw" | "hp" | "wiki" | "media", or a list: ["wet", "hw"]. Optional. It is the type of work,
 //        not a team a person belongs to: the team is not split into groups until May or June 2027.
 //        Left out (or "all") means the whole team.
@@ -27,7 +30,7 @@
 //     kind: "visit",
 //     t: { zh: "…", en: "…" },     the title
 //     where: { zh: "合作大學實驗室", en: "Partner university lab" },   optional: a short label, or "GEMS Lab"
-//     task: "T0105",               optional
+//     task: "T0105",               optional: or "K004"
 //     group: "wet",                optional
 //     note: { zh: "…", en: "…" },  optional: what to bring, what to prepare
 //     link: "<id in links.js>",    optional
@@ -58,7 +61,7 @@ const CAL_REPEATS = [
 // ---- 3. CAL_SHIFTS: who is in the lab when. One entry per time slot, and per task or bench when the lab is shared.
 // A shift with neither task nor group is an all-team slot. It is named after its task, else its type of work.
 //   { date: "2027-07-20", start: "09:00", end: "12:00",
-//     task: "T0105",               optional
+//     task: "K004",                optional: or "T0105"
 //     group: "wet",                optional
 //     seat: { zh: "Bench A", en: "Bench A" },   optional: a bench, a machine or a role
 //     who: ["Rita", "Jett"],       optional: display names as in roster.js. Leave out to show the task only

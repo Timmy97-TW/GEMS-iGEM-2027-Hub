@@ -137,8 +137,8 @@
     const mine = new Set(ts.map(t => t.id));
     const items = arr(post.next).filter(n => n && isText(n.t) && (n.task && mine.has(n.task) ? true : n.owner === "all" || (!n.owner && !n.task)));
     if (!items.length) return "";
-    return card(tx("這週要做的", "To do this week"), [`weekly.html#${esc(post.week)}`, tx("週報", "Weekly")], `<ul class="me-list">${items.map(n => { const done = !!safe(() => W.isDone(n)), own = n.task && mine.has(n.task);
-      const body = `<i class="me-tick${done ? " is-on" : ""}" role="img" aria-label="${done ? tx("完成", "Done") : tx("還沒完成", "Not done")}"></i><span class="me-t${done ? " is-done" : ""}">${esc(L(n.t))}${own ? `<small class="me-mine">${tx("你的任務", "your task")}</small>` : ""}</span>${isDate(n.due) && !done ? `<span class="me-m"><time datetime="${n.due}">${tx(`${md(n.due)} 前`, `By ${md(n.due)}`)}</time></span>` : ""}`;
+    return card(tx("本週要做的", "To do this week"), [`weekly.html#${esc(post.week)}`, tx("週報", "Weekly")], `<ul class="me-list">${items.map(n => { const done = !!safe(() => W.isDone(n)), own = n.task && mine.has(n.task);
+      const body = `<i class="me-tick${done ? " is-on" : ""}" role="img" aria-label="${done ? tx("完成", "Done") : tx("還沒完成", "Not done")}"></i><span class="me-t${done ? " is-done" : ""}">${esc(L(n.t))}${own ? `<small class="me-mine">${tx("你的任務", "your task")}</small>` : ""}</span>${isDate(n.due) && !done ? `<span class="me-m"><time datetime="${n.due}">${(d => d === 0 ? tx("今天截止", "Due today") : tx(`${md(n.due)} 截止`, `Due ${md(n.due)}`) + (d < 0 ? tx(` · 逾期 ${-d} 天`, ` · ${-d} ${d === -1 ? "day" : "days"} overdue`) : ""))(diff(NOW, n.due))}</time></span>` : ""}`;
       return `<li class="me-check">${own ? `<a href="tasks.html#${esc(n.task)}">${body}</a>` : `<div>${body}</div>`}</li>`; }).join("")}</ul>`, "week");
   }
 
@@ -151,7 +151,7 @@
     const ticks = hwTicks();
     return card(tx("作業", "Homework"), ["homework.html", tx("全部作業", "All homework")], `<ul class="me-list">${hw.map(h => `<li class="me-hw${ticks[h.id] ? " is-ticked" : ""}">
       <label><input type="checkbox" data-me-hw="${esc(h.id)}"${ticks[h.id] ? " checked" : ""}><span>${tx("我交了", "Handed in")}</span></label>
-      <a href="homework.html#${esc(h.id)}"><span class="me-t">${esc(L(h.t))}${h.optional ? `<small>${tx("選做", "optional")}</small>` : ""}</span><span class="me-m"><time datetime="${h.due}">${tx(`${md(h.due)} 截止 · ${rel(h.due)}`, `Due ${md(h.due)} · ${rel(h.due)}`)}</time></span></a></li>`).join("")}</ul>`, "homework");
+      <a href="homework.html#${esc(h.id)}"><span class="me-t">${esc(L(h.t))}${h.optional ? `<small>${tx("選做", "optional")}</small>` : ""}</span><span class="me-m"><time datetime="${h.due}">${tx(`${md(h.due)} 截止`, `Due ${md(h.due)}`)}${left(h.due)}</time></span></a></li>`).join("")}</ul>`, "homework");
   }
 
   // Training. A member's own passes only when the Training page itself shows names (hasPassed is then not null).
@@ -197,7 +197,7 @@
 
   // ---------- page ----------
   // Same words as the Tasks board: "還有 11 天", "今天截止", "逾期 1 天"; nothing past two weeks out.
-  const left = due => { const n = diff(NOW, due); return n < 0 ? tx(` · 逾期 ${-n} 天`, ` · ${-n} d overdue`) : n === 0 ? tx(" · 今天截止", " · due today") : n <= 14 ? tx(` · 還有 ${n} 天`, ` · ${n} d left`) : ""; };
+  const left = due => { const n = diff(NOW, due); return n < 0 ? tx(` · 逾期 ${-n} 天`, ` · ${-n} ${n === -1 ? "day" : "days"} overdue`) : n === 0 ? tx(" · 今天截止", " · due today") : n <= 14 ? tx(` · 還有 ${n} 天`, ` · ${n} ${n === 1 ? "day" : "days"} left`) : ""; };
   // Links keep ?lang and ?now, as on the Project, Lab and Deliverables pages.
   const keep = href => { const p = new URLSearchParams(); ["lang", "now"].forEach(k => { if (QS.get(k)) p.set(k, QS.get(k)); }); const q = p.toString(); if (!q) return href; const [u, h] = href.split("#"); return `${u}${u.includes("?") ? "&" : "?"}${q}${h ? "#" + h : ""}`; };
   const carry = () => el.querySelectorAll("a[href]").forEach(a => { const h = a.getAttribute("href"); if (/^[\w-]+\.html/.test(h)) a.setAttribute("href", keep(h)); });

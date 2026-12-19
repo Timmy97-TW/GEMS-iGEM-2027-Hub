@@ -219,8 +219,8 @@ details.past[open] > summary::after { transform: rotate(225deg) translate(-1px, 
 details.past > summary:hover { background: var(--tile2); color: var(--ink); }
 details.past > summary + * { margin-top: 28px; }
 .hws + details.past { margin: 36px 0 0; }
-.flash { animation: flash 1.8s ease; }
-@keyframes flash { 0%, 35% { box-shadow: 0 0 0 3px rgba(1, 103, 239, .55); } 100% { box-shadow: 0 0 0 3px rgba(1, 103, 239, 0); } }
+/* The element a link pointed at (#N07, #WKL): the same 2 px black outline as on the other pages. */
+.flash { outline: 2px solid var(--ink); outline-offset: 3px; }
 
 /* ---------- This week ---------- */
 .wknav { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 24px; }

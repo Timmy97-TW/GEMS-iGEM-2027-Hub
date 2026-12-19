@@ -121,7 +121,10 @@
 
   // ---------- optional neighbours ----------
   const seats = () => { const S = get(() => SEASON); return Object.fromEntries((S && Array.isArray(S.roles) ? S.roles : []).filter(r => r && idOk(r.code)).map(r => [r.code, L(bi(r.name))])); };
-  const taskMap = () => { const T = get(() => TASKS); return T && Array.isArray(T.tasks) ? Object.fromEntries(T.tasks.filter(t => t && idOk(t.id)).map(t => [t.id, L(bi(t.t))])) : null; };
+  const taskMap = () => { let list = null; try { const H = window.HubTasks; list = H && typeof H.list === "function" ? H.list() : null; } catch (e) {}   // the checked list when assets/tasks.js is loaded, else the raw file
+    if (!list || !list.length) { const T = get(() => TASKS); list = T && Array.isArray(T.tasks) ? T.tasks : null; }
+    return list ? Object.fromEntries(list.filter(t => t && idOk(t.id)).map(t => [t.id, L(bi(t.t))])) : null; };
+  const nodeMap = () => { const N = get(() => SEASON.nodes); return Object.fromEntries((Array.isArray(N) ? N : []).filter(n => n && typeof n.n === "string").map(n => [n.n, L(bi(n.t))])); };
 
   // ---------- state: filters stay on this device ----------
   const KEY = "gems27.deliverables";
@@ -137,23 +140,24 @@
     const arcs = ["done", "doing", "stuck"].map(k => { const len = t.total ? (t[k] / t.total) * C : 0, a = len ? `<circle r="${R}" cx="28" cy="28" stroke="${ST[k].c}" stroke-dasharray="${len.toFixed(2)} ${(C - len).toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}"/>` : ""; off += len; return a; }).join("");
     return `<svg class="d-ring" viewBox="0 0 56 56" aria-hidden="true"><circle r="${R}" cx="28" cy="28" stroke="var(--tile2)"/>${arcs}</svg>`;
   }
-  function row(x, NOW, SEAT, K) {
+  function row(x, NOW, SEAT, K, N) {
     const late = isLate(x, NOW), left = x.due && x.st !== "done" ? diff(NOW, x.due) : null;
-    const due = x.due ? `${x.node ? `<a href="${keep("calendar.html#" + encodeURIComponent(x.node))}">${esc(x.node)} · ${md(x.due)}</a>` : `<span>${md(x.due)}</span>`}${late ? `<b class="d-late">${tx(`逾期 ${-left} 天`, `${-left} d overdue`)}</b>` : left != null && left <= 14 ? `<b>${left === 0 ? tx("今天", "today") : tx(`還有 ${left} 天`, `${left} d left`)}</b>` : ""}` : "";
+    const dueOn = left === 0 ? tx("今天截止", "Due today") : tx(`${md(x.due)} 截止`, `Due ${md(x.due)}`);
+    const due = x.due ? `${x.node ? `<a href="${keep("calendar.html#" + encodeURIComponent(x.node))}"${N[x.node] ? ` title="${esc(x.node)}"` : ""}>${esc(N[x.node] || x.node)} · ${dueOn}</a>` : `<span>${dueOn}</span>`}${late ? `<b class="d-late">${tx(`逾期 ${-left} 天`, `${-left} ${left === -1 ? "day" : "days"} overdue`)}</b>` : left != null && left <= 14 ? `${left === 0 ? "" : `<b>${tx(`還有 ${left} 天`, `${left} ${left === 1 ? "day" : "days"} left`)}</b>`}` : ""}` : "";
     const ev = x.evidence ? (/^https:/i.test(x.evidence) ? `<a class="d-ev" href="${esc(x.evidence)}" target="_blank" rel="noopener">${tx("成果", "Evidence")} ↗</a>` : `<a class="d-ev" href="${esc(keep(x.evidence))}">${tx("成果", "Evidence")} →</a>`) : "";
     return `<li id="${esc(x.id)}" class="${x.st === "done" ? "is-done" : ""}${S.hit === x.id ? " is-hit" : ""}"><div class="d-a">${chip(x.st, late)}<code>${esc(x.id)}</code></div>
       <div class="d-b"><h4>${esc(L(x.t))}</h4>${has(x.need) ? `<p>${esc(L(x.need))}</p>` : ""}
-        <p class="d-m">${pill(x.type)}${x.owner ? `<a class="d-seat" href="${keep("team.html#" + encodeURIComponent(x.owner))}" title="${esc(SEAT[x.owner] || "")}">${esc(x.owner)}${SEAT[x.owner] ? ` <span>${esc(SEAT[x.owner])}</span>` : ""}</a>` : `<span class="d-none">${tx("還沒有負責席位", "No seat yet")}</span>`}${x.page ? `<span>wiki/<code>${esc(x.page)}</code></span>` : ""}${x.tasks.map(t => (K ? `<a class="d-chip" href="${keep("tasks.html#" + encodeURIComponent(t))}"${K[t] ? ` title="${esc(K[t])}"` : ""}>${esc(t)}</a>` : `<span class="d-chip">${esc(t)}</span>`)).join("")}</p></div>
+        <p class="d-m">${pill(x.type)}${x.owner ? `<a class="d-seat" href="${keep("team.html#" + encodeURIComponent(x.owner))}" title="${esc(SEAT[x.owner] || "")}">${esc(x.owner)}${SEAT[x.owner] ? ` <span>${esc(SEAT[x.owner])}</span>` : ""}</a>` : `<span class="d-none">${tx("還沒有負責席位", "No seat yet")}</span>`}${x.page ? `<span>wiki/<code>${esc(x.page)}</code></span>` : ""}${x.tasks.map(t => (K ? `<a class="d-chip" href="${keep("tasks.html#" + encodeURIComponent(t))}"${K[t] ? ` title="${esc(t)}"` : ""}>${esc(K[t] || t)}</a>` : `<span class="d-chip">${esc(t)}</span>`)).join("")}</p></div>
       <div class="d-c">${due ? `<span class="d-due tn">${due}</span>` : ""}${ev}</div></li>`;
   }
   function groupsHtml(d, NOW) {
-    const SEAT = seats(), K = taskMap();
+    const SEAT = seats(), K = taskMap(), N = nodeMap();
     const gs = d.groups.filter(g => S.kind === "*" || g.kind === S.kind).sort((a, b) => b.goal - a.goal);
     const out = gs.map(g => {
       const all = d.items.filter(x => x.group === g.id), list = all.filter(pass).sort(order), t = tally(all);
       if (!list.length) return "";
       const head = `<h3>${esc(L(g.t))}</h3><span class="d-kind">${esc(L(KIND[g.kind]))}</span><span class="d-n tn">${g.goal ? `${t.done} / ${t.total}` : tx("不爭取", "Not going for it")}</span>`;
-      const rows = `<ol class="d-rows">${list.map(x => row(x, NOW, SEAT, K)).join("")}</ol>`;
+      const rows = `<ol class="d-rows">${list.map(x => row(x, NOW, SEAT, K, N)).join("")}</ol>`;
       return g.goal ? `<section class="d-group" id="${esc(g.id)}"><header>${head}</header>${rows}</section>`
         : `<details class="d-group d-group--off" id="${esc(g.id)}"${list.some(x => x.id === S.hit) ? " open" : ""}><summary>${head}</summary>${rows}</details>`;
     }).join("");
@@ -203,4 +207,6 @@
   document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-lang]"); if (b && (b.dataset.lang === "zh" || b.dataset.lang === "en")) { lang = b.dataset.lang; render(); } });
   addEventListener("hashchange", jump);
   render(); jump();
+  // assets/tasks.js or a data file may load after this script: draw once more when everything is in
+  if (document.readyState !== "complete") addEventListener("load", () => { render(); });
 })();

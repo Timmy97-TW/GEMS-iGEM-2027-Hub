@@ -88,3 +88,6 @@
 }
 @media (max-width: 400px) { #page .s-rhy { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { #page * { transition: none !important; } }
+
+/* hub.js flashes a hash target with a 3 px blue ring; here the target keeps a steady 2 px black outline instead */
+#page .flash, #page.flash { animation: none; }

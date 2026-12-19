@@ -53,6 +53,13 @@
   background: rgba(0, 0, 0, .05) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%23737378' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 12px center / 11px; }
 #page .tk-sel.is-on { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%23fff' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
 #page .tk-sel option { color: var(--ink); background: #fff; }
+#page .tk-drop { display: inline-flex; align-items: center; gap: 7px; max-width: 100%; height: 38px; padding: 0 12px 0 14px; border-radius: 999px; font-size: 14px; background: var(--ink); color: #fff; }   /* a filter that came from the address (?parent=, ?part=) */
+#page .tk-drop small { font-size: 11.5px; font-weight: 600; opacity: .7; flex: none; }
+#page .tk-drop i { font-style: normal; font-size: 16px; line-height: 1; opacity: .8; flex: none; }
+#page .tk-drop { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+#page .tk-part { margin-top: -4px; }
+#page .tk-part a { display: inline-block; max-width: 100%; font-size: 12.5px; line-height: 1.3; padding: 3px 9px; border-radius: 999px; background: rgba(1, 103, 239, .09); color: #0052C2; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; vertical-align: top; }
+#page .tk-part a:hover { background: rgba(1, 103, 239, .16); }
 #page .tk-count { font-size: 13.5px; color: var(--ink3); margin-left: auto; white-space: nowrap; font-variant-numeric: tabular-nums; }
 
 /* a roadmap task and the cards under it */
@@ -145,3 +152,6 @@
   #page .tk-pt { grid-column: 1 / -1; }
 }
 @media print { #page .tk-bar, #page .tk-act { display: none; } #page .tk-card { break-inside: avoid; box-shadow: 0 0 0 1px #ccc; } }
+
+/* hub.js flashes a hash target with a 3 px blue ring; here the target keeps a steady 2 px black outline instead */
+#page .flash, #page.flash { animation: none; }

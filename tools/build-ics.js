@@ -1,6 +1,7 @@
 // Rebuilds calendar.ics (Chinese) and calendar.en.ics (English), the calendar files phones subscribe to.
 //   node tools/build-ics.js
-// It reads data/season.js, data/homework.js, data/calendar.js and the task titles in data/roadmap.js through assets/cal.js, the same merge the pages use,
+// It reads data/season.js, data/homework.js, data/calendar.js and the task titles in data/roadmap.js (T ids) and data/tasks.js (K ids)
+// through assets/cal.js, the same merge the pages use,
 // so the feed and the Calendar page cannot disagree. Breaks and exams are left out, and so are member names.
 // The Action in .github/workflows/calendar-ics.yml runs it whenever one of those files changes on main.
 "use strict";
@@ -17,7 +18,10 @@ const c = load("calendar.js", ["CAL_EVENTS", "CAL_REPEATS", "CAL_SHIFTS"]);
 // Task titles come from the roadmap. Without it, or while it holds demo data, an entry keeps its task ID alone.
 const { ROADMAP } = load("roadmap.js", ["ROADMAP"], true);
 const tasks = ROADMAP && !ROADMAP.mock ? ROADMAP.tasks : [];
-const built = cal.build({ tasks, nodes: SEASON.nodes, bands: SEASON.bands, homework: HOMEWORK, events: c.CAL_EVENTS, repeats: c.CAL_REPEATS, shifts: c.CAL_SHIFTS });
+// Titles for K ids come from the Tasks board. Without the file an entry keeps its K id alone.
+const { TASKS } = load("tasks.js", ["TASKS"], true);
+const subtasks = TASKS && Array.isArray(TASKS.tasks) ? TASKS.tasks : [];
+const built = cal.build({ tasks, subtasks, nodes: SEASON.nodes, bands: SEASON.bands, homework: HOMEWORK, events: c.CAL_EVENTS, repeats: c.CAL_REPEATS, shifts: c.CAL_SHIFTS });
 const events = built.events.filter(e => e.kind !== "break");
 if (built.skipped) console.error(`build-ics: ${built.skipped} malformed or duplicate ${built.skipped === 1 ? "entry" : "entries"} skipped; check data/calendar.js against the shapes at its top`);
 if (!events.length) { console.error("build-ics: nothing to write; the calendar files are left as they were"); process.exit(1); }

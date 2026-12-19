@@ -125,8 +125,10 @@
   const mods = () => { const T = get(() => TRAINING), list = T && (Array.isArray(T) ? T : Array.isArray(T.modules) ? T.modules : Array.isArray(T.items) ? T.items : null);
     return list ? Object.fromEntries(list.filter(m => m && idOk(m.id)).map(m => [m.id, L(bi(m.t || m.name)) || m.id])) : null; };
   const trainChip = (id, M) => (id ? (M ? `<a class="l-chip" href="${keep("training.html#" + encodeURIComponent(id))}">${tx("訓練", "Training")} · ${esc(M[id] || id)}</a>` : `<span class="l-chip">${tx("訓練", "Training")} · ${esc(id)}</span>`) : "");
-  const taskMap = () => { const T = get(() => TASKS); return T && Array.isArray(T.tasks) ? Object.fromEntries(T.tasks.filter(t => t && idOk(t.id)).map(t => [t.id, L(bi(t.t))])) : null; };
-  const taskChip = (id, K) => (id ? (K ? `<a class="l-chip" href="${keep("tasks.html#" + encodeURIComponent(id))}"${K[id] ? ` title="${esc(K[id])}"` : ""}>${esc(id)}</a>` : `<span class="l-chip">${esc(id)}</span>`) : "");
+  const taskMap = () => { let list = null; try { const H = window.HubTasks; list = H && typeof H.list === "function" ? H.list() : null; } catch (e) {}   // the checked list when assets/tasks.js is loaded, else the raw file
+    if (!list || !list.length) { const T = get(() => TASKS); list = T && Array.isArray(T.tasks) ? T.tasks : null; }
+    return list ? Object.fromEntries(list.filter(t => t && idOk(t.id)).map(t => [t.id, L(bi(t.t))])) : null; };
+  const taskChip = (id, K) => (id ? (K ? `<a class="l-chip" href="${keep("tasks.html#" + encodeURIComponent(id))}"${K[id] ? ` title="${esc(id)}"` : ""}>${esc(K[id] || id)}</a>` : `<span class="l-chip">${esc(id)}</span>`) : "");
   // the next lab entries on the calendar: time, title and place only, never who
   function nextLab(now, d) {
     const C = get(() => GEMSCal); if (!C || typeof C.build !== "function") return [];
@@ -228,4 +230,6 @@
   document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-lang]"); if (b && (b.dataset.lang === "zh" || b.dataset.lang === "en")) { lang = b.dataset.lang; render(); mark(); } });
   addEventListener("hashchange", jump);
   render(); jump();
+  // assets/tasks.js or a data file may load after this script: draw once more when everything is in
+  if (document.readyState !== "complete") addEventListener("load", () => { render(); mark(); });
 })();

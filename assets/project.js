@@ -191,7 +191,7 @@
     const two = [["problem", tx("問題", "Problem")], ["approach", tx("做法", "Approach")]].filter(([k]) => has(d[k]));
     const used = TYPES.filter(t => d.parts.some(p => p.type === t.k));
     const typeLink = (t, inner) => (tc && tc.by[t.k] ? `<a href="${keep("tasks.html?type=" + t.k)}" style="--c:${t.c}">${inner}</a>` : `<span style="--c:${t.c}">${inner}</span>`);
-    const nOpen = d.unknowns.filter(u => u.st !== "answered").length;
+    const nOpen = d.unknowns.filter(u => u.st !== "answered").length, nTest = d.unknowns.filter(u => u.st === "testing").length;
     const scope = [["yes", tx("這一季做", "In scope this season")], ["no", tx("這一季不做", "Out of scope")]].filter(([k]) => d.scope[k].length);
     return `<div class="wrap">
       <div class="p-hero"><p class="eyebrow">${esc(eyebrow)}</p><h1 class="h1">${esc(L(d.name)) || tx("題目", "Project")}</h1>${has(d.line) ? `<p class="lede">${esc(L(d.line))}</p>` : ""}${sampleNote(d)}</div>
@@ -201,9 +201,9 @@
         <p class="p-leg">${used.map(t => { const n = d.parts.filter(p => p.type === t.k).length, k = tc ? tc.by[t.k] || 0 : 0;
           return typeLink(t, `<i></i>${esc(L(t))} <b>${n}</b>${k ? `<small>${tx(`${k} 個任務`, `${k} ${k === 1 ? "task" : "tasks"}`)}</small>` : ""}`); }).join("")}</p>
         <ul class="p-parts">${d.parts.map(p => { const k = tc ? tc.part[p.id] || 0 : 0;
-          return `<li id="${esc(p.id)}" style="--c:${TYPE[p.type].c}"><header>${pill(p.type)}<code>${esc(p.id)}</code></header><h3>${esc(L(p.t))}</h3>${has(p.d) ? `<p>${esc(L(p.d))}</p>` : ""}${k ? `<small>${tx(`${k} 個任務`, `${k} ${k === 1 ? "task" : "tasks"}`)}</small>` : ""}</li>`; }).join("")}</ul></section>` : ""}
+          return `<li id="${esc(p.id)}" style="--c:${TYPE[p.type].c}"><header>${pill(p.type)}<code>${esc(p.id)}</code></header><h3>${esc(L(p.t))}</h3>${has(p.d) ? `<p>${esc(L(p.d))}</p>` : ""}${k ? `<a class="p-tasks" href="${keep("tasks.html?part=" + encodeURIComponent(p.id))}">${tx(`${k} 個任務`, `${k} ${k === 1 ? "task" : "tasks"}`)} →</a>` : ""}</li>`; }).join("")}</ul></section>` : ""}
       ${d.unknowns.length || d.claims.length ? `<div class="p-two p-two--${(d.unknowns.length ? 1 : 0) + (d.claims.length ? 1 : 0)} p-sec">
-        ${d.unknowns.length ? `<section id="unknowns">${h2(tx("還不知道的事", "What we do not know yet"), tx(`${nOpen} / ${d.unknowns.length} 未解`, `${nOpen} of ${d.unknowns.length} open`))}
+        ${d.unknowns.length ? `<section id="unknowns">${h2(tx("還不知道的事", "What we do not know yet"), tx(`${nOpen} 個未解`, `${nOpen} open`) + (nTest ? `<i class="p-testing">${tx(`${nTest} 個測試中`, `${nTest} being tested`)}</i>` : ""))}
           <ol class="p-rows">${d.unknowns.map(u => `<li id="${esc(u.id)}"><header><code>${esc(u.id)}</code><span class="p-st p-st--${u.st}">${esc(tx(...UST[u.st]))}</span></header><h3>${esc(L(u.t))}</h3>${has(u.how) ? `<p><b>${tx("怎麼知道", "How we find out")}</b>${esc(L(u.how))}</p>` : ""}</li>`).join("")}</ol></section>` : ""}
         ${d.claims.length ? `<section id="claims">${h2(tx("目前的假設", "What we assume for now"), `${d.claims.length}`)}
           <ol class="p-rows">${d.claims.map(c => { const q = RQ[c.rq], qt = q ? L(q.q) : "";

@@ -17,6 +17,8 @@
 
   const TYPES = [["all", "var(--navy2)", "全隊任務", "Team-wide"], ["wet", "var(--teal)", "Wet lab", "Wet lab"], ["dry", "var(--blue)", "Dry lab", "Dry lab"], ["hp", "var(--green)", "Human Practices", "Human Practices"], ["wiki", "var(--violet)", "Wiki 與交付物", "Wiki & deliverables"]]
     .map(([k, c, zh, en]) => ({ k, c, zh, en }));
+  // short names for chips, tags and filter buttons; headings and legends use the full names in TYPES
+  const SHORT = { all: { zh: "全隊", en: "Team" }, wet: { zh: "Wet", en: "Wet" }, dry: { zh: "Dry", en: "Dry" }, hp: { zh: "HP", en: "HP" }, wiki: { zh: "Wiki", en: "Wiki" } };
   const TYPE = Object.fromEntries(TYPES.map(t => [t.k, t]));
   const STAGES = [["asked", "已提出", "Asked"], ["ordered", "已下單", "Ordered"], ["shipped", "運送中", "Shipped"], ["arrived", "已到貨", "Arrived"]].map(([k, zh, en]) => ({ k, zh, en }));
   const STAGE = Object.fromEntries(STAGES.map(s => [s.k, s]));
@@ -112,7 +114,7 @@
   const md = d => tx(`${+d.slice(5, 7)}/${+d.slice(8, 10)}`, `${+d.slice(8, 10)} ${MON[+d.slice(5, 7) - 1]}`);
   const mdw = d => { const w = WD[utc(d).getUTCDay()]; return tx(`${md(d)}（${w[0]}）`, `${w[1]} ${md(d)}`); };
   const keep = href => { const p = new URLSearchParams(); ["lang", "now"].forEach(k => { if (QS.get(k)) p.set(k, QS.get(k)); }); const s = p.toString(); if (!s) return href; const [u, h] = href.split("#"); return `${u}${u.includes("?") ? "&" : "?"}${s}${h ? "#" + h : ""}`; };
-  const pill = k => `<span class="l-type" style="--c:${(TYPE[k] || TYPE.all).c}"><i></i>${esc(L(TYPE[k] || TYPE.all))}</span>`;
+  const pill = k => `<span class="l-type" style="--c:${(TYPE[k] || TYPE.all).c}"><i></i>${esc(L(SHORT[TYPE[k] ? k : "all"]))}</span>`;
   const h2 = (t, side) => `<div class="l-h"><h2>${esc(t)}</h2>${side ? `<span>${side}</span>` : ""}</div>`;
   const TICK = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg>';
 
@@ -179,7 +181,7 @@
     const types = TYPES.filter(t => d.protocols.some(p => p.type === t.k)), nChecked = d.protocols.filter(p => p.checked).length;
     const protocols = d.protocols.length ? `<section class="l-sec" id="protocols">${h2("Protocols", `<span data-count>${count(d)}</span>`)}
       <div class="l-bar"><input class="l-find" type="search" data-q value="${esc(S.q)}" placeholder="${tx("搜尋：名稱、用途、編號", "Search: name, use, ID")}" aria-label="${tx("搜尋 protocol", "Search protocols")}" autocomplete="off">
-        ${types.length > 1 ? `<div class="l-seg" role="group" aria-label="${tx("工作類型", "Type of work")}">${[["*", tx("全部", "All")], ...types.map(t => [t.k, L(t)])].map(([k, l]) => `<button data-type="${k}" aria-pressed="${S.type === k}">${esc(l)}</button>`).join("")}</div>` : ""}
+        ${types.length > 1 ? `<div class="l-seg" role="group" aria-label="${tx("工作類型", "Type of work")}">${[["*", tx("全部", "All")], ...types.map(t => [t.k, L(SHORT[t.k])])].map(([k, l]) => `<button data-type="${k}" aria-pressed="${S.type === k}">${esc(l)}</button>`).join("")}</div>` : ""}
         ${nChecked && nChecked < d.protocols.length ? `<button class="l-tog" data-checked aria-pressed="${S.checked}">${tx("只看跑成功過的", "Only run successfully")}</button>` : ""}</div>
       <ul class="l-protos" data-list>${protoRows(d)}</ul></section>` : "";
 

@@ -28,6 +28,7 @@ Six pages in the nav:
 | `training.html` Training | The wet-lab training modules in order: what to read first, when each is assessed, how many of the team have passed. Shows no individual unless `showNames` is turned on. |
 | `lab.html` Lab | Before your first shift, the protocol index, equipment and how to book it, and where each order stands. |
 | `deliverables.html` Deliverables | Everything that must exist by the Wiki freeze: medal criteria, prizes, wiki pages, forms, each with an owner seat, a due date and a status. Empty until the instructor enters the official 2027 criteria. |
+| `runs.html` Experiments | Where the wet lab stands: constructs by stage, every run with its one-line result (failed ones included), and design-build-test-learn cycles. An index; notebooks and raw data stay in Drive. |
 
 `week.html`, `homework.html`, `announcements.html`, `team.html` and `guide.html` still work and are linked from Today and the footer. `milestones.html` forwards to `roadmap.html#milestones`.
 
@@ -45,6 +46,7 @@ Everything a person edits is one entry in `data/`. Each file starts with a comme
 | Add a training module or record passes | `data/training.js`. While `showNames` is `false` write `passed` as counts (`{ safety: 24 }`), never names: the file itself is public. Run `node tools/check-training.js`. |
 | Add a protocol, a piece of equipment or an order | `data/lab.js`: `protocols`, `gear`, `orders`. No prices, addresses or names. Run `node tools/check-lab.js`. |
 | Add or update a deliverable | `data/deliverables.js`: `groups` and `items`. Copy criteria from the official iGEM page named in `source`, never from memory or an earlier year. Owners are seat codes, not names. Run `node tools/check-deliverables.js`. |
+| Log a run or move a construct | `data/runs.js`: `runs`, `constructs`, `cycles`. No names. Run `node tools/check-runs.js`. |
 | Change the Start here page | `data/start.js`. Keep each step's `id`: readers' ticks are stored under it. Run `node tools/check-start.js`. |
 | Set homework | Add an entry to `data/homework.js` with a new `id` |
 | Add an event (a visit, an expert meeting, a filming day) | Add an entry to `CAL_EVENTS` in `data/calendar.js` with a new `id`, a `date`, a `kind` and a title. Times, venue label, `task` (an ID from the roadmap, such as `T0101`), note and link are optional. `group` is optional too and means the type of work (wet, dry, hp, wiki …), not a team someone belongs to |

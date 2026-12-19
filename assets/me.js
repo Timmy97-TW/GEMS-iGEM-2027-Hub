@@ -92,7 +92,7 @@
     if (!ts.length) return "";
     const row = t => { const late = t.st !== "done" && isDate(t.due) && t.due < NOW;
       return `<li><a href="tasks.html#${esc(t.id)}"><span class="me-t">${esc(L(t.t))}${t.lead === S.who ? `<small>${tx("負責", "lead")}</small>` : ""}</span>
-        <span class="me-m">${chip(t.st, late)}${isDate(t.due) && t.st !== "done" ? `<time datetime="${t.due}">${late ? tx(`${md(t.due)} 截止，逾期 ${diff(t.due, NOW)} 天`, `Due ${md(t.due)}, ${diff(t.due, NOW)} d overdue`) : tx(`${md(t.due)} 截止 · ${rel(t.due)}`, `Due ${md(t.due)} · ${rel(t.due)}`)}</time>` : ""}</span></a></li>`; };
+        <span class="me-m">${chip(t.st, late)}${isDate(t.due) && t.st !== "done" ? `<time datetime="${t.due}">${tx(`${md(t.due)} 截止`, `Due ${md(t.due)}`)}${left(t.due)}</time>` : ""}</span></a></li>`; };
     const open = ts.filter(t => t.st !== "done"), done = ts.filter(t => t.st === "done");
     return card(tx("我的任務", "My tasks"), [`tasks.html?who=${encodeURIComponent(S.who)}`, tx("任務板", "Board")],
       `${open.length ? `<ul class="me-list">${open.map(row).join("")}</ul>` : ""}
@@ -122,7 +122,7 @@
   }
   function calendarCard(rows) {
     if (!rows.length) return "";
-    return card(tx("之後", "After that"), ["calendar.html", tx("行事曆", "Calendar")], `<ul class="me-list me-list--date">${rows.map(x => { const e = x.e, d = x.d;
+    return card(tx("接下來", "Coming up"), ["calendar.html", tx("行事曆", "Calendar")], `<ul class="me-list me-list--date">${rows.map(x => { const e = x.e, d = x.d;
       const meta = [evTime(e), L(e.where), e.tentative ? tx("暫定", "provisional") : ""].filter(Boolean).map(esc).join(" · ");
       return `<li><a href="${esc(evHref(e))}"><time datetime="${d}"><b>${esc(md(d))}</b>${esc(wd(d))}</time>
         <span class="me-t"><i class="me-dot" style="--c:${esc(evKind(e).c || "var(--ink3)")}"></i>${esc(evTitle(e))}${x.mine ? `<small class="me-mine">${mineTag(x)}</small>` : ""}</span>
@@ -196,6 +196,11 @@
   }
 
   // ---------- page ----------
+  // Same words as the Tasks board: "還有 11 天", "今天截止", "逾期 1 天"; nothing past two weeks out.
+  const left = due => { const n = diff(NOW, due); return n < 0 ? tx(` · 逾期 ${-n} 天`, ` · ${-n} d overdue`) : n === 0 ? tx(" · 今天截止", " · due today") : n <= 14 ? tx(` · 還有 ${n} 天`, ` · ${n} d left`) : ""; };
+  // Links keep ?lang and ?now, as on the Project, Lab and Deliverables pages.
+  const keep = href => { const p = new URLSearchParams(); ["lang", "now"].forEach(k => { if (QS.get(k)) p.set(k, QS.get(k)); }); const q = p.toString(); if (!q) return href; const [u, h] = href.split("#"); return `${u}${u.includes("?") ? "&" : "?"}${q}${h ? "#" + h : ""}`; };
+  const carry = () => el.querySelectorAll("a[href]").forEach(a => { const h = a.getAttribute("href"); if (/^[\w-]+\.html/.test(h)) a.setAttribute("href", keep(h)); });
   const part = f => safe(f) || "";   // one broken helper never blanks the page
   function render() {
     if (!S.who || S.pick) { el.innerHTML = picker(); filterNames(); return; }
@@ -205,6 +210,7 @@
         <div class="me-id"><h1 class="h1">${esc(S.who)}</h1><button class="me-swap" data-swap>${tx("換人", "Change")}</button></div>
         ${H("HubTasks") && !ts.length ? `<p class="me-quiet">${tx("還沒有任務。", "No task yet.")}</p>` : ""}</div>
       <div class="me-grid">${body}</div></div>`;
+    carry();
   }
 
   el.addEventListener("click", e => {

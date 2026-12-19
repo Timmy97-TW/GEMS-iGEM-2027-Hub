@@ -17,6 +17,8 @@
 
   const TYPES = [["all", "var(--navy2)", "全隊任務", "Team-wide"], ["wet", "var(--teal)", "Wet lab", "Wet lab"], ["dry", "var(--blue)", "Dry lab", "Dry lab"], ["hp", "var(--green)", "Human Practices", "Human Practices"], ["wiki", "var(--violet)", "Wiki 與交付物", "Wiki & deliverables"]]
     .map(([k, c, zh, en]) => ({ k, c, zh, en }));
+  // short names for chips, tags and filter buttons; headings and legends use the full names in TYPES
+  const SHORT = { all: { zh: "全隊", en: "Team" }, wet: { zh: "Wet", en: "Wet" }, dry: { zh: "Dry", en: "Dry" }, hp: { zh: "HP", en: "HP" }, wiki: { zh: "Wiki", en: "Wiki" } };
   const TYPE = Object.fromEntries(TYPES.map(t => [t.k, t]));
   const UST = { open: ["未解", "Open"], testing: ["測試中", "Testing"], answered: ["有答案", "Answered"] };
   const CST = { in: ["評估中", "Considering"], out: ["已排除", "Dropped"], picked: ["選定", "Picked"] };
@@ -120,7 +122,7 @@
   // keep ?lang and ?now when moving to another hub page
   const keep = href => { const p = new URLSearchParams(); ["lang", "now"].forEach(k => { if (QS.get(k)) p.set(k, QS.get(k)); }); const s = p.toString(); if (!s) return href; const [u, h] = href.split("#"); return `${u}${u.includes("?") ? "&" : "?"}${s}${h ? "#" + h : ""}`; };
   const tName = k => L(TYPE[k] || TYPE.all);
-  const pill = k => `<span class="p-type" style="--c:${(TYPE[k] || TYPE.all).c}"><i></i>${esc(tName(k))}</span>`;
+  const pill = k => `<span class="p-type" style="--c:${(TYPE[k] || TYPE.all).c}"><i></i>${esc(L(SHORT[TYPE[k] ? k : "all"]))}</span>`;
   const ICON = { yes: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg>', no: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>' };
   const h2 = (t, side) => `<div class="p-h"><h2>${esc(t)}</h2>${side ? `<span>${side}</span>` : ""}</div>`;
 

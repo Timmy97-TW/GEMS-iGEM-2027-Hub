@@ -18,6 +18,8 @@
   // Same keys as PIPES and ST in assets/core.js.
   const TYPES = [["all", "全隊任務", "Team-wide"], ["wet", "Wet lab", "Wet lab"], ["dry", "Dry lab", "Dry lab"], ["hp", "Human Practices", "Human Practices"], ["wiki", "Wiki 與交付物", "Wiki & deliverables"]].map(([k, zh, en]) => ({ k, zh, en }));
   const STS = [["todo", "未開始", "Not started", "var(--todo)"], ["doing", "進行中", "In progress", "var(--doing)"], ["stuck", "卡住", "Stuck", "var(--stuck)"], ["done", "完成", "Done", "var(--done)"]].map(([k, zh, en, c]) => ({ k, zh, en, c }));
+  // short names for chips, tags and filter buttons; headings and legends use the full names in TYPES
+  const SHORT = { all: { zh: "全隊", en: "Team" }, wet: { zh: "Wet", en: "Wet" }, dry: { zh: "Dry", en: "Dry" }, hp: { zh: "HP", en: "HP" }, wiki: { zh: "Wiki", en: "Wiki" } };
   const TYPE = Object.fromEntries(TYPES.map(x => [x.k, x])), ST = Object.fromEntries(STS.map(x => [x.k, x]));
 
   // ---------- validation ----------
@@ -251,7 +253,7 @@
       t.open > 0 && D.claim ? `<a class="go" href="${esc(D.claim.url)}" target="_blank" rel="noopener">${esc(L(D.claim.label) || tx("認領", "Claim"))} →</a>` : ""
     ].join("");
     return `<article class="tk-card${t.st === "done" ? " is-done" : ""}${S.hit === t.id ? " is-hit" : ""}" id="${t.id}">
-      <header><code>${t.id}</code><span class="tk-type">${esc(L(TYPE[t.type]))}</span>${chip(t)}</header>
+      <header><code>${t.id}</code><span class="tk-type" title="${esc(L(TYPE[t.type]))}">${esc(L(SHORT[t.type]))}</span>${chip(t)}</header>
       <h3>${esc(L(t.t))}</h3>
       ${L(t.done) ? `<p class="tk-done"><small>${tx("完成", "Done when")}</small>${esc(L(t.done))}</p>` : ""}
       <div class="tk-seats">${seatDots(t)}${t.open > 0 ? `<b class="tk-open">${tx(`缺 ${t.open} 人`, `${t.open} open`)}</b>` : ""}${big && t.who.length ? `<button class="tk-names" data-more="${t.id}" aria-expanded="${!!S.more[t.id]}">${tx("名單", "Names")}</button>` : ""}</div>
@@ -283,7 +285,7 @@
     if (S.view === "people") return `<div class="tk-bar">${seg}</div>`;
     const used = new Set(D.tasks.map(t => t.type));
     return `<div class="tk-bar">${seg}
-      <div class="tk-seg" role="group" aria-label="${tx("工作類型", "Type of work")}">${[["*", tx("全部", "All")], ...TYPES.filter(x => used.has(x.k)).map(x => [x.k, L(x)])].map(([k, l]) => `<button data-type="${k}" data-fk="t-${k}" aria-pressed="${S.type === k}">${esc(l)}</button>`).join("")}</div>
+      <div class="tk-seg" role="group" aria-label="${tx("工作類型", "Type of work")}">${[["*", tx("全部", "All")], ...TYPES.filter(x => used.has(x.k)).map(x => [x.k, L(SHORT[x.k])])].map(([k, l]) => `<button data-type="${k}" data-fk="t-${k}" aria-pressed="${S.type === k}">${esc(l)}</button>`).join("")}</div>
       <select class="tk-sel" data-sel="st" data-fk="st" aria-label="${tx("狀態", "Status")}"><option value="*">${tx("所有狀態", "Any status")}</option>${STS.map(s => `<option value="${s.k}"${S.st === s.k ? " selected" : ""}>${esc(L(s))}</option>`).join("")}<option value="late"${S.st === "late" ? " selected" : ""}>${tx("逾期", "Overdue")}</option></select>
       <button class="tk-tog" data-open-only data-fk="open" aria-pressed="${S.open}">${tx("缺人", "Needs people")}</button>
       <select class="tk-sel${S.who ? " is-on" : ""}" data-sel="who" data-fk="who" aria-label="${tx("我的任務", "My tasks")}"><option value="">${S.who ? tx("所有人", "Everyone") : tx("我的任務", "My tasks")}</option>${D.people.map(n => `<option${S.who === n ? " selected" : ""}>${esc(n)}</option>`).join("")}</select>

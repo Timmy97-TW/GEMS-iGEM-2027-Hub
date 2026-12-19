@@ -7,7 +7,7 @@
   padding: 0 0 64px;
 }
 #page .wrap { max-width: 860px; }
-#page .me-hero { padding: 40px 0 4px; }
+#page .me-hero { padding: 44px 0 4px; }
 #page .me-hero .eyebrow { margin-bottom: 6px; }
 #page .me-id { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; }
 #page .me-id .h1 { font-size: clamp(32px, 9vw, 52px); overflow-wrap: anywhere; }
@@ -18,6 +18,7 @@
 #page .me-grid { display: grid; gap: 12px; margin-top: 22px; }
 #page .me-card, #page .me-next, #page .me-start { background: var(--card); border-radius: 20px; min-width: 0; }
 #page .me-card { padding: 16px 18px 6px; }
+#page .me-card:target { outline: 2px solid var(--ink); outline-offset: 2px; scroll-margin-top: calc(var(--nav-h) + 12px); }
 #page .me-card > header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 #page .me-card h2 { font-size: 15px; font-weight: 600; color: var(--ink2); letter-spacing: 0; }
 #page .me-card > header a { font-size: 13.5px; color: var(--blue); white-space: nowrap; padding: 4px 0; }

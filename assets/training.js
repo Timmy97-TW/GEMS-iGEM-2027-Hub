@@ -18,6 +18,8 @@
   const diff = (a, b) => Math.round((Date.parse(b + "T00:00:00Z") - Date.parse(a + "T00:00:00Z")) / DAY);
   const taipeiToday = () => new Date(Date.now() + 8 * 36e5).toISOString().slice(0, 10);
   const TYPES = [["all", "全隊任務", "Team-wide"], ["wet", "Wet lab", "Wet lab"], ["dry", "Dry lab", "Dry lab"], ["hp", "Human Practices", "Human Practices"], ["wiki", "Wiki 與交付物", "Wiki & deliverables"]].map(([k, zh, en]) => ({ k, zh, en }));
+  // short names for chips, tags and filter buttons; headings and legends use the full names in TYPES
+  const SHORT = { all: { zh: "全隊", en: "Team" }, wet: { zh: "Wet", en: "Wet" }, dry: { zh: "Dry", en: "Dry" }, hp: { zh: "HP", en: "HP" }, wiki: { zh: "Wiki", en: "Wiki" } };
   const TYPE = Object.fromEntries(TYPES.map(x => [x.k, x]));
 
   // ---------- validation ----------
@@ -220,7 +222,7 @@
     const when = [m.day ? `<span><small>${tx("上課", "Class")}</small><time datetime="${m.day}">${md(m.day)}</time></span>` : "", m.assess ? `<span><small>${tx("評量", "Assessed")}</small><time datetime="${m.assess}">${md(m.assess)}</time></span>` : ""].join("");
     const mine = S.who && m.who && m.who.includes(S.who);
     const pct = m.of ? (m.n / m.of) * 100 : 0;
-    const head = `<span class="tr-top"><span class="tr-type">${esc(L(TYPE[m.type]))}</span>${mine ? `<span class="tr-ok"><i></i>${tx("已通過", "Passed")}</span>` : ""}${when ? `<span class="tr-when">${when}</span>` : ""}</span>
+    const head = `<span class="tr-top"><span class="tr-type" title="${esc(L(TYPE[m.type]))}">${esc(L(SHORT[m.type]))}</span>${mine ? `<span class="tr-ok"><i></i>${tx("已通過", "Passed")}</span>` : ""}${when ? `<span class="tr-when">${when}</span>` : ""}</span>
       <h3>${esc(L(m.t))}</h3>
       ${L(m.goal) ? `<p class="tr-goal">${esc(L(m.goal))}</p>` : ""}
       <span class="tr-prog"><span class="tr-bar" role="img" aria-label="${esc(tx(`${m.of} 人中 ${m.n} 人通過`, `${m.n} of ${m.of} passed`))}"><i style="width:${pct}%"></i></span><span class="tr-cnt">${m.n} / ${m.of}</span></span>`;

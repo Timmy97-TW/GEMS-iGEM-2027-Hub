@@ -15,8 +15,10 @@
   const add = (d, n) => iso(new Date(utc(d).getTime() + n * DAY)), diff = (a, b) => Math.round((utc(b) - utc(a)) / DAY);
   const today = () => { const q = (QS.get("now") || "").slice(0, 10); return isDay(q) ? q : new Date(Date.now() + 8 * 36e5).toISOString().slice(0, 10); };
 
-  const TYPES = [["all", "var(--navy2)", "全隊", "All-team"], ["wet", "var(--teal)", "Wet lab", "Wet lab"], ["dry", "var(--blue)", "Dry lab", "Dry lab"], ["hp", "var(--green)", "HP", "HP"], ["wiki", "var(--violet)", "Wiki", "Wiki"]]
+  const TYPES = [["all", "var(--navy2)", "全隊任務", "Team-wide"], ["wet", "var(--teal)", "Wet lab", "Wet lab"], ["dry", "var(--blue)", "Dry lab", "Dry lab"], ["hp", "var(--green)", "Human Practices", "Human Practices"], ["wiki", "var(--violet)", "Wiki 與交付物", "Wiki & deliverables"]]
     .map(([k, c, zh, en]) => ({ k, c, zh, en }));
+  // short names for chips, tags and filter buttons; headings and legends use the full names in TYPES
+  const SHORT = { all: { zh: "全隊", en: "Team" }, wet: { zh: "Wet", en: "Wet" }, dry: { zh: "Dry", en: "Dry" }, hp: { zh: "HP", en: "HP" }, wiki: { zh: "Wiki", en: "Wiki" } };
   const TYPE = Object.fromEntries(TYPES.map(t => [t.k, t]));
   const KINDS = [["medal", "獎牌", "Medal"], ["prize", "特別獎", "Special prize"], ["wiki", "Wiki 頁面", "Wiki pages"], ["form", "表單", "Forms"], ["media", "影片", "Video"]].map(([k, zh, en]) => ({ k, zh, en }));
   const KIND = Object.fromEntries(KINDS.map(k => [k.k, k]));
@@ -115,7 +117,7 @@
   const md = d => tx(`${+d.slice(5, 7)}/${+d.slice(8, 10)}`, `${+d.slice(8, 10)} ${MON[+d.slice(5, 7) - 1]}`);
   const keep = href => { const p = new URLSearchParams(); ["lang", "now"].forEach(k => { if (QS.get(k)) p.set(k, QS.get(k)); }); const s = p.toString(); if (!s) return href; const [u, h] = href.split("#"); return `${u}${u.includes("?") ? "&" : "?"}${s}${h ? "#" + h : ""}`; };
   const chip = (k, late) => `<span class="d-st${late ? " d-st--late" : ""}" style="--c:${ST[k].c}"><i></i>${esc(L(ST[k]))}</span>`;
-  const pill = k => `<span class="d-type" style="--c:${TYPE[k].c}"><i></i>${esc(L(TYPE[k]))}</span>`;
+  const pill = k => `<span class="d-type" style="--c:${TYPE[k].c}"><i></i>${esc(L(SHORT[k]))}</span>`;
 
   // ---------- optional neighbours ----------
   const seats = () => { const S = get(() => SEASON); return Object.fromEntries((S && Array.isArray(S.roles) ? S.roles : []).filter(r => r && idOk(r.code)).map(r => [r.code, L(bi(r.name))])); };
@@ -160,10 +162,10 @@
   const seg = (name, cur, opts) => (opts.length > 2 ? `<div class="d-seg" role="group" aria-label="${esc(name)}">${opts.map(([k, l]) => `<button data-f="${esc(name)}" data-v="${k}" aria-pressed="${cur === k}">${esc(l)}</button>`).join("")}</div>` : "");
 
   function page(d, NOW) {
-    const eyebrow = [tx("交付物", "Deliverables"), d.asof ? tx(`更新至 ${md(d.asof)}`, `updated ${md(d.asof)}`) : ""].filter(Boolean).join(" · ");
-    const sampleNote = d.demo ? `<p class="d-sample">${tx("示範內容：群組和項目都是虛構的，不是 iGEM 2027 的獎牌條件、獎項或表單。", "Sample content: the groups and items are invented. They are not the iGEM 2027 medal criteria, prizes or forms.")}</p>` : "";
+    const eyebrow = [tx("交付物", "Deliverables"), d.asof ? tx(`資料截至 ${md(d.asof)}`, `data as of ${md(d.asof)}`) : ""].filter(Boolean).join(" · ");
+    const sampleNote = d.demo ? `<p class="d-sample">${tx("示範資料：群組和項目都是虛構的，不是 iGEM 2027 的獎牌條件、獎項或表單。", "Sample data: the groups and items are invented. They are not the iGEM 2027 medal criteria, prizes or forms.")}</p>` : "";
     const src = d.source.url ? `<a class="more" href="${esc(d.source.url)}" target="_blank" rel="noopener">${esc(L(d.source.t) || tx("官方條件", "Official criteria"))} ↗</a>` : d.demo && has(d.source.t) ? `<span class="d-src">${esc(L(d.source.t))}</span>` : "";
-    if (!d.items.length) return `<div class="wrap"><div class="d-hero"><div><p class="eyebrow">${esc(eyebrow)}</p><h1 class="h1">${tx("交付物", "Deliverables")}</h1>
+    if (!d.items.length) return `<div class="wrap"><div class="d-hero"><div>${d.asof ? `<p class="eyebrow">${tx(`資料截至 ${md(d.asof)}`, `Data as of ${md(d.asof)}`)}</p>` : ""}<h1 class="h1">${tx("交付物", "Deliverables")}</h1>
       <p class="lede">${tx("清單還沒建立。", "The list has not been set up yet.")}</p>${src ? `<p class="d-srcline">${src}</p>` : ""}${sampleNote}</div></div></div>`;
 
     const goal = new Set(d.groups.filter(g => g.goal).map(g => g.id)), live = d.items.filter(x => goal.has(x.group)), T = tally(live);
@@ -177,7 +179,7 @@
       <div class="d-hero"><div><p class="eyebrow">${esc(eyebrow)}</p><h1 class="h1 tn"><b>${T.done}</b> / ${T.total} ${tx("完成", "done")}</h1>
         <p class="d-sum">${[T.doing ? `${chip("doing")} ${T.doing}` : "", T.stuck ? `${chip("stuck")} ${T.stuck}` : "", T.todo ? `${chip("todo")} ${T.todo}` : "", nLate ? `<span class="d-late">${tx(`${nLate} 項逾期`, `${nLate} overdue`)}</span>` : ""].filter(Boolean).join("")}${src}</p>${sampleNote}</div>${fzHtml}</div>
       <div class="d-strip">${strip}</div>
-      <div class="d-bar">${seg("kind", S.kind, [["*", tx("全部", "All")], ...kinds.map(k => [k.k, L(k)])])}${seg("type", S.type, [["*", tx("所有類型", "Any type")], ...types.map(t => [t.k, L(t)])])}
+      <div class="d-bar">${seg("kind", S.kind, [["*", tx("全部", "All")], ...kinds.map(k => [k.k, L(k)])])}${seg("type", S.type, [["*", tx("所有類型", "Any type")], ...types.map(t => [t.k, L(SHORT[t.k])])])}
         ${seg("st", S.st, [["*", tx("所有狀態", "Any status")], ["open", tx("未完成", "Not done")], ...STS.filter(s => d.items.some(x => x.st === s.k)).map(s => [s.k, L(s)])])}</div>
       <div data-list>${groupsHtml(d, NOW)}</div>
     </div>`;

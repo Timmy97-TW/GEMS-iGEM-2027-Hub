@@ -46,6 +46,7 @@
 #page .tk-seg::-webkit-scrollbar { display: none; }
 #page .tk-seg button { flex: none; height: 32px; padding: 0 13px; border-radius: 999px; font-size: 14px; color: var(--ink2); white-space: nowrap; }
 #page .tk-seg button[aria-pressed="true"] { background: #fff; color: var(--ink); box-shadow: 0 1px 3px rgba(0, 0, 0, .14); font-weight: 500; }
+@media (max-width: 480px) { #page .tk-seg { gap: 2px; } #page .tk-seg button { padding: 0 10px; } }   /* six short type names fit 375 px without scrolling */
 #page .tk-tog { height: 38px; padding: 0 14px; border-radius: 999px; font-size: 14px; background: rgba(0, 0, 0, .05); color: var(--ink2); white-space: nowrap; }
 #page .tk-tog[aria-pressed="true"], #page .tk-sel.is-on { background-color: var(--ink); color: #fff; }
 #page .tk-sel { height: 38px; max-width: 100%; padding: 0 32px 0 14px; border: 0; border-radius: 999px; font: inherit; font-size: 14px; color: var(--ink2); cursor: pointer; -webkit-appearance: none; appearance: none; text-overflow: ellipsis;

@@ -3,7 +3,7 @@
 #page { padding: 0 0 72px; }
 #page .wrap { max-width: 1120px; }
 #page .l-hero { padding: 64px 0 8px; }
-#page :is(.tile, .l-gear > li, .l-pipe ul li) { --ink3: #6B6B70; }   /* small grey text on a tinted tile: 4.5:1 or better */
+#page :is(.l-gear > li, .l-pipe ul li) { --ink3: #6B6B70; }   /* small grey text on a tinted tile: 4.5:1 or better */
 #page .l-sample { display: inline-block; margin-top: 16px; font-size: 14px; color: #7A5600; background: #FFF6DA; border-radius: 12px; padding: 8px 14px; }
 #page code { font-family: var(--mono); font-size: 12px; color: var(--ink3); }
 #page .l-sec { margin-top: 56px; }

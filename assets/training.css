@@ -5,9 +5,10 @@
 #page {
   --done: #00B87A;
   --card: #F5F5F7;
-  padding: 0 0 64px;
+  padding: 0 0 72px;
 }
-#page .wrap { max-width: 1180px; }
+#page .wrap { max-width: 1120px; }
+#page :is(.tr-sum, .tr-card, .tr-gridwrap) { --ink3: #6B6B70; }   /* small grey text on a grey card: 4.5:1 or better */
 #page .tr-hero { padding: 64px 0 8px; }
 #page .tr-mock { display: inline-block; margin-top: 16px; font-size: 14px; color: #7A5600; background: #FFF6DA; border-radius: 12px; padding: 8px 14px; }
 #page .tr-empty { margin-top: 18px; font-size: clamp(18px, 2vw, 22px); color: var(--ink2); }
@@ -64,9 +65,9 @@
 #page .tr-more small { font-size: 12px; color: var(--ink3); margin-left: 8px; }
 
 /* who has passed what */
-#page .tr-sec { margin-top: 44px; }
+#page .tr-sec { margin-top: 56px; }
 #page .tr-sec > header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; padding-bottom: 12px; }
-#page .tr-sec h2 { font-size: clamp(19px, 2.2vw, 23px); }
+#page .tr-sec h2 { font-size: clamp(22px, 2.6vw, 28px); }
 #page .tr-sel { height: 38px; max-width: 100%; padding: 0 32px 0 14px; border: 0; border-radius: 999px; font: inherit; font-size: 14px; color: var(--ink2); cursor: pointer; -webkit-appearance: none; appearance: none; text-overflow: ellipsis;
   background: rgba(0, 0, 0, .05) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%23737378' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 12px center / 11px; }
 #page .tr-sel.is-on { background-color: var(--ink); color: #fff; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%23fff' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
@@ -96,7 +97,8 @@
   #page .tr-grid thead a span { display: block; font-size: 12px; font-weight: 400; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
 }
 @media (max-width: 720px) {
-  #page .tr-hero { padding-top: 40px; }
+  #page .tr-hero { padding-top: 44px; }
+  #page .tr-sec { margin-top: 44px; }
   #page .tr-n { flex: 1 1 40%; min-width: 0; padding: 14px 12px 14px 16px; }
   #page .tr-n--wide { flex-basis: 100%; }
   #page .tr-n b { font-size: 28px; }

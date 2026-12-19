@@ -627,3 +627,6 @@ html:lang(zh-Hant) .feed h3 { line-height: 1.45; }
   .sheet__box { max-width: none; border-radius: 28px 28px 0 0; padding: 26px 20px calc(24px + env(safe-area-inset-bottom)); }
 }
 @media print { .calbar, .chips, .calx, .calmore, .sheet { display: none !important; } }
+
+/* Small grey text on a tinted tile: #737378 on #F5F5F7 is 4.34:1, this is above 4.5:1. */
+.tile { --ink3: #6B6B70; }

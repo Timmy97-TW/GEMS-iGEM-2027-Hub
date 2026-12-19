@@ -154,6 +154,7 @@
   const mdw = d => { const w = WD[utc(d).getUTCDay()]; return tx(`${md(d)}（${w[0]}）`, `${w[1]} ${md(d)}`); };
   const weekName = p => (p.until > p.week ? tx(`${md(p.week)} – ${md(p.until)} 這幾週`, `Weeks of ${md(p.week)} – ${md(p.until)}`) : tx(`${mdw(p.week)}那一週`, `Week of ${mdw(p.week)}`));
   const EXT = ' target="_blank" rel="noopener"';
+  const calm = () => { try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return false; } };
   const CHECK = on => `<svg class="w-ck${on ? " is-on" : ""}" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.75"/>${on ? '<path d="m6.2 10.4 2.6 2.6 5-5.6"/>' : ""}</svg>`;
 
   // ---------- lookups ----------
@@ -168,7 +169,7 @@
     const done = W.isDone(n), late = live && !done && n.due && n.due < TODAY, lk = LINK[n.link], tk = TASK[n.task];
     const meta = [
       n.owner ? esc(who(n.owner)) : "",
-      n.due ? `<span${late ? ' class="is-late"' : ""}>${tx(`${esc(mdw(n.due))}前`, `by ${esc(mdw(n.due))}`)}${late ? tx("・已過", " · past due") : ""}</span>` : "",
+      n.due ? `<span${late ? ' class="is-late"' : ""}>${tx(`${esc(mdw(n.due))}前`, `by ${esc(mdw(n.due))}`)}${late ? tx("・逾期", " · overdue") : ""}</span>` : "",
       n.task ? `<a href="tasks.html#${esc(n.task)}"><code>${esc(n.task)}</code>${tk && L(tk.t) ? ` ${esc(L(tk.t))}` : ""}</a>` : "",
       lk ? (web(lk.url) ? `<a href="${esc(lk.url)}"${EXT}>${esc(L(lk.t))} ↗</a>` : `${esc(L(lk.t))}${tx("（尚未開放）", " (not open yet)")}`) : ""
     ].filter(Boolean).join('<i class="w-dot"> · </i>');
@@ -216,19 +217,19 @@
   };
 
   // ---------- render ----------
-  const ymd = d => `${d.slice(0, 4)}/${+d.slice(5, 7)}/${+d.slice(8, 10)}`;
+  const ymd = d => tx(`${d.slice(0, 4)}/${md(d)}`, `${md(d)} ${d.slice(0, 4)}`);
   const render = () => {
     const posts = W.posts(), cur = W.current(TODAY);
     if (!cur) { root.innerHTML = `<div class="wrap"><header class="w-hero"><p class="eyebrow">${tx("週報", "Weekly")}</p><p class="lede">${tx("還沒有週報。", "No weekly post yet.")}</p></header></div>`; return; }
     const stale = W.stale(TODAY), rest = posts.filter(p => p !== cur), decs = W.decisions(), pins = W.notices().filter(n => n.pin);
-    const flags = [DEMO ? tx("示範內容，不是真的紀錄。", "Sample content. None of this happened.") : "", stale ? tx(`最新一篇是 ${md(stale.until)} 那一週的，之後還沒有新的。`, `The latest post is for the week of ${md(stale.until)}. Nothing newer yet.`) : ""].filter(Boolean);
+    const flags = [DEMO ? tx("示範資料：這幾篇週報都是虛構的。", "Sample data: every post is invented.") : "", stale ? tx(`最新一篇是 ${md(stale.until)} 那一週的，之後還沒有新的。`, `The latest post is for the week of ${md(stale.until)}. Nothing newer yet.`) : ""].filter(Boolean);
 
     const byMonth = [...new Set(rest.map(p => p.week.slice(0, 7)))];
     const archive = byMonth.map(m => `<section class="w-month"><h3>${tx(`${m.slice(0, 4)} 年 ${+m.slice(5)} 月`, `${MON[+m.slice(5) - 1]} ${m.slice(0, 4)}`)}</h3>
-      ${rest.filter(p => p.week.slice(0, 7) === m).map(p => `<details class="w-post" id="${p.week}"${S.open.has(p.week) ? " open" : ""}>
+      ${rest.filter(p => p.week.slice(0, 7) === m).map(p => `<details class="w-post${S.hit === p.week ? " is-hit" : ""}" id="${p.week}"${S.open.has(p.week) ? " open" : ""}>
         <summary><time datetime="${p.week}">${esc(p.until > p.week ? `${md(p.week)} – ${md(p.until)}` : md(p.week))}</time><span><b>${esc(title(p))}</b><small>${esc(counts(p))}</small></span><i class="w-chev" aria-hidden="true"></i></summary>
         <div class="w-body">${p.note ? `<p class="w-note">${esc(L(p.note))}</p>` : ""}<div class="w-grid">${blocks(p, false)}</div>${credit(p) ? `<p class="w-credit">${credit(p)}</p>` : ""}</div></details>`).join("")}</section>`).join("");
-    const decList = decs.length ? `<ul class="w-log">${decs.map(d => `<li><a href="#${d.week}" data-go="${d.week}"><time datetime="${d.week}">${ymd(d.week)}</time></a><div><p>${esc(L(d.t))}</p>${d.why ? `<small>${esc(L(d.why))}</small>` : ""}</div></li>`).join("")}</ul>` : `<p class="w-empty">${tx("還沒有記下任何決定。", "No decision has been recorded yet.")}</p>`;
+    const decList = decs.length ? `<ul class="w-log">${decs.map(d => `<li><a href="#${d.week}" data-go="${d.week}"><time datetime="${d.week}">${ymd(d.week)}</time></a><div><p>${esc(L(d.t))}</p>${d.why ? `<small>${esc(L(d.why))}</small>` : ""}</div></li>`).join("")}</ul>` : `<p class="w-empty">${tx("還沒有決定。", "No decisions yet.")}</p>`;
     const pinList = pins.length ? `<ul class="w-list w-pins">${pins.map(n => noticeItem(n, true)).join("")}</ul>` : `<p class="w-empty">${tx("沒有置頂公告。", "No pinned notice.")}</p>`;
     const tabs = [["all", tx("每一週", "Every week"), posts.length], ["decided", tx("所有決定", "Decisions"), decs.length], ["pinned", tx("置頂公告", "Pinned notices"), pins.length]];
 
@@ -242,8 +243,8 @@
       </header>
       <div class="w-grid w-grid--now">${blocks(cur, true)}</div>
       <div class="w-all" id="all">
-        <div class="w-bar"><h2>${tx("整季", "The season")}</h2><div class="seg" role="group" aria-label="${tx("篩選", "Filter")}">${tabs.map(([k, l, n]) => `<button data-view="${k}" aria-pressed="${S.view === k}">${esc(l)}<span class="w-n">${n}</span></button>`).join("")}</div></div>
-        ${S.view === "decided" ? decList : S.view === "pinned" ? pinList : `${strip(posts)}${archive || `<p class="w-empty">${tx("目前只有上面這一篇。", "The post above is the only one so far.")}</p>`}`}
+        <div class="w-bar"><h2>${tx("整季", "The season")}</h2><div class="w-seg" role="group" aria-label="${tx("篩選", "Filter")}">${tabs.map(([k, l, n]) => `<button data-view="${k}" aria-pressed="${S.view === k}">${esc(l)}<span class="w-n">${n}</span></button>`).join("")}</div></div>
+        ${S.view === "decided" ? decList : S.view === "pinned" ? pinList : `${strip(posts)}${archive || `<p class="w-empty">${tx("還沒有更早的週報。", "No earlier posts yet.")}</p>`}`}
       </div>
     </div>`;
   };
@@ -252,10 +253,10 @@
   const go = (week, smooth) => {
     const cur = W.current(TODAY);
     if (!W.posts().some(p => p.week === week)) return;
-    if (!cur || cur.week !== week) { S.view = "all"; S.open.add(week); }
+    if (!cur || cur.week !== week) { S.view = "all"; S.open.add(week); S.hit = week; }
     render();
     const el = document.getElementById(week);
-    if (el) el.scrollIntoView({ block: "start", behavior: smooth ? "smooth" : "auto" });
+    if (el) el.scrollIntoView({ block: "start", behavior: smooth && !calm() ? "smooth" : "auto" });
   };
   const fromHash = () => {
     const h = decodeURIComponent(location.hash.slice(1));

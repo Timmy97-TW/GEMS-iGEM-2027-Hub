@@ -1,0 +1,204 @@
+// Deliverables page (deliverables.html). Renders into <section id="page">, outside hub.js's #main.
+// Data: data/deliverables.js (DELIVERABLES, hand-edited). Optional, all read defensively: SEASON (milestone dates, seat names,
+// the Wiki freeze), TASKS (task titles). No requests. An owner is a seat code; no person's name is ever shown here.
+// Also exposes window.HubDeliverables = { items(), summary(today) } for other pages (Today card, search).
+// deliverables.html?demo shows made-up content (SAMPLE below). The sample is not the iGEM rules of any year.
+(() => {
+  "use strict";
+  const root = document.getElementById("page");
+  const ON_PAGE = !!root && document.body.dataset.page === "deliverables";
+  const QS = new URLSearchParams(location.search);
+  const get = f => { try { const v = f(); return v == null ? null : v; } catch (e) { return null; } };
+
+  const DAY = 864e5, utc = d => new Date(d + "T00:00:00Z"), iso = x => x.toISOString().slice(0, 10);
+  const isDay = v => typeof v === "string" && /^\d{4}-\d\d-\d\d$/.test(v) && !isNaN(utc(v)) && iso(utc(v)) === v;
+  const add = (d, n) => iso(new Date(utc(d).getTime() + n * DAY)), diff = (a, b) => Math.round((utc(b) - utc(a)) / DAY);
+  const today = () => { const q = (QS.get("now") || "").slice(0, 10); return isDay(q) ? q : new Date(Date.now() + 8 * 36e5).toISOString().slice(0, 10); };
+
+  const TYPES = [["all", "var(--navy2)", "全隊", "All-team"], ["wet", "var(--teal)", "Wet lab", "Wet lab"], ["dry", "var(--blue)", "Dry lab", "Dry lab"], ["hp", "var(--green)", "HP", "HP"], ["wiki", "var(--violet)", "Wiki", "Wiki"]]
+    .map(([k, c, zh, en]) => ({ k, c, zh, en }));
+  const TYPE = Object.fromEntries(TYPES.map(t => [t.k, t]));
+  const KINDS = [["medal", "獎牌", "Medal"], ["prize", "特別獎", "Special prize"], ["wiki", "Wiki 頁面", "Wiki pages"], ["form", "表單", "Forms"], ["media", "影片", "Video"]].map(([k, zh, en]) => ({ k, zh, en }));
+  const KIND = Object.fromEntries(KINDS.map(k => [k.k, k]));
+  // the same words and colours as the Roadmap (assets/core.js ST)
+  const STS = [["todo", "未開始", "Not started", "#C7C7CC"], ["doing", "進行中", "In progress", "#0167EF"], ["stuck", "卡住", "Stuck", "#D93036"], ["done", "完成", "Done", "#00B87A"]].map(([k, zh, en, c]) => ({ k, zh, en, c }));
+  const ST = Object.fromEntries(STS.map(s => [s.k, s]));
+
+  // ---------- validated data ----------
+  const str = v => (typeof v === "string" ? v.trim() : "");
+  const bi = o => (typeof o === "string" ? { zh: o.trim(), en: o.trim() } : o && typeof o === "object" ? { zh: str(o.zh), en: str(o.en) } : { zh: "", en: "" });
+  const has = o => !!(o && (o.zh || o.en));
+  const arr = v => (Array.isArray(v) ? v.filter(x => x && typeof x === "object") : []);
+  const idOk = v => typeof v === "string" && /^[A-Za-z][\w-]*$/.test(v);
+  const url = v => (typeof v === "string" && /^https:\/\/[^\s<>"']+$/i.test(v.trim()) ? v.trim() : "");
+  const local = v => (typeof v === "string" && /^[\w-]+\.html([?#][^\s<>"']*)?$/.test(v.trim()) ? v.trim() : "");
+  const nodes = () => { const S = get(() => SEASON); return (S && Array.isArray(S.nodes) ? S.nodes : []).filter(n => n && typeof n.n === "string" && isDay(n.date)); };
+  function clean(raw, demo) {
+    const r = raw && typeof raw === "object" ? raw : {};
+    const NODE = Object.fromEntries(nodes().map(n => [n.n, n]));
+    const seenG = new Set(), seen = new Set();
+    const groups = arr(r.groups).map(g => { const t = bi(g.t); if (!idOk(g.id) || seenG.has(g.id) || !has(t) || !KIND[g.kind]) return null; seenG.add(g.id); return { id: g.id, kind: g.kind, t, goal: g.goal !== false }; }).filter(Boolean);
+    const items = arr(r.items).map(x => {
+      const t = bi(x.t); if (!idOk(x.id) || seen.has(x.id) || seenG.has(x.id) || !has(t) || !seenG.has(x.group)) return null; seen.add(x.id);
+      const n = !isDay(x.due) && typeof x.due === "string" ? NODE[x.due] : null;
+      return { id: x.id, group: x.group, t, need: bi(x.need), type: TYPE[x.type] ? x.type : "all", owner: idOk(x.owner) ? x.owner : "",
+        due: isDay(x.due) ? x.due : n ? n.date : "", node: n ? n.n : "", st: ST[x.st] ? x.st : "todo",
+        evidence: url(x.evidence) || local(x.evidence), tasks: (Array.isArray(x.tasks) ? x.tasks : []).filter(idOk), page: str(x.page).slice(0, 60) };
+    }).filter(Boolean);
+    const src = r.source && typeof r.source === "object" ? r.source : {};
+    return { asof: isDay(r.asof) ? r.asof : "", source: { t: bi(src.t), url: url(src.url) }, groups, items, demo: !!demo };
+  }
+
+  // MADE-UP content, only ever shown with ?demo on deliverables.html. The groups and items are placeholders:
+  // they are not the medal criteria, prizes or forms of iGEM 2027 or of any other year.
+  const sample = now => ({
+    asof: now, source: { t: { zh: "官方條件頁（示範，沒有連結）", en: "Official criteria page (sample, no link)" }, url: "" },
+    groups: [
+      { id: "demo-medal-1", kind: "medal", t: { zh: "示範獎牌 A", en: "Sample medal A" } },
+      { id: "demo-medal-2", kind: "medal", t: { zh: "示範獎牌 B", en: "Sample medal B" } },
+      { id: "demo-prize-1", kind: "prize", t: { zh: "示範特別獎 X", en: "Sample special prize X" } },
+      { id: "demo-wiki", kind: "wiki", t: { zh: "Wiki 頁面（示範）", en: "Wiki pages (sample)" } },
+      { id: "demo-form", kind: "form", t: { zh: "表單（示範）", en: "Forms (sample)" } },
+      { id: "demo-media", kind: "media", t: { zh: "影片（示範）", en: "Video (sample)" } },
+      { id: "demo-prize-2", kind: "prize", goal: false, t: { zh: "示範特別獎 Y", en: "Sample special prize Y" } }
+    ],
+    items: [
+      { id: "D001", group: "demo-medal-1", st: "done", type: "wiki", owner: "WKL", due: add(now, -20), t: { zh: "示範條件 A1", en: "Sample criterion A1" }, need: { zh: "示範：評審要在 wiki 上看到這一項。", en: "Sample: judges must find this on the wiki." }, evidence: "project.html", page: "sample-page" },
+      { id: "D002", group: "demo-medal-1", st: "doing", type: "all", owner: "ATT", due: add(now, 12), t: { zh: "示範條件 A2", en: "Sample criterion A2" }, need: { zh: "示範：每個人做了什麼要寫清楚。", en: "Sample: who did what must be stated." }, tasks: ["K001"] },
+      { id: "D003", group: "demo-medal-1", st: "todo", type: "hp", owner: "HPL", due: "N31", t: { zh: "示範條件 A3", en: "Sample criterion A3" }, need: { zh: "示範：說明專案對誰有用。", en: "Sample: say who the project is for." } },
+      { id: "D004", group: "demo-medal-2", st: "stuck", type: "wet", owner: "WL", due: add(now, 30), t: { zh: "示範條件 B1", en: "Sample criterion B1" }, need: { zh: "示範：一組可以重複的實驗結果。", en: "Sample: one repeatable experimental result." }, tasks: ["K002", "K003"] },
+      { id: "D005", group: "demo-medal-2", st: "doing", type: "dry", owner: "DL", due: add(now, -4), t: { zh: "示範條件 B2", en: "Sample criterion B2" }, need: { zh: "示範：模型要回頭改變實驗設計。", en: "Sample: the model must change an experiment." } },
+      { id: "D006", group: "demo-medal-2", st: "todo", type: "hp", owner: "", due: "N31", t: { zh: "示範條件 B3", en: "Sample criterion B3" }, need: { zh: "示範：訪談怎麼改變了專案。", en: "Sample: how interviews changed the project." } },
+      { id: "D007", group: "demo-prize-1", st: "todo", type: "hp", owner: "EDU", due: "N31", t: { zh: "示範：活動紀錄頁", en: "Sample: activity record page" }, need: { zh: "示範：對象、內容和回饋。", en: "Sample: audience, content and feedback." }, page: "sample-education" },
+      { id: "D008", group: "demo-prize-1", st: "doing", type: "hp", owner: "EDU", due: add(now, 45), t: { zh: "示範：教材可以被別人重用", en: "Sample: materials others can reuse" }, need: { zh: "", en: "" } },
+      { id: "D009", group: "demo-wiki", st: "done", type: "wiki", owner: "PGO", due: "N14", t: { zh: "示範頁面：首頁", en: "Sample page: home" }, need: { zh: "", en: "" }, page: "index" },
+      { id: "D010", group: "demo-wiki", st: "doing", type: "wiki", owner: "PGO", due: "N30", t: { zh: "示範頁面：專案說明", en: "Sample page: description" }, need: { zh: "", en: "" }, page: "description" },
+      { id: "D011", group: "demo-wiki", st: "todo", type: "wet", owner: "PGO", due: "N30", t: { zh: "示範頁面：實驗結果", en: "Sample page: results" }, need: { zh: "", en: "" }, page: "results" },
+      { id: "D012", group: "demo-form", st: "doing", type: "wet", owner: "SFT", due: "N15", t: { zh: "示範表單：安全表單初版", en: "Sample form: safety form, first version" }, need: { zh: "", en: "" } },
+      { id: "D013", group: "demo-form", st: "todo", type: "all", owner: "TL", due: "N31", t: { zh: "示範表單：評審表", en: "Sample form: judging form" }, need: { zh: "", en: "" } },
+      { id: "D014", group: "demo-media", st: "todo", type: "wiki", owner: "VID", due: "N20", t: { zh: "示範：宣傳影片", en: "Sample: promotion video" }, need: { zh: "", en: "" } },
+      { id: "D015", group: "demo-media", st: "todo", type: "wiki", owner: "VID", due: "N32", t: { zh: "示範：簡報影片", en: "Sample: presentation video" }, need: { zh: "", en: "" } },
+      { id: "D016", group: "demo-prize-2", st: "todo", type: "dry", owner: "", t: { zh: "示範：這個獎的一項條件", en: "Sample: one criterion of this prize" }, need: { zh: "", en: "" } }
+    ]
+  });
+
+  const DEMO = ON_PAGE && QS.has("demo");
+  const data = () => (DEMO ? clean(sample(today()), true) : clean(get(() => DELIVERABLES), false));
+  const isLate = (x, now) => x.st !== "done" && !!x.due && x.due < now;
+  // not done first, soonest due first, undated after dated; done last
+  const order = (a, b) => (a.st === "done") - (b.st === "done") || (a.due || "9999").localeCompare(b.due || "9999") || a.id.localeCompare(b.id);
+  // The Wiki freeze: the one iGEM-deadline milestone in SEASON whose title says "Wiki Freeze". None or several: no countdown.
+  function freeze(now) {
+    const hit = nodes().filter(n => n.lane === "deadline" && /wiki\s*freeze/i.test(`${bi(n.t).en} ${bi(n.t).zh}`));
+    return hit.length === 1 ? { n: hit[0].n, date: hit[0].date, when: bi(hit[0].dl), t: bi(hit[0].t), days: diff(now, hit[0].date) } : null;
+  }
+  const tally = list => Object.assign({ total: list.length }, Object.fromEntries(STS.map(s => [s.k, list.filter(x => x.st === s.k).length])));
+  function summary(day) {
+    const d = data(), now = isDay(day) ? day : today();
+    const goal = new Set(d.groups.filter(g => g.goal).map(g => g.id)), live = d.items.filter(x => goal.has(x.group));
+    const next = live.filter(x => x.st !== "done" && x.due).sort(order)[0];
+    return Object.assign(tally(live), { asof: d.asof, late: live.filter(x => isLate(x, now)).length,
+      next: next ? { id: next.id, t: next.t, due: next.due, days: diff(now, next.due) } : null,
+      groups: d.groups.map(g => Object.assign({ id: g.id, t: g.t, kind: g.kind, goal: g.goal }, tally(d.items.filter(x => x.group === g.id)))),
+      freeze: freeze(now), source: d.source, empty: !d.items.length, demo: d.demo, href: "deliverables.html" });
+  }
+  window.HubDeliverables = { items: () => data().items, summary };
+  if (!ON_PAGE) return;
+
+  // ---------- language: the hub's saved choice ----------
+  const readLang = () => { const q = QS.get("lang"); if (q === "en" || q === "zh") return q; try { return localStorage.getItem("lang") === "en" ? "en" : "zh"; } catch (e) { return "zh"; } };
+  let lang = readLang();
+  const tx = (zh, en) => (lang === "zh" ? zh : en);
+  const L = o => (o && typeof o === "object" ? o[lang] || o.zh || o.en || "" : typeof o === "string" ? o : "");
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const md = d => tx(`${+d.slice(5, 7)}/${+d.slice(8, 10)}`, `${+d.slice(8, 10)} ${MON[+d.slice(5, 7) - 1]}`);
+  const keep = href => { const p = new URLSearchParams(); ["lang", "now"].forEach(k => { if (QS.get(k)) p.set(k, QS.get(k)); }); const s = p.toString(); if (!s) return href; const [u, h] = href.split("#"); return `${u}${u.includes("?") ? "&" : "?"}${s}${h ? "#" + h : ""}`; };
+  const chip = (k, late) => `<span class="d-st${late ? " d-st--late" : ""}" style="--c:${ST[k].c}"><i></i>${esc(L(ST[k]))}</span>`;
+  const pill = k => `<span class="d-type" style="--c:${TYPE[k].c}"><i></i>${esc(L(TYPE[k]))}</span>`;
+
+  // ---------- optional neighbours ----------
+  const seats = () => { const S = get(() => SEASON); return Object.fromEntries((S && Array.isArray(S.roles) ? S.roles : []).filter(r => r && idOk(r.code)).map(r => [r.code, L(bi(r.name))])); };
+  const taskMap = () => { const T = get(() => TASKS); return T && Array.isArray(T.tasks) ? Object.fromEntries(T.tasks.filter(t => t && idOk(t.id)).map(t => [t.id, L(bi(t.t))])) : null; };
+
+  // ---------- state: filters stay on this device ----------
+  const KEY = "gems27.deliverables";
+  const S = { kind: "*", type: "*", st: "*", hit: "" };
+  if (!DEMO) try { const v = JSON.parse(localStorage.getItem(KEY)) || {}; if (v.kind === "*" || KIND[v.kind]) S.kind = v.kind; if (v.type === "*" || TYPE[v.type]) S.type = v.type; if (["*", "open"].includes(v.st) || ST[v.st]) S.st = v.st; } catch (e) {}
+  const save = () => { if (!DEMO) try { localStorage.setItem(KEY, JSON.stringify({ kind: S.kind, type: S.type, st: S.st })); } catch (e) {} };
+  const pass = x => (S.type === "*" || x.type === S.type) && (S.st === "*" || (S.st === "open" ? x.st !== "done" : x.st === S.st));
+
+  // ---------- pieces ----------
+  // a ring of done / doing / stuck over the total
+  function ring(t) {
+    const R = 22, C = 2 * Math.PI * R; let off = 0;
+    const arcs = ["done", "doing", "stuck"].map(k => { const len = t.total ? (t[k] / t.total) * C : 0, a = len ? `<circle r="${R}" cx="28" cy="28" stroke="${ST[k].c}" stroke-dasharray="${len.toFixed(2)} ${(C - len).toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}"/>` : ""; off += len; return a; }).join("");
+    return `<svg class="d-ring" viewBox="0 0 56 56" aria-hidden="true"><circle r="${R}" cx="28" cy="28" stroke="var(--tile2)"/>${arcs}</svg>`;
+  }
+  function row(x, NOW, SEAT, K) {
+    const late = isLate(x, NOW), left = x.due && x.st !== "done" ? diff(NOW, x.due) : null;
+    const due = x.due ? `${x.node ? `<a href="${keep("calendar.html#" + encodeURIComponent(x.node))}">${esc(x.node)} · ${md(x.due)}</a>` : `<span>${md(x.due)}</span>`}${late ? `<b class="d-late">${tx(`逾期 ${-left} 天`, `${-left} d overdue`)}</b>` : left != null && left <= 14 ? `<b>${left === 0 ? tx("今天", "today") : tx(`還有 ${left} 天`, `${left} d left`)}</b>` : ""}` : "";
+    const ev = x.evidence ? (/^https:/i.test(x.evidence) ? `<a class="d-ev" href="${esc(x.evidence)}" target="_blank" rel="noopener">${tx("成果", "Evidence")} ↗</a>` : `<a class="d-ev" href="${esc(keep(x.evidence))}">${tx("成果", "Evidence")} →</a>`) : "";
+    return `<li id="${esc(x.id)}" class="${x.st === "done" ? "is-done" : ""}${S.hit === x.id ? " is-hit" : ""}"><div class="d-a">${chip(x.st, late)}<code>${esc(x.id)}</code></div>
+      <div class="d-b"><h4>${esc(L(x.t))}</h4>${has(x.need) ? `<p>${esc(L(x.need))}</p>` : ""}
+        <p class="d-m">${pill(x.type)}${x.owner ? `<a class="d-seat" href="${keep("team.html#" + encodeURIComponent(x.owner))}" title="${esc(SEAT[x.owner] || "")}">${esc(x.owner)}${SEAT[x.owner] ? ` <span>${esc(SEAT[x.owner])}</span>` : ""}</a>` : `<span class="d-none">${tx("還沒有負責席位", "No seat yet")}</span>`}${x.page ? `<span>wiki/<code>${esc(x.page)}</code></span>` : ""}${x.tasks.map(t => (K ? `<a class="d-chip" href="${keep("tasks.html#" + encodeURIComponent(t))}"${K[t] ? ` title="${esc(K[t])}"` : ""}>${esc(t)}</a>` : `<span class="d-chip">${esc(t)}</span>`)).join("")}</p></div>
+      <div class="d-c">${due ? `<span class="d-due tn">${due}</span>` : ""}${ev}</div></li>`;
+  }
+  function groupsHtml(d, NOW) {
+    const SEAT = seats(), K = taskMap();
+    const gs = d.groups.filter(g => S.kind === "*" || g.kind === S.kind).sort((a, b) => b.goal - a.goal);
+    const out = gs.map(g => {
+      const all = d.items.filter(x => x.group === g.id), list = all.filter(pass).sort(order), t = tally(all);
+      if (!list.length) return "";
+      const head = `<h3>${esc(L(g.t))}</h3><span class="d-kind">${esc(L(KIND[g.kind]))}</span><span class="d-n tn">${g.goal ? `${t.done} / ${t.total}` : tx("不爭取", "Not going for it")}</span>`;
+      const rows = `<ol class="d-rows">${list.map(x => row(x, NOW, SEAT, K)).join("")}</ol>`;
+      return g.goal ? `<section class="d-group" id="${esc(g.id)}"><header>${head}</header>${rows}</section>`
+        : `<details class="d-group d-group--off" id="${esc(g.id)}"${list.some(x => x.id === S.hit) ? " open" : ""}><summary>${head}</summary>${rows}</details>`;
+    }).join("");
+    return out || `<p class="d-nomatch">${tx("沒有符合的項目。", "Nothing matches.")}</p>`;
+  }
+  const seg = (name, cur, opts) => (opts.length > 2 ? `<div class="d-seg" role="group" aria-label="${esc(name)}">${opts.map(([k, l]) => `<button data-f="${esc(name)}" data-v="${k}" aria-pressed="${cur === k}">${esc(l)}</button>`).join("")}</div>` : "");
+
+  function page(d, NOW) {
+    const eyebrow = [tx("交付物", "Deliverables"), d.asof ? tx(`更新至 ${md(d.asof)}`, `updated ${md(d.asof)}`) : ""].filter(Boolean).join(" · ");
+    const sampleNote = d.demo ? `<p class="d-sample">${tx("示範內容：群組和項目都是虛構的，不是 iGEM 2027 的獎牌條件、獎項或表單。", "Sample content: the groups and items are invented. They are not the iGEM 2027 medal criteria, prizes or forms.")}</p>` : "";
+    const src = d.source.url ? `<a class="more" href="${esc(d.source.url)}" target="_blank" rel="noopener">${esc(L(d.source.t) || tx("官方條件", "Official criteria"))} ↗</a>` : d.demo && has(d.source.t) ? `<span class="d-src">${esc(L(d.source.t))}</span>` : "";
+    if (!d.items.length) return `<div class="wrap"><div class="d-hero"><div><p class="eyebrow">${esc(eyebrow)}</p><h1 class="h1">${tx("交付物", "Deliverables")}</h1>
+      <p class="lede">${tx("清單還沒建立。", "The list has not been set up yet.")}</p>${src ? `<p class="d-srcline">${src}</p>` : ""}${sampleNote}</div></div></div>`;
+
+    const goal = new Set(d.groups.filter(g => g.goal).map(g => g.id)), live = d.items.filter(x => goal.has(x.group)), T = tally(live);
+    const nLate = live.filter(x => isLate(x, NOW)).length, fz = freeze(NOW);
+    const fzHtml = fz ? `<a class="d-freeze" href="${keep("calendar.html#" + encodeURIComponent(fz.n))}"><b class="tn">${fz.days > 0 ? fz.days : fz.days === 0 ? tx("今天", "Today") : tx("已過", "Past")}</b><span>${fz.days > 0 ? tx("天後 Wiki Freeze", `${fz.days === 1 ? "day" : "days"} to the Wiki Freeze`) : "Wiki Freeze"}<small>${esc(L(fz.when) || md(fz.date))}</small></span></a>` : "";
+    const strip = d.groups.slice().sort((a, b) => b.goal - a.goal).map(g => { const t = tally(d.items.filter(x => x.group === g.id)), late = d.items.filter(x => x.group === g.id && isLate(x, NOW)).length;
+      return `<a class="d-tile${g.goal ? "" : " is-off"}" href="#${esc(g.id)}" data-go="${esc(g.id)}">${ring(g.goal ? t : { total: t.total, done: 0, doing: 0, stuck: 0 })}<div><small>${esc(L(KIND[g.kind]))}</small><h3>${esc(L(g.t))}</h3>
+        <p class="tn">${g.goal ? `<b>${t.done}</b> / ${t.total}${t.stuck ? ` · <span class="d-bad">${tx(`${t.stuck} 卡住`, `${t.stuck} stuck`)}</span>` : ""}${late ? ` · <span class="d-late">${tx(`${late} 逾期`, `${late} overdue`)}</span>` : ""}` : tx("不爭取", "Not going for it")}</p></div></a>`; }).join("");
+    const kinds = KINDS.filter(k => d.groups.some(g => g.kind === k.k)), types = TYPES.filter(t => d.items.some(x => x.type === t.k));
+    return `<div class="wrap">
+      <div class="d-hero"><div><p class="eyebrow">${esc(eyebrow)}</p><h1 class="h1 tn"><b>${T.done}</b> / ${T.total} ${tx("完成", "done")}</h1>
+        <p class="d-sum">${[T.doing ? `${chip("doing")} ${T.doing}` : "", T.stuck ? `${chip("stuck")} ${T.stuck}` : "", T.todo ? `${chip("todo")} ${T.todo}` : "", nLate ? `<span class="d-late">${tx(`${nLate} 項逾期`, `${nLate} overdue`)}</span>` : ""].filter(Boolean).join("")}${src}</p>${sampleNote}</div>${fzHtml}</div>
+      <div class="d-strip">${strip}</div>
+      <div class="d-bar">${seg("kind", S.kind, [["*", tx("全部", "All")], ...kinds.map(k => [k.k, L(k)])])}${seg("type", S.type, [["*", tx("所有類型", "Any type")], ...types.map(t => [t.k, L(t)])])}
+        ${seg("st", S.st, [["*", tx("所有狀態", "Any status")], ["open", tx("未完成", "Not done")], ...STS.filter(s => d.items.some(x => x.st === s.k)).map(s => [s.k, L(s)])])}</div>
+      <div data-list>${groupsHtml(d, NOW)}</div>
+    </div>`;
+  }
+
+  // ---------- render and events ----------
+  let D = null;
+  const render = () => { try { D = data(); root.innerHTML = page(D, today()); }
+    catch (e) { D = null; root.innerHTML = `<div class="wrap"><div class="d-hero"><div><h1 class="h1">${tx("交付物", "Deliverables")}</h1><p class="lede">${tx("資料讀不到。", "The data could not be read.")}</p></div></div></div>`; } };
+  const relist = () => { const l = root.querySelector("[data-list]"); if (l && D) l.innerHTML = groupsHtml(D, today()); root.querySelectorAll("[data-f]").forEach(b => b.setAttribute("aria-pressed", S[b.dataset.f] === b.dataset.v)); };
+  const jump = () => { let id = ""; try { id = decodeURIComponent(location.hash.slice(1)); } catch (e) {} if (!id || !D) return;
+    const it = D.items.find(x => x.id === id), g = D.groups.find(x => x.id === id);
+    if (it || g) { S.hit = it ? id : ""; if (it ? !pass(it) || (S.kind !== "*" && (D.groups.find(x => x.id === it.group) || {}).kind !== S.kind) : (S.kind !== "*" && g.kind !== S.kind) || !D.items.some(x => x.group === id && pass(x))) { S.kind = S.type = S.st = "*"; } relist(); }
+    const t = document.getElementById(id); if (!t || !root.contains(t)) return;
+    if (t.tagName === "DETAILS") t.open = true;
+    t.scrollIntoView({ block: it ? "center" : "start" }); };
+  root.addEventListener("click", e => {
+    const b = e.target.closest("[data-f]"); if (!b || !D) return;
+    S[b.dataset.f] = b.dataset.v; S.hit = ""; save(); relist();
+  });
+  document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-lang]"); if (b && (b.dataset.lang === "zh" || b.dataset.lang === "en")) { lang = b.dataset.lang; render(); } });
+  addEventListener("hashchange", jump);
+  render(); jump();
+})();

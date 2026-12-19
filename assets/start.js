@@ -83,7 +83,7 @@
   const EXT = ' target="_blank" rel="noopener"';
   const CHECK = on => `<svg class="s-ck${on ? " is-on" : ""}" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.75"/>${on ? '<path d="m6.2 10.4 2.6 2.6 5-5.6"/>' : ""}</svg>`;
   const PAGES = { weekly: ["週報", "Weekly"], calendar: ["行事曆", "Calendar"], tasks: ["任務", "Tasks"], project: ["題目", "Project"], roadmap: ["Roadmap", "Roadmap"], research: ["Research", "Research"],
-    attributions: ["貢獻與成長", "Growth"], homework: ["作業", "Homework"], links: ["連結", "Links"], team: ["團隊", "Team"], index: ["今天", "Today"], lab: ["實驗室", "Lab"], training: ["訓練", "Training"] };
+    attributions: ["貢獻與成長", "Growth"], homework: ["作業", "Homework"], links: ["連結", "Links"], team: ["團隊", "Team"], index: ["今天", "Today"], lab: ["Lab", "Lab"], training: ["訓練", "Training"] };
   const pageName = href => { const k = href.split(/[.?#]/)[0]; return PAGES[k] ? tx(...PAGES[k]) : k; };
 
   // ---------- the year ----------
@@ -113,7 +113,7 @@
     const lede = [cur ? tx(`現在是 ${L(cur.n)}，到 ${md(cur.e)}。`, `Now: ${L(cur.n)}, until ${md(cur.e)}.`) : nextP ? tx(`下一個階段是 ${L(nextP.n)}，${md(nextP.s)} 開始。`, `Next phase: ${L(nextP.n)}, from ${md(nextP.s)}.`) : "",
       nextPlan ? tx(`接下來：${md(nextPlan.d)} ${L(nextPlan.t)}。`, `Coming up: ${md(nextPlan.d)}, ${L(nextPlan.t).replace(/^./, c => c.toLowerCase())}.`) : ""].filter(Boolean).join(tx("", " "));
     const empty = !D.steps.length && !D.rhythm.length && !D.where.length && !D.ask.length && !phases.length && !D.plan.length;
-    if (empty) { root.innerHTML = `<div class="wrap"><header class="s-hero"><h1 class="h1">${tx("從這裡開始", "Start here")}</h1><p class="lede">${tx("這一頁還沒有內容。", "This page has no content yet.")}</p></header></div>`; return; }
+    if (empty) { root.innerHTML = `<div class="wrap"><header class="s-hero"><h1 class="h1">${tx("從這裡開始", "Start here")}</h1><p class="lede">${tx("還沒有內容。", "No content yet.")}</p></header></div>`; return; }
 
     const steps = D.steps.length ? `<section class="s-first tile"><header><h2>${tx("第一天", "Day one")}</h2><span><b>${P.done}</b> / ${P.total}${P.done ? `<button class="s-reset" data-reset>${tx("重設", "Reset")}</button>` : ""}</span></header>
       <ol class="s-steps">${D.steps.map(s => { const on = have.has(s.id);
@@ -125,7 +125,7 @@
     const ask = D.ask.length ? `<section class="s-sec"><h2>${tx("該問誰", "Who to ask")}</h2><dl class="s-ask">${D.ask.map(a => `<div><dt>${esc(L(a.q))}</dt><dd>${esc(L(a.a))}</dd></div>`).join("")}</dl></section>` : "";
 
     root.innerHTML = `<div class="wrap">
-      <header class="s-hero"><p class="eyebrow">GEMS 2027${D.asof ? `\u00A0· ${tx(`更新於 ${md(D.asof)}`, `Updated ${md(D.asof)}`)}` : ""}</p>
+      <header class="s-hero">${D.asof ? `<p class="eyebrow">${tx(`資料截至 ${md(D.asof)}`, `Data as of ${md(D.asof)}`)}</p>` : ""}
         <h1 class="h1">${tx("從這裡開始", "Start here")}</h1>${lede ? `<p class="lede">${esc(lede)}</p>` : ""}</header>
       ${steps}${year()}${rhythm}${where}${ask}
     </div>`;

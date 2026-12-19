@@ -17,7 +17,7 @@
   const isUrl = v => typeof v === "string" && /^https?:\/\//i.test(v);
   const diff = (a, b) => Math.round((Date.parse(b + "T00:00:00Z") - Date.parse(a + "T00:00:00Z")) / DAY);
   const taipeiToday = () => new Date(Date.now() + 8 * 36e5).toISOString().slice(0, 10);
-  const TYPES = [["all", "全隊", "All-team"], ["wet", "Wet lab", "Wet lab"], ["dry", "Dry lab", "Dry lab"], ["hp", "HP", "HP"], ["wiki", "Wiki", "Wiki"]].map(([k, zh, en]) => ({ k, zh, en }));
+  const TYPES = [["all", "全隊任務", "Team-wide"], ["wet", "Wet lab", "Wet lab"], ["dry", "Dry lab", "Dry lab"], ["hp", "Human Practices", "Human Practices"], ["wiki", "Wiki 與交付物", "Wiki & deliverables"]].map(([k, zh, en]) => ({ k, zh, en }));
   const TYPE = Object.fromEntries(TYPES.map(x => [x.k, x]));
 
   // ---------- validation ----------
@@ -188,7 +188,9 @@
   const tx = (zh, en) => (lang === "zh" ? zh : en);
   const L = o => (o && typeof o === "object" ? o[lang] || o.zh || o.en || "" : o || "");
   const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const md = d => `${+d.slice(5, 7)}/${+d.slice(8, 10)}`;
+  const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const md = d => tx(`${+d.slice(5, 7)}/${+d.slice(8, 10)}`, `${+d.slice(8, 10)} ${MON[+d.slice(5, 7) - 1]}`);
+  const calm = () => { try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return false; } };
   const qNow = (QS.get("now") || "").slice(0, 10);
 
   let NOW, D;
@@ -224,7 +226,7 @@
       <span class="tr-prog"><span class="tr-bar" role="img" aria-label="${esc(tx(`${m.of} 人中 ${m.n} 人通過`, `${m.n} of ${m.of} passed`))}"><i style="width:${pct}%"></i></span><span class="tr-cnt">${m.n} / ${m.of}</span></span>`;
     const needs = m.needs.length ? `<p class="tr-needs">${tx("先通過", "After")} ${m.needs.map(n => `<a href="#${n}">${M(n).no}. ${esc(L(M(n).t))}</a>`).join("")}</p>` : "";
     const more = [
-      m.prep.length ? `<div><h4>${tx("先讀", "Before class")}</h4><ul>${m.prep.map(p => `<li>${p.url ? `<a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(L(p.t))} ↗</a>` : esc(L(p.t))}${p.soon ? `<small>${tx("還沒開放", "not open yet")}</small>` : ""}</li>`).join("")}</ul></div>` : "",
+      m.prep.length ? `<div><h4>${tx("先讀", "Before class")}</h4><ul>${m.prep.map(p => `<li>${p.url ? `<a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(L(p.t))} ↗</a>` : esc(L(p.t))}${p.soon ? `<small>${tx("尚未開放", "not open yet")}</small>` : ""}</li>`).join("")}</ul></div>` : "",
       L(m.pass) ? `<div><h4>${tx("怎麼評量", "How it is assessed")}</h4><p>${esc(L(m.pass))}</p></div>` : ""
     ].join("");
     return `<li class="tr-step${state ? " is-" + state : ""}${S.hit === m.id ? " is-hit" : ""}" id="m-${m.id}"><span class="tr-node" aria-hidden="true">${m.no}</span>
@@ -252,7 +254,7 @@
         <thead><tr><th scope="col">${tx("成員", "Member")}</th>${ms.map(m => `<th scope="col"><a href="#${m.id}" title="${esc(L(m.t))}" aria-label="${esc(`${m.no}. ${L(m.t)}`)}"><b>${m.no}</b><span>${esc(L(m.t))}</span></a></th>`).join("")}</tr></thead>
         <tbody>${D.names.map(n => `<tr${S.who === n ? ' class="is-me"' : ""}><th scope="row">${esc(n)}</th>${ms.map(m => `<td>${m.who.includes(n) ? `<i aria-label="${esc(tx("已通過", "Passed"))}" role="img"></i>` : ""}</td>`).join("")}</tr>`).join("")}</tbody>
       </table></div>
-      <p class="tr-key"><i></i>${tx("已通過。數字是上面路徑的編號。", "Passed. The numbers are the steps in the path above.")}</p></section>`;
+      <p class="tr-key"><i></i>${tx("已通過；欄是模組編號。", "Passed; columns are module numbers.")}</p></section>`;
   }
 
   // ---------- page ----------
@@ -262,7 +264,7 @@
     const note = shown.length ? `<p class="tr-note">${tx(`data/training.js 有 ${shown.length} 處格式問題，其中 ${shown.filter(p => p.skip).length} 個模組沒有顯示。`, `data/training.js has ${shown.length} format problem${shown.length === 1 ? "" : "s"}; ${shown.filter(p => p.skip).length} module(s) are not shown.`)}</p>` : "";
     if (!D.modules.length) {
       const p = period();
-      const line = D.broken ? tx("訓練資料讀不到。", "The training data could not be read.")
+      const line = D.broken ? tx("資料讀不到。", "The data could not be read.")
         : p && NOW <= p[1] ? tx(`模組會在 ${md(p[0])} 訓練開始前公布，訓練到 ${md(p[1])}。`, `The modules are published before training starts on ${md(p[0])}; it runs until ${md(p[1])}.`)
         : tx("模組會在訓練開始前公布。", "The modules are published before training starts.");
       el.innerHTML = `<div class="wrap"><div class="tr-hero">${title}<p class="tr-empty">${line}</p></div>${D.broken ? "" : note}</div>`;
@@ -284,7 +286,7 @@
     if (!M(id)) return;
     S.open[id] = true; S.hit = id; render();
     const c = document.getElementById("m-" + id);
-    if (c) c.scrollIntoView({ block: "center", behavior: smooth ? "smooth" : "auto" });
+    if (c) c.scrollIntoView({ block: "center", behavior: smooth && !calm() ? "smooth" : "auto" });
   }
 
   el.addEventListener("toggle", e => { const id = e.target.dataset && e.target.dataset.m; if (id) S.open[id] = e.target.open; }, true);

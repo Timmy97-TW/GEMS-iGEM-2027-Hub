@@ -169,11 +169,11 @@
   // ---------- shell ----------
   // The pages in the nav. The others stay reachable from Today and the footer (MORE).
   const NAV = [
-    ["home", "index.html", "今天", "Today"], ["tasks", "tasks.html", "任務", "Tasks"], ["calendar", "calendar.html", "行事曆", "Calendar"], ["weekly", "weekly.html", "週報", "Weekly"], ["roadmap", "roadmap.html", "Roadmap", "Roadmap"], ["research", "research.html", "Research", "Research"],
+    ["home", "index.html", "今天", "Today"], ["me", "me.html", "我的", "Mine"], ["tasks", "tasks.html", "任務", "Tasks"], ["calendar", "calendar.html", "行事曆", "Calendar"], ["weekly", "weekly.html", "週報", "Weekly"], ["roadmap", "roadmap.html", "Roadmap", "Roadmap"], ["research", "research.html", "Research", "Research"],
     ["credits", "attributions.html", "貢獻與成長", "Growth"], ["links", "links.html", "連結", "Links"]
   ].map(([k, href, zh, en]) => ({ k, href, zh, en }));
   const MORE = [
-    ["start", "start.html", "從這裡開始", "Start here"], ["project", "project.html", "題目", "Project"], ["training", "training.html", "訓練", "Training"], ["lab", "lab.html", "Lab", "Lab"],
+    ["start", "start.html", "從這裡開始", "Start here"], ["project", "project.html", "題目", "Project"], ["training", "training.html", "訓練", "Training"], ["lab", "lab.html", "Lab", "Lab"], ["deliverables", "deliverables.html", "交付物", "Deliverables"],
     ["homework", "homework.html", "作業", "Homework"],
     ["team", "team.html", "團隊", "Team"], ["guide", "guide.html", "指南", "Guide"]
   ].map(([k, href, zh, en]) => ({ k, href, zh, en }));

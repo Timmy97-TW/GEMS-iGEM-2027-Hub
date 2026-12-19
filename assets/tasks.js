@@ -16,7 +16,7 @@
   const taipeiToday = () => new Date(Date.now() + 8 * 36e5).toISOString().slice(0, 10);
 
   // Same keys as PIPES and ST in assets/core.js.
-  const TYPES = [["all", "全隊", "All-team"], ["wet", "Wet lab", "Wet lab"], ["dry", "Dry lab", "Dry lab"], ["hp", "HP", "HP"], ["wiki", "Wiki", "Wiki"]].map(([k, zh, en]) => ({ k, zh, en }));
+  const TYPES = [["all", "全隊任務", "Team-wide"], ["wet", "Wet lab", "Wet lab"], ["dry", "Dry lab", "Dry lab"], ["hp", "Human Practices", "Human Practices"], ["wiki", "Wiki 與交付物", "Wiki & deliverables"]].map(([k, zh, en]) => ({ k, zh, en }));
   const STS = [["todo", "未開始", "Not started", "var(--todo)"], ["doing", "進行中", "In progress", "var(--doing)"], ["stuck", "卡住", "Stuck", "var(--stuck)"], ["done", "完成", "Done", "var(--done)"]].map(([k, zh, en, c]) => ({ k, zh, en, c }));
   const TYPE = Object.fromEntries(TYPES.map(x => [x.k, x])), ST = Object.fromEntries(STS.map(x => [x.k, x]));
 
@@ -184,7 +184,9 @@
   const tx = (zh, en) => (lang === "zh" ? zh : en);
   const L = o => (o && typeof o === "object" ? o[lang] || o.zh || o.en || "" : o || "");
   const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const md = d => `${+d.slice(5, 7)}/${+d.slice(8, 10)}`;
+  const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const md = d => tx(`${+d.slice(5, 7)}/${+d.slice(8, 10)}`, `${+d.slice(8, 10)} ${MON[+d.slice(5, 7) - 1]}`);
+  const calm = () => { try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return false; } };
   const qNow = (QS.get("now") || "").slice(0, 10);
 
   let NOW, D, RMT, NODE, TRN;
@@ -329,7 +331,7 @@
     const errs = D.problems.filter(p => !p.warn);
     const note = errs.length ? `<p class="tk-note">${tx(`data/tasks.js 有 ${errs.length} 處格式問題，其中 ${errs.filter(p => p.skip).length} 筆沒有顯示。`, `data/tasks.js has ${errs.length} format problem${errs.length === 1 ? "" : "s"}; ${errs.filter(p => p.skip).length} row(s) are not shown.`)}</p>` : "";
     if (!D.tasks.length) {
-      const line = D.broken ? tx("任務資料讀不到。", "The task data could not be read.") : NOW < PUBLISH ? tx(`任務 ${md(PUBLISH)} 公布。`, `Tasks are published on ${md(PUBLISH)}.`) : tx("還沒有任務。", "No tasks yet.");
+      const line = D.broken ? tx("資料讀不到。", "The data could not be read.") : NOW < PUBLISH ? tx(`任務 ${md(PUBLISH)} 公布。`, `Tasks are published on ${md(PUBLISH)}.`) : tx("還沒有任務。", "No tasks yet.");
       el.innerHTML = `<div class="wrap"><div class="tk-hero">${title}<p class="tk-empty">${line}<a href="roadmap.html">${tx("看 Roadmap", "See the Roadmap")} →</a></p></div>${D.broken ? "" : note}</div>`;
       return;
     }
@@ -350,7 +352,7 @@
     S.view = "tasks"; if (!match(t)) clear();
     S.hit = id; render();
     const c = document.getElementById(id);
-    if (c) c.scrollIntoView({ block: "center", behavior: smooth ? "smooth" : "auto" });
+    if (c) c.scrollIntoView({ block: "center", behavior: smooth && !calm() ? "smooth" : "auto" });
   }
 
   el.addEventListener("click", e => {

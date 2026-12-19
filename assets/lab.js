@@ -15,7 +15,7 @@
   const add = (d, n) => iso(new Date(utc(d).getTime() + n * DAY)), diff = (a, b) => Math.round((utc(b) - utc(a)) / DAY);
   const today = () => { const q = (QS.get("now") || "").slice(0, 10); return isDay(q) ? q : new Date(Date.now() + 8 * 36e5).toISOString().slice(0, 10); };
 
-  const TYPES = [["all", "var(--navy2)", "全隊", "All-team"], ["wet", "var(--teal)", "Wet lab", "Wet lab"], ["dry", "var(--blue)", "Dry lab", "Dry lab"], ["hp", "var(--green)", "HP", "HP"], ["wiki", "var(--violet)", "Wiki", "Wiki"]]
+  const TYPES = [["all", "var(--navy2)", "全隊任務", "Team-wide"], ["wet", "var(--teal)", "Wet lab", "Wet lab"], ["dry", "var(--blue)", "Dry lab", "Dry lab"], ["hp", "var(--green)", "Human Practices", "Human Practices"], ["wiki", "var(--violet)", "Wiki 與交付物", "Wiki & deliverables"]]
     .map(([k, c, zh, en]) => ({ k, c, zh, en }));
   const TYPE = Object.fromEntries(TYPES.map(t => [t.k, t]));
   const STAGES = [["asked", "已提出", "Asked"], ["ordered", "已下單", "Ordered"], ["shipped", "運送中", "Shipped"], ["arrived", "已到貨", "Arrived"]].map(([k, zh, en]) => ({ k, zh, en }));
@@ -154,18 +154,18 @@
     return list.map(p => `<li id="${esc(p.id)}"${S.hit === p.id ? ' class="is-hit"' : ""}><code>${esc(p.id)}</code>
       <div><h3>${p.link ? `<a href="${esc(p.link)}" target="_blank" rel="noopener">${esc(L(p.t))}</a>` : esc(L(p.t))}${has(p.use) ? `<span>${esc(L(p.use))}</span>` : ""}</h3>
         <p>${pill(p.type)}${p.v ? `<span class="tn">v${esc(p.v)}</span>` : ""}${p.updated ? `<span class="tn">${tx(`${md(p.updated)} 更新`, `updated ${md(p.updated)}`)}</span>` : ""}${has(p.time) ? `<span>${esc(L(p.time))}</span>` : ""}${trainChip(p.train, M)}${p.tasks.map(t => taskChip(t, K)).join("")}</p></div>
-      <div class="l-side">${p.checked ? `<span class="l-ok">${TICK}${tx("跑成功過", "Run successfully")}</span>` : `<span class="l-draft">${tx("還沒驗證", "Not yet run")}</span>`}${p.link ? `<a class="l-open" href="${esc(p.link)}" target="_blank" rel="noopener" aria-label="${esc(tx("開啟", "Open") + " " + L(p.t))}">${tx("開啟", "Open")} ↗</a>` : `<span class="l-nolink">${tx("文件還沒寫", "Not written yet")}</span>`}</div></li>`).join("");
+      <div class="l-side">${p.checked ? `<span class="l-ok">${TICK}${tx("跑成功過", "Run successfully")}</span>` : `<span class="l-draft">${tx("還沒驗證", "Not yet run")}</span>`}${p.link ? `<a class="l-open" href="${esc(p.link)}" target="_blank" rel="noopener" aria-label="${esc(tx("打開", "Open") + " " + L(p.t))}">${tx("打開", "Open")} ↗</a>` : `<span class="l-nolink">${tx("文件還沒寫", "Not written yet")}</span>`}</div></li>`).join("");
   }
   const count = d => { const n = shown(d).length; return n === d.protocols.length ? tx(`${n} 份`, `${n}`) : tx(`${n} / ${d.protocols.length} 份`, `${n} of ${d.protocols.length}`); };
 
   function page(d, NOW) {
     const empty = !(d.rules.length || d.before.length || d.protocols.length || d.gear.length || d.orders.length);
-    const eyebrow = ["Lab", d.asof ? tx(`更新至 ${md(d.asof)}`, `updated ${md(d.asof)}`) : ""].filter(Boolean).join(" · ");
-    const sampleNote = d.demo ? `<p class="l-sample">${tx("示範內容：規則、protocol、設備和訂單都是虛構的，只用來看頁面填好後的樣子。", "Sample content: the rules, protocols, equipment and orders are invented, shown only to preview the filled-in page.")}</p>` : "";
+    const eyebrow = d.asof ? tx(`資料截至 ${md(d.asof)}`, `Data as of ${md(d.asof)}`) : "";
+    const sampleNote = d.demo ? `<p class="l-sample">${tx("示範資料：規則、protocol、設備和訂單都是虛構的。", "Sample data: every rule, protocol, piece of equipment and order is invented.")}</p>` : "";
     const lab = nextLab(NOW, d);
     const nextBlock = lab.length ? `<section class="l-sec" id="next">${h2(tx("接下來的實驗室時段", "Next lab sessions"), `<a class="more" href="${keep("calendar.html")}">${tx("行事曆", "Calendar")} →</a>`)}
       <ol class="l-next">${lab.map(e => `<li><a href="${e.href}"><time datetime="${e.d}">${esc(mdw(e.d))}</time><b class="tn">${e.s ? esc(e.s + (e.f ? "–" + e.f : "")) : tx("整天", "All day")}</b><span>${esc(e.t)}${e.where ? ` · ${esc(e.where)}` : ""}${e.tentative ? ` · ${tx("暫定", "tentative")}` : ""}</span></a></li>`).join("")}</ol></section>` : "";
-    if (empty) return `<div class="wrap"><div class="l-hero"><p class="eyebrow">${esc(eyebrow)}</p><h1 class="h1">Lab</h1>
+    if (empty) return `<div class="wrap"><div class="l-hero">${eyebrow ? `<p class="eyebrow">${esc(eyebrow)}</p>` : ""}<h1 class="h1">Lab</h1>
       <p class="lede">${tx("規則、protocol 和設備還沒放上來。", "The rules, protocols and equipment are not up yet.")}</p>${sampleNote}</div>
       ${nextBlock}<p class="l-go"><a class="btn btn--ghost" href="${keep("calendar.html")}">${tx("行事曆", "Calendar")}</a></p></div>`;
 
@@ -198,7 +198,7 @@
               ${late ? `<b class="l-late">${tx(`晚了 ${late} 天`, `${late} ${late === 1 ? "day" : "days"} late`)}</b>` : slip ? `<b class="l-slip">${tx(`會晚 ${slip} 天到`, `will arrive ${slip} ${slip === 1 ? "day" : "days"} late`)}</b>` : ""}</li>`; }).join("")}</ul></li>`; }).join("")}</ol></section>` : "";
 
     return `<div class="wrap">
-      <div class="l-hero"><p class="eyebrow">${esc(eyebrow)}</p><h1 class="h1">Lab</h1>${sampleNote}</div>
+      <div class="l-hero">${eyebrow ? `<p class="eyebrow">${esc(eyebrow)}</p>` : ""}<h1 class="h1">Lab</h1>${sampleNote}</div>
       ${before || rules ? `<div class="l-two l-two--${(before ? 1 : 0) + (rules ? 1 : 0)}">${before}${rules}</div>` : ""}
       ${nextBlock}${protocols}${gear}${orders}
     </div>`;
@@ -212,7 +212,9 @@
   const jump = () => { let id = ""; try { id = decodeURIComponent(location.hash.slice(1)); } catch (e) {} if (!id || !D) return;
     if (D.protocols.some(p => p.id === id)) { S.q = ""; S.type = "*"; S.checked = false; S.hit = id; render(); } else S.hit = "";
     const t = document.getElementById(id); if (!t || !root.contains(t)) return;
-    root.querySelectorAll(".is-hit").forEach(x => x.classList.remove("is-hit")); if (t.tagName === "LI") t.classList.add("is-hit"); t.scrollIntoView({ block: "center" }); };
+    root.querySelectorAll(".is-hit").forEach(x => x.classList.remove("is-hit")); if (t.tagName === "LI") { t.classList.add("is-hit"); hit = id; } t.scrollIntoView({ block: "center" }); };
+  let hit = "";
+  const mark = () => { const t = hit && document.getElementById(hit); if (t && root.contains(t)) t.classList.add("is-hit"); };
   root.addEventListener("click", e => {
     const b = e.target.closest("[data-type],[data-checked],[data-tick]"); if (!b || !D) return;
     if (b.dataset.type) { S.type = b.dataset.type; root.querySelectorAll("[data-type]").forEach(x => x.setAttribute("aria-pressed", x.dataset.type === S.type)); relist(); }
@@ -221,7 +223,7 @@
       b.setAttribute("aria-pressed", ticks.has(k)); const n = root.querySelector("[data-n]"); if (n) n.textContent = `${D.before.filter(x => ticks.has(tickKey(x))).length} / ${D.before.length}`; }
   });
   root.addEventListener("input", e => { if (e.target.dataset && "q" in e.target.dataset) { S.q = e.target.value; relist(); } });
-  document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-lang]"); if (b && (b.dataset.lang === "zh" || b.dataset.lang === "en")) { lang = b.dataset.lang; render(); } });
+  document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-lang]"); if (b && (b.dataset.lang === "zh" || b.dataset.lang === "en")) { lang = b.dataset.lang; render(); mark(); } });
   addEventListener("hashchange", jump);
   render(); jump();
 })();

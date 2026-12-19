@@ -5,9 +5,10 @@
 #page {
   --done: #00B87A; --doing: #0167EF; --stuck: #D93036; --todo: #C7C7CC; --late: #D99A0B;
   --card: #F5F5F7;
-  padding: 0 0 64px;
+  padding: 0 0 72px;
 }
-#page .wrap { max-width: 1180px; }
+#page .wrap { max-width: 1120px; }
+#page :is(.tk-sum, .tk-card, .tk-pt a) { --ink3: #6B6B70; }   /* small grey text on a grey card: 4.5:1 or better */
 #page .tk-hero { padding: 64px 0 8px; }
 #page .tk-mock { display: inline-block; margin-top: 16px; font-size: 14px; color: #7A5600; background: #FFF6DA; border-radius: 12px; padding: 8px 14px; }
 #page .tk-empty { margin-top: 18px; font-size: clamp(18px, 2vw, 22px); color: var(--ink2); display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: baseline; }
@@ -136,7 +137,7 @@
   #page .tk-n small { white-space: normal; line-height: 1.3; }
 }
 @media (max-width: 720px) {
-  #page .tk-hero { padding-top: 40px; }
+  #page .tk-hero { padding-top: 44px; }
   #page .tk-bar { position: static; }
   #page .tk-n b { font-size: 28px; }
   #page .tk-ppl li { grid-template-columns: minmax(0, 1fr) 90px 18px; }

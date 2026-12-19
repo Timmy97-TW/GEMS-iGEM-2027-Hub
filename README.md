@@ -15,6 +15,7 @@ Six pages in the nav:
 | Page | Answers |
 |---|---|
 | `index.html` Today | What do I do now: where the season stands, this week's goals, everything dated in the next six weeks, the next milestone, the latest news, one card per board (Roadmap, Research, Growth, Members), quick links |
+| `me.html` Mine | Pick your name once (kept on your device only) and see just your tasks, your next dates and lab shifts, this week's to-dos, open homework and training. A filter, not privacy: everything on it is public elsewhere on the site. Shares the chosen name with the Tasks board. |
 | `tasks.html` Tasks | Who is doing what and what still needs people: small tasks grouped under the roadmap, seats taken and open, one person's tasks, and a by-person view. Empty until tasks are published on 30 Jan. |
 | `calendar.html` Calendar | Everything with a date in one place: classes, online meetings, lab shifts, HP and outreach events, visits, milestones, homework. A list by week, a month grid and a week of time slots; filters by task, type of work and kind that the browser remembers; a calendar file for the phone |
 | `weekly.html` Weekly | One post per week, written after Saturday class: what to do before next Saturday, what was decided, what happened, notices. Every decision across the season is at `weekly.html#decisions`. Replaces the old This week and News pages, which now redirect here. |
@@ -26,6 +27,7 @@ Six pages in the nav:
 | `start.html` Start here | For a new member or anyone who lost track: a first-day checklist, the year in one strip, what repeats every week, which page answers which question, who to ask. |
 | `training.html` Training | The wet-lab training modules in order: what to read first, when each is assessed, how many of the team have passed. Shows no individual unless `showNames` is turned on. |
 | `lab.html` Lab | Before your first shift, the protocol index, equipment and how to book it, and where each order stands. |
+| `deliverables.html` Deliverables | Everything that must exist by the Wiki freeze: medal criteria, prizes, wiki pages, forms, each with an owner seat, a due date and a status. Empty until the instructor enters the official 2027 criteria. |
 
 `week.html`, `homework.html`, `announcements.html`, `team.html` and `guide.html` still work and are linked from Today and the footer. `milestones.html` forwards to `roadmap.html#milestones`.
 
@@ -42,6 +44,7 @@ Everything a person edits is one entry in `data/`. Each file starts with a comme
 | Fill in the project on 23 Jan | `data/project.js`: set `status: "set"` and fill `name`, `line`, `problem`, `approach`, then `parts`, `unknowns`, `claims`, `scope`. Until then list topics still in the running under `candidates`. Run `node tools/check-project.js`. |
 | Add a training module or record passes | `data/training.js`. While `showNames` is `false` write `passed` as counts (`{ safety: 24 }`), never names: the file itself is public. Run `node tools/check-training.js`. |
 | Add a protocol, a piece of equipment or an order | `data/lab.js`: `protocols`, `gear`, `orders`. No prices, addresses or names. Run `node tools/check-lab.js`. |
+| Add or update a deliverable | `data/deliverables.js`: `groups` and `items`. Copy criteria from the official iGEM page named in `source`, never from memory or an earlier year. Owners are seat codes, not names. Run `node tools/check-deliverables.js`. |
 | Change the Start here page | `data/start.js`. Keep each step's `id`: readers' ticks are stored under it. Run `node tools/check-start.js`. |
 | Set homework | Add an entry to `data/homework.js` with a new `id` |
 | Add an event (a visit, an expert meeting, a filming day) | Add an entry to `CAL_EVENTS` in `data/calendar.js` with a new `id`, a `date`, a `kind` and a title. Times, venue label, `task` (an ID from the roadmap, such as `T0101`), note and link are optional. `group` is optional too and means the type of work (wet, dry, hp, wiki …), not a team someone belongs to |

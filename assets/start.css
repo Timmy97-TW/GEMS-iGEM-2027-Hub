@@ -5,8 +5,9 @@
 #page .wrap { max-width: 1120px; }
 #page .s-hero { padding: 64px 0 32px; }
 #page .s-hero .lede { max-width: 760px; }
-#page .s-sec { margin-top: 64px; }
-#page .s-sec > h2, #page .s-first h2 { font-size: clamp(24px, 3vw, 32px); }
+#page .s-sec { margin-top: 56px; }
+#page .tile { --ink3: #6B6B70; }   /* small grey text on a grey tile: 4.5:1 or better */
+#page .s-sec > h2, #page .s-first h2 { font-size: clamp(22px, 2.6vw, 28px); }
 #page .s-sec > h2 { margin-bottom: 22px; }
 
 /* day one */
@@ -52,7 +53,7 @@
 
 /* every week */
 #page .s-rhy { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
-#page .s-rhy .tile { display: flex; flex-direction: column; padding: 22px 24px 22px; transition: background .2s; }
+#page .s-rhy .tile { display: flex; flex-direction: column; padding: 18px 20px 18px; border-radius: 20px; transition: background .2s; }
 #page .s-rhy a.tile:hover { background: var(--tile2); }
 #page .s-rhy i { font-size: 13px; font-weight: 600; color: var(--ink3); font-variant-numeric: tabular-nums; }
 #page .s-rhy h3 { font-size: 19px; line-height: 1.35; margin-top: 10px; }
@@ -77,13 +78,12 @@
 }
 @media (max-width: 640px) {
   #page .s-hero { padding: 44px 0 24px; }
-  #page .s-sec { margin-top: 48px; }
+  #page .s-sec { margin-top: 44px; }
   #page .s-steps > li { flex-direction: column; align-items: stretch; gap: 0; }
   #page .s-steps button { padding-bottom: 10px; }
   #page .s-steps button:last-child { padding-bottom: 16px; }
   #page .s-go { max-width: none; text-align: left; padding: 0 0 16px 38px; }
   #page .s-rhy { gap: 12px; }
-  #page .s-rhy .tile { padding: 18px 18px 18px; border-radius: 22px; }
   #page .s-rhy h3 { font-size: 17px; }
   #page .s-ph > li { grid-template-columns: 128px minmax(0, 1fr); gap: 0 10px; }
 }

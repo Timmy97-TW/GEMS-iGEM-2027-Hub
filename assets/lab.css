@@ -2,18 +2,19 @@
    Colour: work type (always next to its name), green for "run successfully", amber for late. Each also says it in words. */
 #page { padding: 0 0 72px; }
 #page .wrap { max-width: 1120px; }
-#page .l-hero { padding: 72px 0 8px; }
-#page .l-sample { display: inline-block; margin-top: 18px; font-size: 14px; color: #7A5600; background: #FFF6DA; border-radius: 12px; padding: 8px 14px; }
+#page .l-hero { padding: 64px 0 8px; }
+#page :is(.tile, .l-gear > li, .l-pipe ul li) { --ink3: #6B6B70; }   /* small grey text on a tinted tile: 4.5:1 or better */
+#page .l-sample { display: inline-block; margin-top: 16px; font-size: 14px; color: #7A5600; background: #FFF6DA; border-radius: 12px; padding: 8px 14px; }
 #page code { font-family: var(--mono); font-size: 12px; color: var(--ink3); }
 #page .l-sec { margin-top: 56px; }
 #page .l-h { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; margin-bottom: 18px; }
-#page .l-h h2 { font-size: clamp(21px, 2.4vw, 26px); }
+#page .l-h h2 { font-size: clamp(22px, 2.6vw, 28px); }
 #page .l-h > span { font-size: 14px; color: var(--ink3); font-variant-numeric: tabular-nums; }
 #page .tile .l-h h2 { font-size: 20px; }
 #page .l-go { margin-top: 36px; }
-#page li.is-hit { outline: 2px solid var(--blue2); outline-offset: 4px; border-radius: 12px; }
+#page li.is-hit { outline: 2px solid var(--ink); outline-offset: 4px; border-radius: 12px; }
 #page .l-chip { display: inline-flex; align-items: center; font-size: 12.5px; line-height: 1; padding: 4px 9px; border-radius: 999px; background: rgba(0, 0, 0, .06); color: var(--ink2); white-space: nowrap; }
-#page a.l-chip { color: var(--blue); background: rgba(1, 103, 239, .09); }
+#page a.l-chip { color: #0052C2; background: rgba(1, 103, 239, .09); }
 #page a.l-chip:hover { background: rgba(1, 103, 239, .16); }
 #page .l-type { display: inline-flex; align-items: center; gap: 6px; color: var(--ink2); white-space: nowrap; }
 #page .l-type i { width: 9px; height: 9px; border-radius: 3px; background: var(--c); flex: none; }
@@ -28,9 +29,9 @@
 #page :is(.l-check, .l-rules) li:last-child { padding-bottom: 0; }
 #page :is(.l-check, .l-rules) p { font-size: 17px; line-height: 1.5; padding-top: 2px; }
 #page :is(.l-check, .l-rules) small { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; font-size: 14px; line-height: 1.5; color: var(--ink2); }
-#page .l-check button { width: 30px; height: 30px; border-radius: 50%; background: #fff; box-shadow: inset 0 0 0 1.5px var(--ink4); display: grid; place-items: center; transition: background .15s, box-shadow .15s; }
+#page .l-check button { width: 24px; height: 24px; margin: 3px; border-radius: 50%; background: #fff; box-shadow: inset 0 0 0 1.5px var(--ink4); display: grid; place-items: center; transition: background .15s, box-shadow .15s; }
 #page .l-check button:hover { box-shadow: inset 0 0 0 1.5px var(--ink2); }
-#page .l-check svg { width: 16px; height: 16px; fill: none; stroke: transparent; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+#page .l-check svg { width: 14px; height: 14px; fill: none; stroke: transparent; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 #page .l-check button[aria-pressed="true"] { background: var(--green); box-shadow: none; }
 #page .l-check button[aria-pressed="true"] svg { stroke: #fff; }
 #page .l-check button[aria-pressed="true"] + div p { color: var(--ink3); }

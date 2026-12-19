@@ -15,7 +15,7 @@
   const add = (d, n) => iso(new Date(utc(d).getTime() + n * DAY)), diff = (a, b) => Math.round((utc(b) - utc(a)) / DAY);
   const today = () => { const q = (QS.get("now") || "").slice(0, 10); return isDay(q) ? q : new Date(Date.now() + 8 * 36e5).toISOString().slice(0, 10); };
 
-  const TYPES = [["all", "var(--navy2)", "全隊", "All-team"], ["wet", "var(--teal)", "Wet lab", "Wet lab"], ["dry", "var(--blue)", "Dry lab", "Dry lab"], ["hp", "var(--green)", "HP", "HP"], ["wiki", "var(--violet)", "Wiki", "Wiki"]]
+  const TYPES = [["all", "var(--navy2)", "全隊任務", "Team-wide"], ["wet", "var(--teal)", "Wet lab", "Wet lab"], ["dry", "var(--blue)", "Dry lab", "Dry lab"], ["hp", "var(--green)", "Human Practices", "Human Practices"], ["wiki", "var(--violet)", "Wiki 與交付物", "Wiki & deliverables"]]
     .map(([k, c, zh, en]) => ({ k, c, zh, en }));
   const TYPE = Object.fromEntries(TYPES.map(t => [t.k, t]));
   const UST = { open: ["未解", "Open"], testing: ["測試中", "Testing"], answered: ["有答案", "Answered"] };
@@ -147,7 +147,7 @@
   }
   const decidedBlock = () => { const ds = decided(4); return ds.length ? `<section class="p-sec">${h2(tx("最近的決定", "Latest decisions"), `<a class="more" href="${keep("weekly.html")}">${tx("週報", "Weekly")} →</a>`)}
     <ol class="p-log">${ds.map(x => `<li><time datetime="${x.week}">${md(x.week)}</time><p><a href="${keep("weekly.html#" + x.week)}">${esc(x.t)}</a></p></li>`).join("")}</ol></section>` : ""; };
-  const sampleNote = d => (d.demo ? `<p class="p-sample">${tx("示範內容：這是虛構的題目，只用來看頁面填好後的樣子。", "Sample content: an invented topic, shown only to preview the filled-in page.")}</p>` : "");
+  const sampleNote = d => (d.demo ? `<p class="p-sample">${tx("示範資料：題目和內容都是虛構的。", "Sample data: the topic and everything about it are invented.")}</p>` : "");
 
   // ---------- choosing ----------
   function steps(d, NOW) {
@@ -185,7 +185,7 @@
   function project(d) {
     const tc = taskCounts();
     const R = get(() => RESEARCH), RQ = Object.fromEntries((R && Array.isArray(R.rqs) ? R.rqs : []).filter(q => q && q.id).map(q => [q.id, q]));
-    const eyebrow = [tx("題目", "Project"), d.decide ? tx(`${md(d.decide)} 定題`, `fixed ${md(d.decide)}`) : "", d.asof ? tx(`更新至 ${md(d.asof)}`, `updated ${md(d.asof)}`) : ""].filter(Boolean).join(" · ");
+    const eyebrow = [tx("題目", "Project"), d.decide ? tx(`${md(d.decide)} 定題`, `fixed ${md(d.decide)}`) : "", d.asof ? tx(`資料截至 ${md(d.asof)}`, `Data as of ${md(d.asof)}`) : ""].filter(Boolean).join(" · ");
     const two = [["problem", tx("問題", "Problem")], ["approach", tx("做法", "Approach")]].filter(([k]) => has(d[k]));
     const used = TYPES.filter(t => d.parts.some(p => p.type === t.k));
     const typeLink = (t, inner) => (tc && tc.by[t.k] ? `<a href="${keep("tasks.html?type=" + t.k)}" style="--c:${t.c}">${inner}</a>` : `<span style="--c:${t.c}">${inner}</span>`);
@@ -215,10 +215,12 @@
 
   // ---------- render ----------
   const jump = () => { let id = ""; try { id = decodeURIComponent(location.hash.slice(1)); } catch (e) {} const t = id && document.getElementById(id); if (!t || !root.contains(t)) return;
-    root.querySelectorAll(".is-hit").forEach(x => x.classList.remove("is-hit")); t.classList.add("is-hit"); t.scrollIntoView({ block: "center" }); };
+    root.querySelectorAll(".is-hit").forEach(x => x.classList.remove("is-hit")); t.classList.add("is-hit"); hit = id; t.scrollIntoView({ block: "center" }); };
+  let hit = "";
+  const mark = () => { const t = hit && document.getElementById(hit); if (t && root.contains(t)) t.classList.add("is-hit"); };
   const render = () => { try { const d = data(); root.innerHTML = d.status === "set" ? project(d) : choosing(d, today()); }
     catch (e) { root.innerHTML = `<div class="wrap"><div class="p-hero"><h1 class="h1">${tx("題目", "Project")}</h1><p class="lede">${tx("資料讀不到。", "The data could not be read.")}</p></div></div>`; } };
-  document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-lang]"); if (b && (b.dataset.lang === "zh" || b.dataset.lang === "en")) { lang = b.dataset.lang; render(); } });
+  document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-lang]"); if (b && (b.dataset.lang === "zh" || b.dataset.lang === "en")) { lang = b.dataset.lang; render(); mark(); } });
   addEventListener("hashchange", jump);
   render(); jump();
 })();

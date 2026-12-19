@@ -73,6 +73,10 @@
   const LGROUPS = obj(() => LINK_GROUPS, []).filter(g => g && g.id);
   const ASKS = read("team.js", () => ASK, { q: "text", a: "text" });
   const HOLD = obj(() => HOLDERS, {});
+  const ROS = obj(() => ROSTER, []).filter(p => p && p.n);
+  // The three weekly boards. Until the first real update they hold demo data, which Today never shows as fact (?demo previews it).
+  const liveD = d => (d && (!d.mock || QS.has("demo")) ? d : null);
+  const RM = liveD(obj(() => ROADMAP, null)), RS = liveD(obj(() => RESEARCH, null)), BD = liveD(obj(() => BOARD_DATA, null));
   const OUT = read("attributions.js", () => OUTSIDE, { t: "text" });
   const CRED = obj(() => CREDITS, []).filter(c => c && c.t);
   ANN.forEach((a, i) => { a.id = `${a.d}-${ANN.length - i}`; });
@@ -149,7 +153,7 @@
   ].map(([k, href, zh, en]) => ({ k, href, zh, en }));
   const MORE = [
     ["week", "week.html", "本週", "This week"], ["homework", "homework.html", "作業", "Homework"], ["news", "announcements.html", "公告", "News"],
-    ["team", "team.html", "負責人", "Owners"], ["guide", "guide.html", "指南", "Guide"]
+    ["team", "team.html", "團隊", "Team"], ["guide", "guide.html", "指南", "Guide"]
   ].map(([k, href, zh, en]) => ({ k, href, zh, en }));
   const SITE = () => tx("GEMS 2027 專案中心", "GEMS 2027 Project Hub");
   function shell() {
@@ -164,7 +168,7 @@
     $("#foot").innerHTML = `<div class="foot__in">
       <div><h4>${SITE()}</h4>
         <p>${tx("GEMS Taiwan 2027 iGEM 隊的入口。", "The front door for the GEMS Taiwan 2027 iGEM team.")}</p>
-        <p>${tx("這是公開網站。貢獻與成長頁列出每位隊員的貢獻、等級、出席與時數，Research 頁列出每份來源是誰讀的；其他頁面不放個人資料和聯絡方式。照片只存在 Drive。時程與規則每天從系統網站同步；標 ? 的日期是推估。", "This site is public. The Growth page lists each member's contributions, levels, attendance and hours, and the Research page shows who read each source; the other pages hold no personal details or contact information. Photos stay in Drive. The schedule and rules sync daily from the System site; dates marked ? are estimates.")}</p></div>
+        <p>${tx("這是公開網站。貢獻與成長頁列出每位隊員的貢獻、等級、出席與時數，Research 頁列出每份來源是誰讀的；團隊頁列出隊員的名字。任何頁面都不放學校、年級和聯絡方式。照片只存在 Drive。時程與規則每天從系統網站同步；標 ? 的日期是推估。", "This site is public. The Growth page lists each member's contributions, levels, attendance and hours, and the Research page shows who read each source; the Team page lists members by name. No page holds a school, a grade or contact information. Photos stay in Drive. The schedule and rules sync daily from the System site; dates marked ? are estimates.")}</p></div>
       <div><h4>${tx("頁面", "Pages")}</h4><nav>${NAV.concat(MORE).map(p => `<a href="${p.href}">${esc(L(p))}</a>`).join("")}</nav></div>
       <div><h4>${tx("為什麼這樣做", "Why we work this way")}</h4><nav><a href="${SYS}">${tx("GEMS iGEM 系統網站", "The GEMS iGEM System site")} ↗</a></nav></div>
     </div>`;
@@ -190,14 +194,14 @@
       <div class="rb__row rb__row--b">${NODES.filter(n => n.lane !== "deadline").map(dot).join("")}</div>
       ${TODAY >= R0 && TODAY < iso(m1) ? `<div class="rb__today" style="left:${rx(TODAY)}%"><span>${tx("今天", "Today")}</span></div>` : ""}
     </div></div>
-    <p class="legend">${[...new Set(NODES.map(n => n.lane))].map(k => lane({ lane: k })).map(l => `<span><i style="--c:${l.c}"></i>${esc(L(l))}</span>`).join("")}<span>${tx("標 ? 的日期是推估，iGEM 公布 2027 行事曆後更新。", "Dates marked ? are estimates until iGEM announces its 2027 calendar.")}</span></p>`;
+    <p class="legend">${[...new Set(NODES.map(n => n.lane))].map(k => lane({ lane: k })).map(l => `<span><i style="--c:${l.c}"></i>${esc(L(l))}</span>`).join("")}<span>${tx("? 是推估日期", "? marks an estimate")}</span></p>`;
   }
 
   // ---------- shared lists ----------
   const goalsHTML = (w, inSeason) => w && w.goals.some(g => g && g.t)
     ? `<ul class="list goals">${w.goals.filter(g => g && g.t).map(g => `<li class="${g.done ? "is-done" : ""}">${g.done ? ic("check") : "<i></i>"}<div><p>${esc(L(g.t))}</p><small>${[g.done ? tx("完成", "Done") : "", whoHTML(g.owner), g.link ? linkTo(g.link) : ""].filter(Boolean).join(" · ")}</small></div></li>`).join("")}</ul>`
-    : empty(tx("這一週的目標還沒寫。", "No goals written for this week yet.")) + (inSeason ? routine() : "");
-  const routine = () => { const ch = sea("chores").filter(c => c.t); return ch.length ? `<p class="k">${tx("每週固定要做的事", "What everyone does every week")}</p><ul class="list goals">${ch.map(c => `<li><i></i><div><p>${esc(L(c.t))}</p><small>${[L(c.who), c.min ? `${c.min} ${tx("分鐘", "min")}` : ""].filter(Boolean).map(esc).join(" · ")}</small></div></li>`).join("")}</ul>` : ""; };
+    : empty(tx("本週目標未公布。", "This week’s goals are not posted yet.")) + (inSeason ? routine() : "");
+  const routine = () => { const ch = sea("chores").filter(c => c.t); return ch.length ? `<p class="k">${tx("每週固定", "Every week")}</p><ul class="list goals">${ch.map(c => `<li><i></i><div><p>${esc(L(c.t))}</p><small>${[L(c.who), c.min ? `${c.min} ${tx("分鐘", "min")}` : ""].filter(Boolean).map(esc).join(" · ")}</small></div></li>`).join("")}</ul>` : ""; };
   const TAG = { team: { zh: "全隊", en: "Team" }, schedule: { zh: "時程", en: "Schedule" }, homework: { zh: "作業", en: "Homework" }, system: { zh: "系統", en: "System" }, igem: { zh: "iGEM", en: "iGEM" } };
   const linkRow = (l, full) => {
     const d = full ? linkD(l) : "", a = !l.url ? tx("尚未開放", "Not open yet") : l.access === "team" ? tx("團隊帳號", "Team account") : full ? "" : tx("公開", "Public");
@@ -212,33 +216,79 @@
   const P = {};
 
   // ----- Today: what do I do now -----
+  // The season as one bar: each phase is a segment, filled up to today.
+  const track = (mon, showWeek) => {
+    if (!PHASES.length || TODAY < KICK || TODAY > LAST) return "";
+    const span = diff(KICK, LAST) || 1, x = d => Math.max(0, Math.min(100, (diff(KICK, d) / span) * 100));
+    const total = Math.max(1, Math.ceil((diff(W1, LAST) + 1) / 7)), where = phaseOn(TODAY) || L((shadeOn(TODAY) || {}).n);
+    return `<div class="pt" aria-hidden="true">${PHASES.map(b => { const fill = TODAY > b.e ? 100 : TODAY < b.s ? 0 : ((diff(b.s, TODAY) + 1) / (diff(b.s, b.e) + 1)) * 100;
+      return `<i style="left:${x(b.s)}%;width:calc(${x(addDays(b.e, 1)) - x(b.s)}% - 3px)" title="${esc(L(b.n))}"><u style="width:${fill}%"></u></i>`; }).join("")}</div>
+      <p class="pt__k"><b>${esc(where)}</b><span class="tn">${showWeek ? esc(weekLabel(mon)) + tx(" ／ ", " of ") : ""}${tx(`共 ${total} 週`, showWeek ? total : `${total} weeks`)}</span></p>`;
+  };
+  // Everything with a date in the next six weeks, in one list: milestones, homework and the next session.
+  const agenda = () => {
+    const end = addDays(TODAY, 42), out = [];
+    NODES.filter(n => n.date >= TODAY && n.date <= end).forEach(n => out.push({ d: n.date, c: lane(n).c, t: L(n.t), k: L(lane(n)), href: `roadmap.html#${n.n}` }));
+    HW.filter(h => hwLive(h) && h.due <= end && !hwDone[h.id]).forEach(h => out.push({ d: h.due, c: "var(--violet)", t: L(h.t), k: tx("作業", "Homework") + (h.optional ? tx(" · 選做", " · optional") : ""), href: `homework.html#${h.id}` }));
+    for (let d = TODAY; d <= end; d = addDays(d, 1)) { const s = SES.find(x => d >= x.from && d <= x.to && x.days.includes(dow(d))); if (s) { out.push({ d, c: "var(--ink4)", t: L(s.t), k: tx("上課（暫定）", "Session (provisional)") }); break; } }
+    return out.sort((a, b) => a.d.localeCompare(b.d)).slice(0, 6);
+  };
+  const spark = v => { const m = Math.max(1, ...v); return `<div class="sp" aria-hidden="true">${v.map((n, i) => `<i${i === v.length - 1 ? ' class="is-now"' : ""} style="height:${Math.max(6, (n / m) * 100)}%"></i>`).join("")}</div>`; };
+  const stack = parts => `<div class="sb" aria-hidden="true">${parts.filter(p => p[0] > 0).map(([n, c]) => `<i style="flex:${n};background:${c}"></i>`).join("") || "<i></i>"}</div>`;
+  const stat = (href, label, big, unit, viz, sub) => `<a class="st" href="${href}"><span class="st__k">${esc(label)}<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${IC.right}</svg></span>
+      <p class="st__n"><b class="tn">${esc(big)}</b>${unit ? `<span>${esc(unit)}</span>` : ""}</p>${viz}<small>${esc(sub)}</small></a>`;
+  const NOT_YET = () => tx("尚未開始記錄", "Not recording yet");
+  const byWeek = (rows, weeks) => weeks.slice(-8).map(w => rows.filter(r => r.wk === w).length);
+  const boards = () => {
+    const out = [];
+    if (RM && Array.isArray(RM.tasks) && RM.tasks.length) {
+      const now = RM.mock && isDate(RM.asof) ? RM.asof : TODAY, n = st => RM.tasks.filter(t => t.st === st).length, late = RM.tasks.filter(t => t.st !== "done" && isDate(t.e) && t.e < now).length;
+      out.push(stat("roadmap.html", "Roadmap", n("done"), `/ ${RM.tasks.length}`, stack([[n("done"), "var(--green)"], [n("doing"), "var(--blue)"], [n("stuck"), "var(--red)"], [n("todo"), "var(--tile2)"]]),
+        [`${tx("進行中", "In progress")} ${n("doing")}`, n("stuck") ? `${tx("卡住", "Stuck")} ${n("stuck")}` : "", late ? `${tx("逾期", "Overdue")} ${late}` : ""].filter(Boolean).join(" · ")));
+    } else out.push(stat("roadmap.html", "Roadmap", "–", "", stack([]), NOT_YET()));
+    if (RS && Array.isArray(RS.cards) && RS.cards.length) {
+      const weeks = [...new Set(RS.cards.map(c => c.wk))].sort(), v = byWeek(RS.cards, weeks), open = (RS.rqs || []).filter(q => q.st !== "answered").length;
+      out.push(stat("research.html", "Research", RS.cards.length, tx("份來源", "sources"), spark(v), `${tx("本週", "This week")} +${v[v.length - 1]} · ${open} ${tx("題進行中", "open questions")}`));
+    } else out.push(stat("research.html", "Research", "–", "", stack([]), NOT_YET()));
+    if (BD && Array.isArray(BD.entries) && BD.entries.length) {
+      const weeks = [...new Set(BD.entries.map(e => e.wk))].sort(), v = byWeek(BD.entries, weeks);
+      const aw = [...new Set((BD.att || []).map(a => a.wk))].sort().pop(), att = (BD.att || []).filter(a => a.wk === aw), rate = att.length ? Math.round((att.filter(a => a.s === "P" || a.s === "L").length / att.length) * 100) : null;
+      out.push(stat("attributions.html", tx("貢獻與出席", "Growth"), rate == null ? v[v.length - 1] : rate, rate == null ? tx("筆", "entries") : tx("% 出席", "% present"), spark(v), `${tx("本週", "This week")} ${v[v.length - 1]} ${tx("筆紀錄", "entries")}`));
+    } else out.push(stat("attributions.html", tx("貢獻與出席", "Growth"), "–", "", stack([]), NOT_YET()));
+    if (ROS.length) {
+      out.push(stat("team.html#roster", tx("隊員", "Members"), ROS.length, tx("人", ""), `<div class="dots" aria-hidden="true">${ROS.map(() => "<i></i>").join("")}</div>`, tx("名單", "The roster")));
+    }
+    return out;
+  };
   P.home = [() => {
     const mon = monday(TODAY), w = weekEntry(mon), toKick = HAS ? diff(TODAY, KICK) : 0;
     const h1 = toKick > 0 ? tx(`距開季還有 <b class="tn">${toKick}</b> 天`, `<b class="tn">${toKick}</b> ${toKick === 1 ? "day" : "days"} to kickoff`)
       : HAS && TODAY > LAST ? tx("這一季結束了", "The season is over") : esc((w && L(w.theme)) || weekLabel(mon) || tx("今天", "Today"));
-    return head([longDate(TODAY), phaseOn(TODAY), weekLabel(mon)], h1, w && L(w.note) ? esc(L(w.note)) : toKick > 0 ? tx(`${mdw(KICK)} 開季。`, `The season opens on ${mdw(KICK)}.`) : "");
+    return head([longDate(TODAY)], h1, w && L(w.note) ? esc(L(w.note)) : toKick > 0 ? tx(`${mdw(KICK)} 開季。`, `The season opens on ${mdw(KICK)}.`) : "", track(mon, !!(w && L(w.theme))));
   }, () => {
-    const mon = monday(TODAY), w = weekEntry(mon), up = NODES.filter(n => n.date >= TODAY), next = up[0], days = next ? diff(TODAY, next.date) : 0;
-    const due = HW.filter(h => hwLive(h) && !hwDone[h.id]).sort((a, b) => a.due.localeCompare(b.due)).slice(0, 4);
+    const mon = monday(TODAY), w = weekEntry(mon), next = nextNode(), days = next ? diff(TODAY, next.date) : 0, ag = agenda();
+    const gs = w ? w.goals.filter(g => g && g.t) : [], nDone = gs.filter(g => g.done).length;
     const news = [...ANN.filter(a => a.pin), ...ANN.filter(a => !a.pin)].slice(0, 3);
-    const goals = tile(`${tx("本週目標", "This week")} · ${md(mon)} – ${md(addDays(mon, 6))}`, more("week.html", tx("看整週", "The week")), goalsHTML(w, inSeason(mon)));
-    const dueT = tile(tx("接下來要交的", "Due next"), more("homework.html", tx("全部作業", "All homework")), due.length ? `<ul class="list list--date">${due.map(h => `<li><time datetime="${h.due}"${diff(TODAY, h.due) <= 3 ? ' class="is-soon"' : ""}>${esc(md(h.due))}</time><div><a href="homework.html#${esc(h.id)}">${esc(L(h.t))}</a><small>${esc(wd(h.due))} · ${esc(rel(h.due))}${h.optional ? ` · ${tx("選做", "optional")}` : ""}</small></div></li>`).join("")}</ul>` : empty(tx("目前沒有要交的作業。", "Nothing is due right now.")));
+    const goals = tile(`${tx("本週", "This week")} · ${md(mon)} – ${md(addDays(mon, 6))}`, more("week.html", gs.length ? `${nDone} / ${gs.length} ${tx("完成", "done")}` : tx("整週", "The week")), goalsHTML(w, inSeason(mon)));
+    const agT = tile(tx("接下來", "Coming up"), more("homework.html", tx("作業", "Homework")), ag.length ? `<ul class="list ag">${ag.map(e => `<li><time datetime="${e.d}"${diff(TODAY, e.d) <= 3 ? ' class="is-soon"' : ""}><b class="tn">${esc(md(e.d))}</b>${esc(wd(e.d))}</time>
+          <div>${e.href ? `<a href="${e.href}">${esc(e.t)}</a>` : `<span>${esc(e.t)}</span>`}<small><i style="--c:${e.c}"></i>${esc(e.k)}</small></div><em>${esc(rel(e.d))}</em></li>`).join("")}</ul>` : empty(tx("六週內沒有截止日。", "Nothing is due in the next six weeks.")));
     const nextT = tile(tx("下一個里程碑", "Next milestone"), "", next ? `<p class="next__n">${days === 0 ? `<b>${tx("今天", "Today")}</b>` : `<b class="tn">${days}</b><span>${tx("天後", days === 1 ? "day" : "days")}</span>`}</p>
           <h3>${esc(L(next.t))}</h3><p class="next__d">${esc(nodeWhen(next))} · ${esc(L(lane(next)))}</p>
           ${L(next.pass) ? `<p class="next__pass"><span>${tx("通過條件", "To pass")}</span>${esc(L(next.pass))}</p>` : ""}
-          ${up.length > 1 ? `<ul class="list list--date">${up.slice(1, 4).map(n => `<li><time datetime="${n.date}">${esc(md(n.date))}</time><a href="roadmap.html#${esc(n.n)}">${esc(L(n.t))}</a></li>`).join("")}</ul>` : ""}
-          ${more("roadmap.html#milestones", tx("全部里程碑", "All milestones"))}` : empty(tx("這一季的里程碑都走完了。", "Every milestone this season has passed.")), "tile--dark next");
-    const newsT = tile(tx("公告", "News"), more("announcements.html", tx("全部公告", "All news")), news.length ? `<ul class="list list--date">${news.map(a => `<li><time datetime="${a.d}">${esc(md(a.d))}</time><a href="announcements.html#a-${a.id}">${esc(L(a.t))}</a></li>`).join("")}</ul>` : empty(tx("還沒有公告。", "No news yet.")));
-    // Two stacked columns: on a phone they read goals, due, next milestone, news.
+          ${more("roadmap.html#milestones", tx("全部里程碑", "All milestones"))}` : "", "tile--dark next");
+    const newsT = tile(tx("公告", "News"), more("announcements.html", tx("全部", "All")), news.length ? `<ul class="list list--date">${news.map(a => `<li><time datetime="${a.d}">${esc(md(a.d))}</time><a href="announcements.html#a-${a.id}">${esc(L(a.t))}</a></li>`).join("")}</ul>` : empty(tx("還沒有公告。", "No news yet.")));
+    // Two stacked columns: on a phone they read goals, coming up, next milestone, news.
     const over = HAS && TODAY > LAST;
-    return sec(`<div class="cols"><div>${over && !w ? "" : goals}${dueT}</div><div>${next ? nextT : ""}${newsT}</div></div>`, "sec--first");
+    return sec(`<div class="cols"><div>${over && !w ? "" : goals}${agT}</div><div>${next ? nextT : ""}${newsT}</div></div>`, "sec--first");
   }, () => {
-    const quick = LNK.filter(isPinned);
-    return quick.length ? sec(`<div class="h2row"><h2 class="h2">${tx("常用連結", "Quick links")}</h2>${more("links.html", tx("全部連結", "All links"))}</div><ul class="lks lks--3">${quick.map(l => linkRow(l)).join("")}</ul>
-      <p class="note">${tx("在連結頁按星號，可以換成你自己常用的。", "Star a link on the Links page to make this list your own.")}</p>`) : "";
+    const b = boards();
+    return b.length ? sec(`<div class="sts">${b.join("")}</div>`, "sec--tight") : "";
+  }, () => {
+    const quick = LNK.filter(l => isPinned(l) && l.url);
+    return quick.length ? sec(`<div class="h2row"><h2 class="h2">${tx("常用連結", "Quick links")}</h2>${more("links.html", tx("全部連結", "All links"))}</div><ul class="lks lks--3">${quick.map(l => linkRow(l)).join("")}</ul>`) : "";
   }, () => {
     const r = ribbon();
-    return r ? sec(`<div class="h2row"><h2 class="h2">${tx("這一年走到哪裡", "Where we are in the year")}</h2>${more("roadmap.html#milestones", tx("里程碑", "Milestones"))}</div>${r}`) : "";
+    return r ? sec(`<div class="h2row"><h2 class="h2">${tx("全年時程", "The year")}</h2>${more("roadmap.html#milestones", tx("里程碑", "Milestones"))}</div>${r}`) : "";
   }];
 
   // ----- This week -----
@@ -323,20 +373,23 @@
     const q = S.q.trim(), ask = ASKS.filter(a => !q || hit(q, a.q, a.a));
     const rs = ROLES.filter(r => !q || hit(q, r.code, r.name, r.own, ...(r.week || []), (Array.isArray(HOLD[r.code]) ? HOLD[r.code] : []).join(" ")));
     const gs = [...new Set([...GROUPS.map(g => g.id), ...rs.map(r => r.group)])].filter(id => rs.some(r => r.group === id)).map(group);
-    return `${ask.length ? `<h2 class="h2">${tx("遇到這件事，問誰", "Who to ask")}</h2><ul class="ask">${ask.map(a => `<li><h3>${esc(L(a.q))}</h3><p>${esc(L(a.a))}</p></li>`).join("")}</ul>` : ""}
+    const ros = ROS.filter(p => !q || hit(q, p.n));
+    const roster = ros.length ? `<h2 class="h2${ask.length ? " h2--gap" : ""}" id="roster">${tx("隊員", "Members")}<span class="tn">${ros.length}</span></h2>
+      <ul class="ros">${ros.map(p => `<li>${esc(p.n)}</li>`).join("")}</ul>` : "";
+    return `${ask.length ? `<h2 class="h2">${tx("遇到這件事，問誰", "Who to ask")}</h2><ul class="ask">${ask.map(a => `<li><h3>${esc(L(a.q))}</h3><p>${esc(L(a.a))}</p></li>`).join("")}</ul>` : ""}${roster}
       ${gs.length ? `<h2 class="h2 h2--gap">${tx("每個席位", "Every seat")}</h2><p class="sub">${tx("席位在分組公布後才有名字。點開看它每週做什麼。細節在", "Seats get names once groups are announced. Open one to see its weekly work. Detail is on the")} <a href="${SYS}people.html"${EXT}>${tx("系統網站的角色頁", "System site’s roles page")} ↗</a>${tx("。", ".")}</p>
         ${gs.map(g => `<section class="grp"><h3><i style="--c:${g.c}"></i>${esc(L(g))}</h3><div class="seats">${rs.filter(r => r.group === g.id).map(seatRow).join("")}</div></section>`).join("")}` : ""}
-      ${!ask.length && !gs.length ? empty(q ? tx("找不到。換個詞，或按 / 搜尋整個網站。", "Nothing found. Try another word, or press / to search the whole site.") : tx("席位還沒同步過來。", "Seats have not synced yet.")) : ""}`;
+      ${!ask.length && !gs.length && !ros.length ? empty(q ? tx("找不到。換個詞，或按 / 搜尋整個網站。", "Nothing found. Try another word, or press / to search the whole site.") : tx("席位還沒同步過來。", "Seats have not synced yet.")) : ""}`;
   };
-  P.team = [() => head([ROLES.length ? `${ROLES.length} ${tx("種席位", ROLES.length === 1 ? "seat" : "seats")}` : ""], tx("負責人", "Owners"), tx("遇到問題先看該問誰。每個席位負責什麼，寫在下面。", "Start with who to ask. What each seat owns is listed below.")),
-    () => sec(`<div class="bar"><input class="q" type="search" data-q value="${esc(S.q)}" placeholder="${tx("搜尋：照片、wiki、安全", "Search: photos, wiki, safety")}" autocomplete="off"></div><div id="list">${teamList()}</div>`, "sec--first")];
+  P.team = [() => head([ROS.length ? `${ROS.length} ${tx("位隊員", "members")}` : "", ROLES.length ? `${ROLES.length} ${tx("種席位", ROLES.length === 1 ? "seat" : "seats")}` : ""], tx("團隊", "Team"), tx("該問誰、隊員名單、每個席位負責什麼。", "Who to ask, who is on the team and what each seat owns.")),
+    () => sec(`<div class="bar"><input class="q" type="search" data-q value="${esc(S.q)}" placeholder="${tx("搜尋：名字、wiki、安全", "Search: a name, wiki, safety")}" autocomplete="off"></div><div id="list">${teamList()}</div>`, "sec--first")];
 
   // ----- Attributions -----
   P.roadmap = []; P.research = [];   // rendered by assets/core.js into #core
   P.credits = [
     () => sec(`<h2 class="h2">${tx("交給 iGEM 的 Attributions", "The Attributions page for iGEM")}</h2>
       <p class="sub">${tx("iGEM 要每一隊寫清楚：哪些是隊員自己做的，哪些有人幫忙。上面的紀錄會在 wiki 凍結前整理成正式的 Attributions 頁，送出前每個人先確認自己那一行。", "iGEM asks every team to say what its members did and where they had help. Before the wiki freezes, the record above becomes the official Attributions page, and each member checks their own line before it ships.")}</p>
-      <p class="note">${tx("誰負責哪一塊，看", "For who owns which area, see")} <a href="team.html">${tx("負責人", "Owners")}</a>${tx("。", ".")}</p>`, "sec--first"),
+      <p class="note">${tx("誰負責哪一塊，看", "For who owns which area, see")} <a href="team.html">${tx("團隊", "Team")}</a>${tx("。", ".")}</p>`, "sec--first"),
     () => OUT.length ? sec(`<h2 class="h2">${tx("隊外的協助", "Help from outside the team")}</h2><p class="sub">${tx("要寫出一個人的名字，先要有對方同意的紀錄。", "Naming a person here needs their recorded consent first.")}</p>
       <ul class="out">${OUT.map(o => { const items = (Array.isArray(o.items) ? o.items : []).filter(x => x && x.who); return `<li><h3>${esc(L(o.t))}</h3><p>${esc(L(o.d))}</p>${items.length ? `<ul>${items.map(x => `<li><b>${esc(L(x.who))}</b> ${esc(L(x.what))}${x.when ? ` <span class="muted">· ${esc(x.when)}</span>` : ""}</li>`).join("")}</ul>` : ""}</li>`; }).join("")}</ul>
       ${OUT.some(o => (o.items || []).length) ? "" : `<p class="note">${tx("還沒有紀錄。賽季開始後會一筆一筆加上來。", "Nothing recorded yet. Entries are added one by one once the season starts.")}</p>`}`) : "",
@@ -394,7 +447,7 @@
 
   // ================= search =================
   let INDEX = null;
-  const KIND = { page: ["頁面", "Page"], node: ["里程碑", "Milestone"], hw: ["作業", "Homework"], news: ["公告", "News"], link: ["連結", "Link"], seat: ["席位", "Seat"], ask: ["問誰", "Who to ask"], id: ["ID", "ID"], rec: ["紀錄", "Record"], rule: ["規則", "Rule"] };
+  const KIND = { page: ["頁面", "Page"], node: ["里程碑", "Milestone"], hw: ["作業", "Homework"], news: ["公告", "News"], link: ["連結", "Link"], member: ["隊員", "Member"], seat: ["席位", "Seat"], ask: ["問誰", "Who to ask"], id: ["ID", "ID"], rec: ["紀錄", "Record"], rule: ["規則", "Rule"] };
   function buildIndex() {
     const E = [], add = (k, t, s, href, hay, ext, id) => E.push({ k, t, s, href, ext, id, hay: `${t} ${s} ${hay || ""}`.toLowerCase() });
     NAV.concat(MORE).forEach(p => add("page", L(p), "", p.href, `${p.zh} ${p.en}`));
@@ -403,6 +456,7 @@
     ANN.forEach(a => add("news", L(a.t), `${md(a.d)}${L(a.body) ? " · " + L(a.body) : ""}`, `announcements.html#a-${a.id}`, `${both(a.t)} ${both(a.body)}`));
     LNK.forEach(l => add("link", L(l.t), linkD(l) || (l.url ? l.url.replace(/^https?:\/\//, "") : ""), l.url || `links.html#${l.id}`, `${both(l.t)} ${both(l.d)} ${l.id} ${l.kind}`, !!l.url, l.id));
     ROLES.forEach(r => add("seat", `${L(r.name)} · ${r.code}`, L(r.own), `team.html#${r.code}`, `${both(r.name)} ${both(r.own)} ${(r.week || []).map(both).join(" ")}`));
+    ROS.forEach(p => add("member", p.n, "", "team.html#roster"));
     ASKS.forEach(a => add("ask", L(a.q), L(a.a), "team.html", `${both(a.q)} ${both(a.a)}`));
     (Array.isArray(SEA.ids) ? SEA.ids : []).filter(Array.isArray).forEach(r => add("id", `${r[0]} · ${L(r[1])}`, `${tx("在", "In")} ${r[3] || ""}`, "guide.html#ids", `${both(r[1])} ${both(r[2])}`));
     sea("hubTabs").filter(h => h.tab).forEach(h => add("rec", `Hub · ${h.tab}`, `${L(h.reader)} · ${L(h.why)}`, "guide.html#tabs", `${both(h.reader)} ${both(h.why)}`));

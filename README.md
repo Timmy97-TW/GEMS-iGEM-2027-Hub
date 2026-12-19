@@ -14,7 +14,7 @@ Five pages in the nav:
 
 | Page | Answers |
 |---|---|
-| `index.html` Today | What do I do now: this week's goals, what is due next, the next milestone, the latest news, quick links |
+| `index.html` Today | What do I do now: where the season stands, this week's goals, everything dated in the next six weeks, the next milestone, the latest news, one card per board (Roadmap, Research, Growth, Members), quick links |
 | `roadmap.html` Roadmap | Each pipeline's core tasks, their dates and status (done, in progress, stuck, overdue), and every milestone with its pass condition. No names and no blocker text |
 | `research.html` Research | Open research questions, every source a member read and what it means, who contributed, the AI weekly digest |
 | `attributions.html` Growth | The contribution board: every task, entry, level, attendance and hours; each person's page adds a growth curve, their research cards and their Drive photos |
@@ -35,6 +35,7 @@ Everything a person edits is one entry in `data/`. Each file starts with a comme
 | Post news | Add an entry at the top of `data/announcements.js` |
 | Add a link, or open one that was "not open yet" | `data/links.js`: add a line, or fill in its `url` |
 | Change who to ask | `ASK` in `data/team.js` |
+| Add or remove a member | `data/roster.js`, and the Roster tab of the Core Sheet |
 | Name the person in a seat | `HOLDERS` in `data/team.js` (read the note there first) |
 | Record outside help | `OUTSIDE` in `data/attributions.js` |
 | Update the board, roadmap and research | Not by hand. Every Sunday an agent rebuilds `data/board-data.js`, `data/roadmap.js` and `data/research.js` from the Core Sheet (steps in `attribution-tools/core/WEEKLY-UPDATE.md`, outside this repo) |
@@ -62,6 +63,7 @@ This repo is public. Team-level information only. The one exception is the contr
 
 - Never: names, contact details, individual progress, who has or has not handed in, grades, reviews, attendance, fees, discipline, research strategy, unpublished project content, a Discord invite, or any link into the instructor-only Ops Drive.
 - A person's own rows live in the Hub Sheet. The hub shows team goals and links to the sheet; it does not copy the rows.
+- The Team page lists every member by display name only, from `data/roster.js` (PI decision, 19 Dec 2026). No school, no grade, no family notes, no contact details, and nobody whose place is not confirmed.
 - Seats are shown, not people. Before a name goes in `data/team.js` or `data/attributions.js`, the PI decides what a public page may show and the person agrees.
 - Drive links are fine here because Drive checks the account. Never set a linked folder or file to "anyone with the link".
 - The Research page shows each source under the name of the member who read it (PI decision, 27 Nov 2026). The Roadmap page shows no names and no blocker text; those are only on the instructors' private meeting dashboard.

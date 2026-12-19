@@ -15,7 +15,7 @@ Six pages in the nav:
 | Page | Answers |
 |---|---|
 | `index.html` Today | What do I do now: where the season stands, this week's goals, everything dated in the next six weeks, the next milestone, the latest news, one card per board (Roadmap, Research, Growth, Members), quick links |
-| `calendar.html` Calendar | Everything with a date in one place: classes, online meetings, lab shifts, HP and outreach events, visits, milestones, homework. A list by week, a month grid and a week of time slots; filters by group and kind that the browser remembers; a calendar file for the phone |
+| `calendar.html` Calendar | Everything with a date in one place: classes, online meetings, lab shifts, HP and outreach events, visits, milestones, homework. A list by week, a month grid and a week of time slots; filters by task, type of work and kind that the browser remembers; a calendar file for the phone |
 | `roadmap.html` Roadmap | Each pipeline's core tasks, their dates and status (done, in progress, stuck, overdue), and every milestone with its pass condition. No names and no blocker text |
 | `research.html` Research | Open research questions, every source a member read and what it means, who contributed, the AI weekly digest |
 | `attributions.html` Growth | The contribution board: every task, entry, level, attendance and hours; each person's page adds a growth curve, their research cards and their Drive photos |
@@ -33,9 +33,9 @@ Everything a person edits is one entry in `data/`. Each file starts with a comme
 |---|---|
 | Set this week's goals | Add an entry at the top of `WEEKS` in `data/week.js` |
 | Set homework | Add an entry to `data/homework.js` with a new `id` |
-| Add an event (a visit, an expert meeting, a filming day) | Add an entry to `CAL_EVENTS` in `data/calendar.js` with a new `id`, a `date`, a `kind` and a title. Times, venue label, group, note and link are optional |
+| Add an event (a visit, an expert meeting, a filming day) | Add an entry to `CAL_EVENTS` in `data/calendar.js` with a new `id`, a `date`, a `kind` and a title. Times, venue label, `task` (an ID from the roadmap, such as `T0101`), note and link are optional. `group` is optional too and means the type of work (wet, dry, hp, wiki …), not a team someone belongs to |
 | Add something weekly (the online meeting, Saturday class) | Add an entry to `CAL_REPEATS` in `data/calendar.js`: `from`, `to`, `days`. A week it does not happen goes in `skip`; a week that differs goes in `change` |
-| Post lab shifts | Add one entry per time slot and group to `CAL_SHIFTS` in `data/calendar.js`: `date`, `start`, `end`, `group`, and optionally a `seat` and `who` |
+| Post lab shifts | Add one entry per time slot to `CAL_SHIFTS` in `data/calendar.js`: `date`, `start`, `end`, and optionally the `task` it is for, a `seat` and `who`. With no task it is an all-team slot |
 | Post news | Add an entry at the top of `data/announcements.js` |
 | Add a link, or open one that was "not open yet" | `data/links.js`: add a line, or fill in its `url` |
 | Change who to ask | `ASK` in `data/team.js` |
@@ -73,7 +73,7 @@ This repo is public. Team-level information only. The one exception is the contr
 - A person's own rows live in the Hub Sheet. The hub shows team goals and links to the sheet; it does not copy the rows.
 - The Team page lists every member by display name only, from `data/roster.js` (PI decision, 19 Dec 2026). No school, no grade, no family notes, no contact details, and nobody whose place is not confirmed.
 - Seats are shown, not people. Before a name goes in `data/team.js` or `data/attributions.js`, the PI decides what a public page may show and the person agrees.
-- `data/calendar.js` follows the same rule. A venue is a short label ("GEMS Lab", "線上", "合作大學實驗室"), never a street address or a room at a school. Never a meeting link (Zoom, Meet, Discord): say where the link is posted instead. A lab shift may list display names as spelled in `data/roster.js` and nothing else about a person; leave `who` out to show the group only. Outside people are not named. Names on a shift show on the Calendar page only; they are never written into `calendar.ics` or a downloaded file.
+- `data/calendar.js` follows the same rule. A venue is a short label ("GEMS Lab", "線上", "合作大學實驗室"), never a street address or a room at a school. Never a meeting link (Zoom, Meet, Discord): say where the link is posted instead. A lab shift may list display names as spelled in `data/roster.js` and nothing else about a person; leave `who` out to show the task only. Outside people are not named. Names on a shift show on the Calendar page only; they are never written into `calendar.ics` or a downloaded file.
 - Drive links are fine here because Drive checks the account. Never set a linked folder or file to "anyone with the link".
 - The Research page shows each source under the name of the member who read it (PI decision, 27 Nov 2026). The Roadmap page shows no names and no blocker text; those are only on the instructors' private meeting dashboard.
 - Photos are never in this repo. `data/board-data.js` holds Drive file IDs only, and Drive decides who can see each photo. Never share a photo folder by link.

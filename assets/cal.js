@@ -1,6 +1,7 @@
 // GEMS 2027 Project Hub: the one list of everything with a date.
 // build() merges the milestones and breaks from data/season.js, the homework from data/homework.js and the
-// events, repeating events and lab shifts from data/calendar.js into one sorted list. Today, This week and the
+// events, repeating events and lab shifts from data/calendar.js into one sorted list. An entry can point at a
+// roadmap task (task: "T0101"); its group is optional and says what type of work it is, not who belongs to it. Today, This week and the
 // Calendar page all read that list, and ics() turns it into a calendar file.
 // No DOM in this file: the browser loads it before hub.js, and tools/build-ics.js runs it in node.
 (function (root) {
@@ -48,7 +49,10 @@
     const out = [], keys = {};
     let skipped = 0;
     const push = e => { if (keys[e.key]) { skipped++; return; } keys[e.key] = 1; out.push(e); };
-    const base = { s: "", f: "", group: ["all"] };
+    const base = { s: "", f: "", group: ["all"], task: "" };
+    // A task the roadmap does not list (yet) keeps its ID and simply has no title.
+    const TASKS = Object.fromEntries(arr(src.tasks).filter(t => t && isId(t.id)).map(t => [t.id, t]));
+    const taskOk = x => x.task == null || x.task === "" || isId(x.task), taskOf = x => ({ task: x.task || "", taskT: (TASKS[x.task] || {}).t });
 
     arr(src.nodes).forEach(n => { if (n && isId(n.n) && isDate(n.date)) push(Object.assign({}, base, { key: n.n, src: "node", kind: n.lane === "deadline" ? "deadline" : "milestone", lane: n.lane, d: n.date, e: n.date, t: n.t, when: n.dl, pass: n.pass, note: n.d, href: "roadmap.html#" + n.n })); });
     arr(src.bands).forEach(b => { if (b && isDate(b.s) && isDate(b.e) && (b.kind === "break" || b.kind === "exam")) push(Object.assign({}, base, { key: "B-" + b.s, src: "band", kind: "break", d: b.s, e: b.e, t: b.n, note: b.now })); });
@@ -56,32 +60,32 @@
 
     arr(src.events).forEach(x => {
       const g = x && groupsOf(x.group), to = x && (x.to == null ? x.date : x.to);
-      if (!x || !isId(x.id) || !isDate(x.date) || !isDate(to) || to < x.date || !isText(x.t) || !KIND[x.kind] || !g || !timesOk(x) || !optText(x.where) || !optText(x.note)
+      if (!x || !isId(x.id) || !isDate(x.date) || !isDate(to) || to < x.date || !isText(x.t) || !KIND[x.kind] || !g || !timesOk(x) || !optText(x.where) || !optText(x.note) || !taskOk(x)
         || (x.end && to === x.date && x.end <= x.start)) { skipped++; return; }
-      push({ key: x.id, src: "cal", kind: x.kind, d: x.date, e: to, s: x.start || "", f: x.end || "", t: x.t, where: x.where, group: g, note: x.note, link: x.link, tentative: !!x.tentative });
+      push(Object.assign({ key: x.id, src: "cal", kind: x.kind, d: x.date, e: to, s: x.start || "", f: x.end || "", t: x.t, where: x.where, group: g, note: x.note, link: x.link, tentative: !!x.tentative }, taskOf(x)));
     });
 
     arr(src.repeats).forEach(x => {
       const g = x && groupsOf(x.group), ch = x && x.change && typeof x.change === "object" ? x.change : {};
       if (!x || !isId(x.id) || !isDate(x.from) || !isDate(x.to) || x.to < x.from || !Array.isArray(x.days) || !x.days.length || !x.days.every(n => Number.isInteger(n) && n >= 0 && n <= 6)
-        || !isText(x.t) || !KIND[x.kind] || !g || !timesOk(x) || (x.end && x.end <= x.start) || !optText(x.where) || !optText(x.note) || (x.skip != null && !arr(x.skip).every(isDate))
+        || !isText(x.t) || !KIND[x.kind] || !g || !timesOk(x) || (x.end && x.end <= x.start) || !optText(x.where) || !optText(x.note) || !taskOk(x) || (x.skip != null && !arr(x.skip).every(isDate))
         || !Object.entries(ch).every(([d, c]) => isDate(d) && c && typeof c === "object" && (c.date == null || isDate(c.date)) && timesOk(c))) { skipped++; return; }
       const skip = arr(x.skip);
       for (let d = x.from, n = 0; d <= x.to && n < 800; d = addDays(d, 1), n++) {
         if (!x.days.includes(dow(d)) || skip.includes(d)) continue;
         const c = ch[d] || {}, on = c.date || d;
-        push({ key: x.id + "@" + d, series: x.id, src: "rep", kind: x.kind, d: on, e: on, s: c.start || (c.start === "" ? "" : x.start) || "", f: c.end || (c.start === "" ? "" : x.end) || "",
-          t: isText(c.t) ? c.t : x.t, where: isText(c.where) ? c.where : x.where, group: g, note: isText(c.note) ? c.note : x.note, link: x.link, tentative: !!x.tentative, changed: !!ch[d] });
+        push(Object.assign({ key: x.id + "@" + d, series: x.id, src: "rep", kind: x.kind, d: on, e: on, s: c.start || (c.start === "" ? "" : x.start) || "", f: c.end || (c.start === "" ? "" : x.end) || "",
+          t: isText(c.t) ? c.t : x.t, where: isText(c.where) ? c.where : x.where, group: g, note: isText(c.note) ? c.note : x.note, link: x.link, tentative: !!x.tentative, changed: !!ch[d] }, taskOf(x)));
       }
     });
 
     arr(src.shifts).forEach(x => {
       const g = x && groupsOf(x.group);
-      if (!x || !isDate(x.date) || !timesOk(x, true) || x.end <= x.start || !g || !optText(x.seat) || !optText(x.where) || !optText(x.note) || !optText(x.t)
+      if (!x || !isDate(x.date) || !timesOk(x, true) || x.end <= x.start || !g || !optText(x.seat) || !optText(x.where) || !optText(x.note) || !optText(x.t) || !taskOk(x)
         || (x.who != null && !(Array.isArray(x.who) && x.who.every(n => typeof n === "string" && n.trim())))) { skipped++; return; }
-      let key = `S-${x.date}-${x.start.replace(":", "")}-${g.join("-")}`;
+      let key = `S-${x.date}-${x.start.replace(":", "")}-${x.task || g.join("-")}`;
       for (let n = 2, k = key; keys[key]; n++) key = `${k}-${n}`;
-      push({ key, src: "shift", kind: "lab", d: x.date, e: x.date, s: x.start, f: x.end, t: x.t, seat: x.seat, where: x.where, group: g, note: x.note, who: arr(x.who), tentative: !!x.tentative });
+      push(Object.assign({ key, src: "shift", kind: "lab", d: x.date, e: x.date, s: x.start, f: x.end, t: x.t, seat: x.seat, where: x.where, group: g, note: x.note, who: arr(x.who), tentative: !!x.tentative }, taskOf(x)));
     });
 
     out.sort((a, b) => a.d.localeCompare(b.d) || (a.s || "").localeCompare(b.s || "") || a.key.localeCompare(b.key));
@@ -89,11 +93,11 @@
   }
 
   const groupName = (g, lang) => arr(g).map(id => L(GROUP[id], lang)).join(lang === "zh" ? "、" : ", ");
-  // A lab shift names itself from its group and seat unless it was given a title.
+  // A lab shift names itself unless it was given a title: from its task, else its type of work, else "lab shift".
   const title = (e, lang) => {
     if (e.src !== "shift" || isText(e.t)) return L(e.t, lang);
-    const g = e.group.includes("all") ? "" : groupName(e.group, lang), seat = L(e.seat, lang);
-    return (lang === "zh" ? (g ? `${g} 值班` : "實驗室值班") : `${g ? g + " " : "Lab "}shift`) + (seat ? ` · ${seat}` : "");
+    const g = e.group.includes("all") ? "" : groupName(e.group, lang), seat = L(e.seat, lang), task = L(e.taskT, lang) || e.task;
+    return (task || (lang === "zh" ? (g ? `${g} 值班` : "實驗室值班") : `${g ? g + " " : "Lab "}shift`)) + (seat ? ` · ${seat}` : "");
   };
 
   // ---------- .ics ----------
@@ -113,7 +117,8 @@
       "X-WR-CALNAME:" + icsText(opt.name || "GEMS iGEM 2027"), "X-WR-TIMEZONE:Asia/Taipei", "REFRESH-INTERVAL;VALUE=DURATION:PT12H", "X-PUBLISHED-TTL:PT12H"];
     arr(events).forEach(e => {
       const k = KIND[e.kind] || {}, desc = [
-        `${L(k, lang)} · ${groupName(e.group, lang)}`,
+        [L(k, lang), e.group.includes("all") ? "" : groupName(e.group, lang)].filter(Boolean).join(" · "),
+        e.task && (lang === "zh" ? "任務" : "Task") + sep + [e.task, L(e.taskT, lang)].filter(Boolean).join(" "),
         L(e.when, lang) && (lang === "zh" ? "日期" : "Date") + sep + L(e.when, lang),
         L(e.pass, lang) && (lang === "zh" ? "通過條件" : "To pass") + sep + L(e.pass, lang),
         L(e.note, lang),

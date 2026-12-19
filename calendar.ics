@@ -13,9 +13,9 @@ DTSTAMP:20261101T000000Z
 DTSTART;VALUE=DATE:20261125
 DTEND;VALUE=DATE:20261126
 SUMMARY:系統完成
-DESCRIPTION:里程碑 · 全隊\n通過條件：Drive、Hub、Roster、日
- 曆、Handbook 上線\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/cal
- endar.html#N00
+DESCRIPTION:里程碑\n通過條件：Drive、Hub、Roster、日曆、Handb
+ ook 上線\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#
+ N00
 CATEGORIES:Milestone
 URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N00
 TRANSP:TRANSPARENT
@@ -26,8 +26,8 @@ DTSTAMP:20261101T000000Z
 DTSTART;VALUE=DATE:20261129
 DTEND;VALUE=DATE:20261130
 SUMMARY:加入團隊 Discord
-DESCRIPTION:作業 · 全隊\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-H
- ub/calendar.html#HW01
+DESCRIPTION:作業\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calenda
+ r.html#HW01
 CATEGORIES:Homework
 URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#HW01
 TRANSP:TRANSPARENT
@@ -38,8 +38,8 @@ DTSTAMP:20261101T000000Z
 DTSTART;VALUE=DATE:20261129
 DTEND;VALUE=DATE:20261130
 SUMMARY:第 1 張閱讀卡
-DESCRIPTION:作業 · 全隊\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-H
- ub/calendar.html#HW02
+DESCRIPTION:作業\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calenda
+ r.html#HW02
 CATEGORIES:Homework
 URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#HW02
 TRANSP:TRANSPARENT
@@ -50,9 +50,9 @@ DTSTAMP:20261101T000000Z
 DTSTART;VALUE=DATE:20261129
 DTEND;VALUE=DATE:20261130
 SUMMARY:Discord 開啟，線上 Topic Research
-DESCRIPTION:里程碑 · 全隊\n通過條件：全員入群；每位 advis
- or 完成 S1 具名範圍確認\nhttps://timmy97-tw.github.io/GEMS-iGEM-20
- 27-Hub/calendar.html#N01
+DESCRIPTION:里程碑\n通過條件：全員入群；每位 advisor 完成 
+ S1 具名範圍確認\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/cal
+ endar.html#N01
 CATEGORIES:Milestone
 URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N01
 TRANSP:TRANSPARENT
@@ -63,9 +63,9 @@ DTSTAMP:20261101T000000Z
 DTSTART;VALUE=DATE:20261129
 DTEND;VALUE=DATE:20261130
 SUMMARY:Advisor 任期開始
-DESCRIPTION:里程碑 · 全隊\n日期：11/29\n與 Discord 開啟同一
- 天，比 First Class 早約四週。任期到 Jamboree 結束。\nhttps:/
- /timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N01a
+DESCRIPTION:里程碑\n日期：11/29\n與 Discord 開啟同一天，比 Fi
+ rst Class 早約四週。任期到 Jamboree 結束。\nhttps://timmy97-tw.
+ github.io/GEMS-iGEM-2027-Hub/calendar.html#N01a
 CATEGORIES:Milestone
 URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N01a
 TRANSP:TRANSPARENT
@@ -76,8 +76,8 @@ DTSTAMP:20261101T000000Z
 DTSTART;VALUE=DATE:20261226
 DTEND;VALUE=DATE:20261227
 SUMMARY:準備 1 分鐘，講你的一張閱讀卡
-DESCRIPTION:作業 · 全隊\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-H
- ub/calendar.html#HW03
+DESCRIPTION:作業\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calenda
+ r.html#HW03
 CATEGORIES:Homework
 URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#HW03
 TRANSP:TRANSPARENT
@@ -88,9 +88,9 @@ DTSTAMP:20261101T000000Z
 DTSTART;VALUE=DATE:20261226
 DTEND;VALUE=DATE:20261227
 SUMMARY:First Class 13:00–17:00
-DESCRIPTION:里程碑 · 全隊\n通過條件：全員確認 Handbook\n落
- 在連假，部分學校放寒假。待決定。\nhttps://timmy97-tw.githu
- b.io/GEMS-iGEM-2027-Hub/calendar.html#N02
+DESCRIPTION:里程碑\n通過條件：全員確認 Handbook\n落在連假
+ ，部分學校放寒假。待決定。\nhttps://timmy97-tw.github.io/GEMS
+ -iGEM-2027-Hub/calendar.html#N02
 CATEGORIES:Milestone
 URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N02
 TRANSP:TRANSPARENT
@@ -101,10 +101,9 @@ DTSTAMP:20261101T000000Z
 DTSTART;VALUE=DATE:20270102
 DTEND;VALUE=DATE:20270103
 SUMMARY:題目漏斗
-DESCRIPTION:里程碑 · 全隊\n日期：1/2–1/23 週六\n通過條件
- ：每題一張 Topic Card，評語入同一張表\n老師發展題目，
- 學生可自提。\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calend
- ar.html#N03
+DESCRIPTION:里程碑\n日期：1/2–1/23 週六\n通過條件：每題一
+ 張 Topic Card，評語入同一張表\n老師發展題目，學生可自
+ 提。\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N03
 CATEGORIES:Milestone
 URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N03
 TRANSP:TRANSPARENT
@@ -115,8 +114,8 @@ DTSTAMP:20261101T000000Z
 DTSTART:20270102T010000Z
 DTEND:20270102T070000Z
 SUMMARY:週六課（暫定）
-DESCRIPTION:上課 · 全隊\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-H
- ub/calendar.html#R-sat-1@2027-01-02
+DESCRIPTION:上課\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calenda
+ r.html#R-sat-1@2027-01-02
 CATEGORIES:Class
 URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#R-sat-1@2
  027-01-02
@@ -128,8 +127,8 @@ DTSTAMP:20261101T000000Z
 DTSTART:20270109T010000Z
 DTEND:20270109T070000Z
 SUMMARY:週六課（暫定）
-DESCRIPTION:上課 · 全隊\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-H
- ub/calendar.html#R-sat-1@2027-01-09
+DESCRIPTION:上課\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calenda
+ r.html#R-sat-1@2027-01-09
 CATEGORIES:Class
 URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#R-sat-1@2
  027-01-09
@@ -141,8 +140,8 @@ DTSTAMP:20261101T000000Z
 DTSTART:20270116T010000Z
 DTEND:20270116T070000Z
 SUMMARY:週六課（暫定）
-DESCRIPTION:上課 · 全隊\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-H
- ub/calendar.html#R-sat-1@2027-01-16
+DESCRIPTION:上課\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calenda
+ r.html#R-sat-1@2027-01-16
 CATEGORIES:Class
 URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#R-sat-1@2
  027-01-16
@@ -154,8 +153,8 @@ DTSTAMP:20261101T000000Z
 DTSTART;VALUE=DATE:20270123
 DTEND;VALUE=DATE:20270124
 SUMMARY:想提題目的人：一題一張 Topic Card
-DESCRIPTION:作業 · 全隊\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-H
- ub/calendar.html#HW04
+DESCRIPTION:作業\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calenda
+ r.html#HW04
 CATEGORIES:Homework
 URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#HW04
 TRANSP:TRANSPARENT
@@ -166,8 +165,8 @@ DTSTAMP:20261101T000000Z
 DTSTART:20270123T010000Z
 DTEND:20270123T070000Z
 SUMMARY:週六課（暫定）
-DESCRIPTION:上課 · 全隊\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-H
- ub/calendar.html#R-sat-1@2027-01-23
+DESCRIPTION:上課\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calenda
+ r.html#R-sat-1@2027-01-23
 CATEGORIES:Class
 URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#R-sat-1@2
  027-01-23
@@ -179,8 +178,8 @@ DTSTAMP:20261101T000000Z
 DTSTART;VALUE=DATE:20270128
 DTEND;VALUE=DATE:20270129
 SUMMARY:Stage I Early
-DESCRIPTION:iGEM 截止 · 全隊\n日期：1/28?\n通過條件：選用\nh
- ttps://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N03e
+DESCRIPTION:iGEM 截止\n日期：1/28?\n通過條件：選用\nhttps://tim
+ my97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N03e
 CATEGORIES:iGEM deadline
 URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N03e
 TRANSP:TRANSPARENT
@@ -191,9 +190,9 @@ DTSTAMP:20261101T000000Z
 DTSTART;VALUE=DATE:20270130
 DTEND;VALUE=DATE:20270131
 SUMMARY:PK 與定題
-DESCRIPTION:里程碑 · 全隊\n通過條件：Decision Record：理由、
- 反對意見、Plan B、未決範圍\nhttps://timmy97-tw.github.io/GEMS-iG
- EM-2027-Hub/calendar.html#N04
+DESCRIPTION:里程碑\n通過條件：Decision Record：理由、反對意
+ 見、Plan B、未決範圍\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-H
+ ub/calendar.html#N04
 CATEGORIES:Milestone
 URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N04
 TRANSP:TRANSPARENT
@@ -204,8 +203,8 @@ DTSTAMP:20261101T000000Z
 DTSTART:20270130T010000Z
 DTEND:20270130T070000Z
 SUMMARY:週六課（暫定）
-DESCRIPTION:上課 · 全隊\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-H
- ub/calendar.html#R-sat-1@2027-01-30
+DESCRIPTION:上課\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calenda
+ r.html#R-sat-1@2027-01-30
 CATEGORIES:Class
 URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#R-sat-1@2
  027-01-30
@@ -217,10 +216,10 @@ DTSTAMP:20261101T000000Z
 DTSTART;VALUE=DATE:20270213
 DTEND;VALUE=DATE:20270214
 SUMMARY:春節後密集訓練
-DESCRIPTION:里程碑 · 全隊\n日期：2/13–3/7\n通過條件：安全
- 考通過才能進實驗室；考試成績入 Ops\n連 4 週週末：Wetla
- b W1–W4，Drylab＋HP 同步。\nhttps://timmy97-tw.github.io/GEMS-iGEM-
- 2027-Hub/calendar.html#N05
+DESCRIPTION:里程碑\n日期：2/13–3/7\n通過條件：安全考通過
+ 才能進實驗室；考試成績入 Ops\n連 4 週週末：Wetlab W1–W4
+ ，Drylab＋HP 同步。\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/
+ calendar.html#N05
 CATEGORIES:Milestone
 URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N05
 TRANSP:TRANSPARENT
@@ -231,8 +230,8 @@ DTSTAMP:20261101T000000Z
 DTSTART;VALUE=DATE:20270213
 DTEND;VALUE=DATE:20270214
 SUMMARY:訓練週末（暫定）
-DESCRIPTION:訓練 · 全隊\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-H
- ub/calendar.html#R-training@2027-02-13
+DESCRIPTION:訓練\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calenda
+ r.html#R-training@2027-02-13
 CATEGORIES:Training
 URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#R-trainin
  g@2027-02-13
@@ -244,8 +243,8 @@ DTSTAMP:20261101T000000Z
 DTSTART;VALUE=DATE:20270214
 DTEND;VALUE=DATE:20270215
 SUMMARY:訓練週末（暫定）
-DESCRIPTION:訓練 · 全隊\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-H
- ub/calendar.html#R-training@2027-02-14
+DESCRIPTION:訓練\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calenda
+ r.html#R-training@2027-02-14
 CATEGORIES:Training
 URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#R-trainin
  g@2027-02-14
@@ -257,8 +256,8 @@ DTSTAMP:20261101T000000Z
 DTSTART;VALUE=DATE:20270220
 DTEND;VALUE=DATE:20270221
 SUMMARY:訓練週末（暫定）
-DESCRIPTION:訓練 · 全隊\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-H
- ub/calendar.html#R-training@2027-02-20
+DESCRIPTION:訓練\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calenda
+ r.html#R-training@2027-02-20
 CATEGORIES:Training
 URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#R-trainin
  g@2027-02-20
@@ -270,8 +269,8 @@ DTSTAMP:20261101T000000Z
 DTSTART;VALUE=DATE:20270221
 DTEND;VALUE=DATE:20270222
 SUMMARY:訓練週末（暫定）
-DESCRIPTION:訓練 · 全隊\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-H
- ub/calendar.html#R-training@2027-02-21
+DESCRIPTION:訓練\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calenda
+ r.html#R-training@2027-02-21
 CATEGORIES:Training
 URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#R-trainin
  g@2027-02-21
@@ -283,8 +282,8 @@ DTSTAMP:20261101T000000Z
 DTSTART;VALUE=DATE:20270227
 DTEND;VALUE=DATE:20270228
 SUMMARY:訓練週末（暫定）
-DESCRIPTION:訓練 · 全隊\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-H
- ub/calendar.html#R-training@2027-02-27
+DESCRIPTION:訓練\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calenda
+ r.html#R-training@2027-02-27
 CATEGORIES:Training
 URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#R-trainin
  g@2027-02-27
@@ -296,8 +295,8 @@ DTSTAMP:20261101T000000Z
 DTSTART;VALUE=DATE:20270228
 DTEND;VALUE=DATE:20270301
 SUMMARY:訓練週末（暫定）
-DESCRIPTION:訓練 · 全隊\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-H
- ub/calendar.html#R-training@2027-02-28
+DESCRIPTION:訓練\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calenda
+ r.html#R-training@2027-02-28
 CATEGORIES:Training
 URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#R-trainin
  g@2027-02-28
@@ -309,8 +308,8 @@ DTSTAMP:20261101T000000Z
 DTSTART;VALUE=DATE:20270306
 DTEND;VALUE=DATE:20270307
 SUMMARY:訓練週末（暫定）
-DESCRIPTION:訓練 · 全隊\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-H
- ub/calendar.html#R-training@2027-03-06
+DESCRIPTION:訓練\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calenda
+ r.html#R-training@2027-03-06
 CATEGORIES:Training
 URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#R-trainin
  g@2027-03-06
@@ -322,8 +321,8 @@ DTSTAMP:20261101T000000Z
 DTSTART;VALUE=DATE:20270307
 DTEND;VALUE=DATE:20270308
 SUMMARY:訓練週末（暫定）
-DESCRIPTION:訓練 · 全隊\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-H
- ub/calendar.html#R-training@2027-03-07
+DESCRIPTION:訓練\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calenda
+ r.html#R-training@2027-03-07
 CATEGORIES:Training
 URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#R-trainin
  g@2027-03-07
@@ -335,8 +334,8 @@ DTSTAMP:20261101T000000Z
 DTSTART;VALUE=DATE:20270310
 DTEND;VALUE=DATE:20270311
 SUMMARY:Phase I 評量與分組
-DESCRIPTION:里程碑 · 全隊\n通過條件：分組公布，附回饋\nh
- ttps://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N06
+DESCRIPTION:里程碑\n通過條件：分組公布，附回饋\nhttps://tim
+ my97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N06
 CATEGORIES:Milestone
 URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N06
 TRANSP:TRANSPARENT
@@ -347,9 +346,9 @@ DTSTAMP:20261101T000000Z
 DTSTART;VALUE=DATE:20270313
 DTEND;VALUE=DATE:20270314
 SUMMARY:Task Group 開始，範圍閘門
-DESCRIPTION:里程碑 · 全隊\n通過條件：未決範圍關閉；Task l
- ead 公布；Roadmap v1；SOP Active；安全與庫存就緒\nhttps://timm
- y97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N07
+DESCRIPTION:里程碑\n通過條件：未決範圍關閉；Task lead 公布
+ ；Roadmap v1；SOP Active；安全與庫存就緒\nhttps://timmy97-tw.git
+ hub.io/GEMS-iGEM-2027-Hub/calendar.html#N07
 CATEGORIES:Milestone
 URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N07
 TRANSP:TRANSPARENT
@@ -360,8 +359,8 @@ DTSTAMP:20261101T000000Z
 DTSTART:20270313T010000Z
 DTEND:20270313T070000Z
 SUMMARY:週六課（暫定）
-DESCRIPTION:上課 · 全隊\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-H
- ub/calendar.html#R-sat-2@2027-03-13
+DESCRIPTION:上課\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calenda
+ r.html#R-sat-2@2027-03-13
 CATEGORIES:Class
 URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#R-sat-2@2
  027-03-13
@@ -373,8 +372,8 @@ DTSTAMP:20261101T000000Z
 DTSTART;VALUE=DATE:20270318
 DTEND;VALUE=DATE:20270319
 SUMMARY:Stage I Regular
-DESCRIPTION:iGEM 截止 · 全隊\n日期：3/18?\n通過條件：已送出
- \nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N08
+DESCRIPTION:iGEM 截止\n日期：3/18?\n通過條件：已送出\nhttps://
+ timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N08
 CATEGORIES:iGEM deadline
 URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N08
 TRANSP:TRANSPARENT
@@ -385,8 +384,8 @@ DTSTAMP:20261101T000000Z
 DTSTART:20270320T010000Z
 DTEND:20270320T070000Z
 SUMMARY:週六課（暫定）
-DESCRIPTION:上課 · 全隊\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-H
- ub/calendar.html#R-sat-2@2027-03-20
+DESCRIPTION:上課\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calenda
+ r.html#R-sat-2@2027-03-20
 CATEGORIES:Class
 URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#R-sat-2@2
  027-03-20
@@ -398,9 +397,9 @@ DTSTAMP:20261101T000000Z
 DTSTART;VALUE=DATE:20270327
 DTEND;VALUE=DATE:20270328
 SUMMARY:序列設計審查
-DESCRIPTION:里程碑 · 全隊\n通過條件：每條序列有 Construct
- 、設計人、審查人；訂單清單定稿\nhttps://timmy97-tw.github.i
- o/GEMS-iGEM-2027-Hub/calendar.html#N09
+DESCRIPTION:里程碑\n通過條件：每條序列有 Construct、設計人
+ 、審查人；訂單清單定稿\nhttps://timmy97-tw.github.io/GEMS-iGEM-
+ 2027-Hub/calendar.html#N09
 CATEGORIES:Milestone
 URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N09
 TRANSP:TRANSPARENT
@@ -411,8 +410,8 @@ DTSTAMP:20261101T000000Z
 DTSTART:20270327T010000Z
 DTEND:20270327T070000Z
 SUMMARY:週六課（暫定）
-DESCRIPTION:上課 · 全隊\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-H
- ub/calendar.html#R-sat-2@2027-03-27
+DESCRIPTION:上課\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calenda
+ r.html#R-sat-2@2027-03-27
 CATEGORIES:Class
 URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#R-sat-2@2
  027-03-27
@@ -424,8 +423,8 @@ DTSTAMP:20261101T000000Z
 DTSTART;VALUE=DATE:20270331
 DTEND;VALUE=DATE:20270401
 SUMMARY:暑期缺席申報（提議）
-DESCRIPTION:里程碑 · 全隊\n日期：3 月底\n通過條件：全員
- 回報\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N11
+DESCRIPTION:里程碑\n日期：3 月底\n通過條件：全員回報\nhttp
+ s://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N11
 CATEGORIES:Milestone
 URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N11
 TRANSP:TRANSPARENT
@@ -436,8 +435,8 @@ DTSTAMP:20261101T000000Z
 DTSTART;VALUE=DATE:20270331
 DTEND;VALUE=DATE:20270401
 SUMMARY:階段 2 驗收
-DESCRIPTION:里程碑 · 全隊\n日期：3 月底\n依同意書標準。\n
- https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N11a
+DESCRIPTION:里程碑\n日期：3 月底\n依同意書標準。\nhttps://ti
+ mmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N11a
 CATEGORIES:Milestone
 URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N11a
 TRANSP:TRANSPARENT
@@ -448,8 +447,8 @@ DTSTAMP:20261101T000000Z
 DTSTART;VALUE=DATE:20270401
 DTEND;VALUE=DATE:20270402
 SUMMARY:開始訂 IDT sequence
-DESCRIPTION:里程碑 · 全隊\n通過條件：訂單與 Construct ID 對
- 應\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N10
+DESCRIPTION:里程碑\n通過條件：訂單與 Construct ID 對應\nhttps:
+ //timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N10
 CATEGORIES:Milestone
 URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N10
 TRANSP:TRANSPARENT
@@ -460,8 +459,8 @@ DTSTAMP:20261101T000000Z
 DTSTART:20270403T010000Z
 DTEND:20270403T070000Z
 SUMMARY:週六課（暫定）
-DESCRIPTION:上課 · 全隊\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-H
- ub/calendar.html#R-sat-2@2027-04-03
+DESCRIPTION:上課\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calenda
+ r.html#R-sat-2@2027-04-03
 CATEGORIES:Class
 URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#R-sat-2@2
  027-04-03
@@ -473,8 +472,8 @@ DTSTAMP:20261101T000000Z
 DTSTART:20270410T010000Z
 DTEND:20270410T070000Z
 SUMMARY:週六課（暫定）
-DESCRIPTION:上課 · 全隊\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-H
- ub/calendar.html#R-sat-2@2027-04-10
+DESCRIPTION:上課\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calenda
+ r.html#R-sat-2@2027-04-10
 CATEGORIES:Class
 URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#R-sat-2@2
  027-04-10
@@ -486,8 +485,8 @@ DTSTAMP:20261101T000000Z
 DTSTART:20270417T010000Z
 DTEND:20270417T070000Z
 SUMMARY:週六課（暫定）
-DESCRIPTION:上課 · 全隊\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-H
- ub/calendar.html#R-sat-2@2027-04-17
+DESCRIPTION:上課\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calenda
+ r.html#R-sat-2@2027-04-17
 CATEGORIES:Class
 URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#R-sat-2@2
  027-04-17
@@ -499,9 +498,9 @@ DTSTAMP:20261101T000000Z
 DTSTART;VALUE=DATE:20270424
 DTEND;VALUE=DATE:20270425
 SUMMARY:Phase II 實作評量
-DESCRIPTION:里程碑 · 全隊\n通過條件：回饋給學生\n在 AP 與
- 會考之前完成。\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/cal
- endar.html#N12
+DESCRIPTION:里程碑\n通過條件：回饋給學生\n在 AP 與會考之
+ 前完成。\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.htm
+ l#N12
 CATEGORIES:Milestone
 URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N12
 TRANSP:TRANSPARENT
@@ -512,8 +511,8 @@ DTSTAMP:20261101T000000Z
 DTSTART:20270424T010000Z
 DTEND:20270424T070000Z
 SUMMARY:週六課（暫定）
-DESCRIPTION:上課 · 全隊\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-H
- ub/calendar.html#R-sat-2@2027-04-24
+DESCRIPTION:上課\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calenda
+ r.html#R-sat-2@2027-04-24
 CATEGORIES:Class
 URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#R-sat-2@2
  027-04-24
@@ -525,8 +524,8 @@ DTSTAMP:20261101T000000Z
 DTSTART:20270501T010000Z
 DTEND:20270501T070000Z
 SUMMARY:週六課（暫定）
-DESCRIPTION:上課 · 全隊\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-H
- ub/calendar.html#R-sat-2@2027-05-01
+DESCRIPTION:上課\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calenda
+ r.html#R-sat-2@2027-05-01
 CATEGORIES:Class
 URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#R-sat-2@2
  027-05-01
@@ -538,8 +537,8 @@ DTSTAMP:20261101T000000Z
 DTSTART:20270508T010000Z
 DTEND:20270508T070000Z
 SUMMARY:週六課（暫定）
-DESCRIPTION:上課 · 全隊\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-H
- ub/calendar.html#R-sat-2@2027-05-08
+DESCRIPTION:上課\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calenda
+ r.html#R-sat-2@2027-05-08
 CATEGORIES:Class
 URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#R-sat-2@2
  027-05-08
@@ -551,8 +550,8 @@ DTSTAMP:20261101T000000Z
 DTSTART:20270515T010000Z
 DTEND:20270515T070000Z
 SUMMARY:週六課（暫定）
-DESCRIPTION:上課 · 全隊\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-H
- ub/calendar.html#R-sat-2@2027-05-15
+DESCRIPTION:上課\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calenda
+ r.html#R-sat-2@2027-05-15
 CATEGORIES:Class
 URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#R-sat-2@2
  027-05-15
@@ -564,9 +563,8 @@ DTSTAMP:20261101T000000Z
 DTSTART;VALUE=DATE:20270520
 DTEND;VALUE=DATE:20270521
 SUMMARY:Stage I Late
-DESCRIPTION:iGEM 截止 · 全隊\n日期：5/20?\n通過條件：應不需
- 要，保險\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.htm
- l#N13
+DESCRIPTION:iGEM 截止\n日期：5/20?\n通過條件：應不需要，保
+ 險\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N13
 CATEGORIES:iGEM deadline
 URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N13
 TRANSP:TRANSPARENT
@@ -577,8 +575,8 @@ DTSTAMP:20261101T000000Z
 DTSTART:20270522T010000Z
 DTEND:20270522T070000Z
 SUMMARY:週六課（暫定）
-DESCRIPTION:上課 · 全隊\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-H
- ub/calendar.html#R-sat-2@2027-05-22
+DESCRIPTION:上課\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calenda
+ r.html#R-sat-2@2027-05-22
 CATEGORIES:Class
 URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#R-sat-2@2
  027-05-22
@@ -590,8 +588,8 @@ DTSTAMP:20261101T000000Z
 DTSTART:20270529T010000Z
 DTEND:20270529T070000Z
 SUMMARY:週六課（暫定）
-DESCRIPTION:上課 · 全隊\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-H
- ub/calendar.html#R-sat-2@2027-05-29
+DESCRIPTION:上課\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calenda
+ r.html#R-sat-2@2027-05-29
 CATEGORIES:Class
 URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#R-sat-2@2
  027-05-29
@@ -603,8 +601,8 @@ DTSTAMP:20261101T000000Z
 DTSTART:20270605T010000Z
 DTEND:20270605T070000Z
 SUMMARY:週六課（暫定）
-DESCRIPTION:上課 · 全隊\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-H
- ub/calendar.html#R-sat-2@2027-06-05
+DESCRIPTION:上課\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calenda
+ r.html#R-sat-2@2027-06-05
 CATEGORIES:Class
 URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#R-sat-2@2
  027-06-05
@@ -616,8 +614,8 @@ DTSTAMP:20261101T000000Z
 DTSTART:20270612T010000Z
 DTEND:20270612T070000Z
 SUMMARY:週六課（暫定）
-DESCRIPTION:上課 · 全隊\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-H
- ub/calendar.html#R-sat-2@2027-06-12
+DESCRIPTION:上課\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calenda
+ r.html#R-sat-2@2027-06-12
 CATEGORIES:Class
 URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#R-sat-2@2
  027-06-12
@@ -629,8 +627,8 @@ DTSTAMP:20261101T000000Z
 DTSTART;VALUE=DATE:20270615
 DTEND;VALUE=DATE:20270616
 SUMMARY:Wiki 站台與事實 v1
-DESCRIPTION:里程碑 · 全隊\n通過條件：Pages 表全填，每頁有
-  owner\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N14
+DESCRIPTION:里程碑\n通過條件：Pages 表全填，每頁有 owner\nht
+ tps://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N14
 CATEGORIES:Milestone
 URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N14
 TRANSP:TRANSPARENT
@@ -641,8 +639,8 @@ DTSTAMP:20261101T000000Z
 DTSTART;VALUE=DATE:20270616
 DTEND;VALUE=DATE:20270617
 SUMMARY:Safety Form 初版
-DESCRIPTION:iGEM 截止 · 全隊\n日期：6/16?\n通過條件：已送出
- \nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N15
+DESCRIPTION:iGEM 截止\n日期：6/16?\n通過條件：已送出\nhttps://
+ timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N15
 CATEGORIES:iGEM deadline
 URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N15
 TRANSP:TRANSPARENT
@@ -653,8 +651,8 @@ DTSTAMP:20261101T000000Z
 DTSTART;VALUE=DATE:20270619
 DTEND;VALUE=DATE:20270620
 SUMMARY:期中外部 review
-DESCRIPTION:里程碑 · 全隊\n通過條件：專家意見入 Decisions\n
- https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N16
+DESCRIPTION:里程碑\n通過條件：專家意見入 Decisions\nhttps://ti
+ mmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N16
 CATEGORIES:Milestone
 URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N16
 TRANSP:TRANSPARENT
@@ -665,8 +663,8 @@ DTSTAMP:20261101T000000Z
 DTSTART:20270619T010000Z
 DTEND:20270619T070000Z
 SUMMARY:週六課（暫定）
-DESCRIPTION:上課 · 全隊\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-H
- ub/calendar.html#R-sat-2@2027-06-19
+DESCRIPTION:上課\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calenda
+ r.html#R-sat-2@2027-06-19
 CATEGORIES:Class
 URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#R-sat-2@2
  027-06-19
@@ -678,9 +676,9 @@ DTSTAMP:20261101T000000Z
 DTSTART;VALUE=DATE:20270626
 DTEND;VALUE=DATE:20270627
 SUMMARY:階段 3 驗收
-DESCRIPTION:里程碑 · 全隊\n有紀錄顯示做法改變。階段結束
- 後可選出 Lead Advisor，名額不固定，也可以從缺。\nhttps://
- timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N17
+DESCRIPTION:里程碑\n有紀錄顯示做法改變。階段結束後可選
+ 出 Lead Advisor，名額不固定，也可以從缺。\nhttps://timmy97-t
+ w.github.io/GEMS-iGEM-2027-Hub/calendar.html#N17
 CATEGORIES:Milestone
 URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N17
 TRANSP:TRANSPARENT
@@ -691,8 +689,8 @@ DTSTAMP:20261101T000000Z
 DTSTART:20270626T010000Z
 DTEND:20270626T070000Z
 SUMMARY:週六課（暫定）
-DESCRIPTION:上課 · 全隊\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-H
- ub/calendar.html#R-sat-2@2027-06-26
+DESCRIPTION:上課\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calenda
+ r.html#R-sat-2@2027-06-26
 CATEGORIES:Class
 URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#R-sat-2@2
  027-06-26
@@ -704,9 +702,9 @@ DTSTAMP:20261101T000000Z
 DTSTART;VALUE=DATE:20270701
 DTEND;VALUE=DATE:20270702
 SUMMARY:暑假 Mandatory：二四六
-DESCRIPTION:里程碑 · 全隊\n日期：7/1–8/10\n通過條件：每週
-  Run 結果率達標\n09–12 iGEM，13–17 Team Work。\nhttps://timmy97
- -tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N18
+DESCRIPTION:里程碑\n日期：7/1–8/10\n通過條件：每週 Run 結
+ 果率達標\n09–12 iGEM，13–17 Team Work。\nhttps://timmy97-tw.gith
+ ub.io/GEMS-iGEM-2027-Hub/calendar.html#N18
 CATEGORIES:Milestone
 URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N18
 TRANSP:TRANSPARENT
@@ -717,8 +715,8 @@ DTSTAMP:20261101T000000Z
 DTSTART;VALUE=DATE:20270701
 DTEND;VALUE=DATE:20270702
 SUMMARY:暑假時段（二、四、六）（暫定）
-DESCRIPTION:上課 · 全隊\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-H
- ub/calendar.html#R-summer@2027-07-01
+DESCRIPTION:上課\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calenda
+ r.html#R-summer@2027-07-01
 CATEGORIES:Class
 URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#R-summer@
  2027-07-01
@@ -730,8 +728,8 @@ DTSTAMP:20261101T000000Z
 DTSTART;VALUE=DATE:20270703
 DTEND;VALUE=DATE:20270704
 SUMMARY:暑假時段（二、四、六）（暫定）
-DESCRIPTION:上課 · 全隊\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-H
- ub/calendar.html#R-summer@2027-07-03
+DESCRIPTION:上課\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calenda
+ r.html#R-summer@2027-07-03
 CATEGORIES:Class
 URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#R-summer@
  2027-07-03
@@ -743,8 +741,8 @@ DTSTAMP:20261101T000000Z
 DTSTART;VALUE=DATE:20270706
 DTEND;VALUE=DATE:20270707
 SUMMARY:暑假時段（二、四、六）（暫定）
-DESCRIPTION:上課 · 全隊\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-H
- ub/calendar.html#R-summer@2027-07-06
+DESCRIPTION:上課\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calenda
+ r.html#R-summer@2027-07-06
 CATEGORIES:Class
 URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#R-summer@
  2027-07-06
@@ -756,8 +754,8 @@ DTSTAMP:20261101T000000Z
 DTSTART;VALUE=DATE:20270708
 DTEND;VALUE=DATE:20270709
 SUMMARY:暑假時段（二、四、六）（暫定）
-DESCRIPTION:上課 · 全隊\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-H
- ub/calendar.html#R-summer@2027-07-08
+DESCRIPTION:上課\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calenda
+ r.html#R-summer@2027-07-08
 CATEGORIES:Class
 URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#R-summer@
  2027-07-08
@@ -769,8 +767,8 @@ DTSTAMP:20261101T000000Z
 DTSTART;VALUE=DATE:20270710
 DTEND;VALUE=DATE:20270711
 SUMMARY:暑假時段（二、四、六）（暫定）
-DESCRIPTION:上課 · 全隊\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-H
- ub/calendar.html#R-summer@2027-07-10
+DESCRIPTION:上課\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calenda
+ r.html#R-summer@2027-07-10
 CATEGORIES:Class
 URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#R-summer@
  2027-07-10
@@ -782,8 +780,8 @@ DTSTAMP:20261101T000000Z
 DTSTART;VALUE=DATE:20270713
 DTEND;VALUE=DATE:20270714
 SUMMARY:暑假時段（二、四、六）（暫定）
-DESCRIPTION:上課 · 全隊\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-H
- ub/calendar.html#R-summer@2027-07-13
+DESCRIPTION:上課\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calenda
+ r.html#R-summer@2027-07-13
 CATEGORIES:Class
 URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#R-summer@
  2027-07-13
@@ -795,8 +793,8 @@ DTSTAMP:20261101T000000Z
 DTSTART;VALUE=DATE:20270715
 DTEND;VALUE=DATE:20270716
 SUMMARY:Stage II Finalization
-DESCRIPTION:iGEM 截止 · 全隊\n日期：7/15?\n通過條件：已送出
- \nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N19
+DESCRIPTION:iGEM 截止\n日期：7/15?\n通過條件：已送出\nhttps://
+ timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N19
 CATEGORIES:iGEM deadline
 URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N19
 TRANSP:TRANSPARENT
@@ -807,8 +805,8 @@ DTSTAMP:20261101T000000Z
 DTSTART;VALUE=DATE:20270715
 DTEND;VALUE=DATE:20270716
 SUMMARY:暑假時段（二、四、六）（暫定）
-DESCRIPTION:上課 · 全隊\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-H
- ub/calendar.html#R-summer@2027-07-15
+DESCRIPTION:上課\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calenda
+ r.html#R-summer@2027-07-15
 CATEGORIES:Class
 URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#R-summer@
  2027-07-15
@@ -820,8 +818,8 @@ DTSTAMP:20261101T000000Z
 DTSTART;VALUE=DATE:20270717
 DTEND;VALUE=DATE:20270718
 SUMMARY:暑假時段（二、四、六）（暫定）
-DESCRIPTION:上課 · 全隊\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-H
- ub/calendar.html#R-summer@2027-07-17
+DESCRIPTION:上課\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calenda
+ r.html#R-summer@2027-07-17
 CATEGORIES:Class
 URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#R-summer@
  2027-07-17
@@ -833,8 +831,8 @@ DTSTAMP:20261101T000000Z
 DTSTART;VALUE=DATE:20270720
 DTEND;VALUE=DATE:20270721
 SUMMARY:暑假時段（二、四、六）（暫定）
-DESCRIPTION:上課 · 全隊\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-H
- ub/calendar.html#R-summer@2027-07-20
+DESCRIPTION:上課\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calenda
+ r.html#R-summer@2027-07-20
 CATEGORIES:Class
 URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#R-summer@
  2027-07-20
@@ -846,8 +844,8 @@ DTSTAMP:20261101T000000Z
 DTSTART;VALUE=DATE:20270722
 DTEND;VALUE=DATE:20270723
 SUMMARY:暑假時段（二、四、六）（暫定）
-DESCRIPTION:上課 · 全隊\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-H
- ub/calendar.html#R-summer@2027-07-22
+DESCRIPTION:上課\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calenda
+ r.html#R-summer@2027-07-22
 CATEGORIES:Class
 URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#R-summer@
  2027-07-22
@@ -859,8 +857,8 @@ DTSTAMP:20261101T000000Z
 DTSTART;VALUE=DATE:20270724
 DTEND;VALUE=DATE:20270725
 SUMMARY:暑假時段（二、四、六）（暫定）
-DESCRIPTION:上課 · 全隊\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-H
- ub/calendar.html#R-summer@2027-07-24
+DESCRIPTION:上課\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calenda
+ r.html#R-summer@2027-07-24
 CATEGORIES:Class
 URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#R-summer@
  2027-07-24
@@ -872,8 +870,8 @@ DTSTAMP:20261101T000000Z
 DTSTART;VALUE=DATE:20270727
 DTEND;VALUE=DATE:20270728
 SUMMARY:暑假時段（二、四、六）（暫定）
-DESCRIPTION:上課 · 全隊\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-H
- ub/calendar.html#R-summer@2027-07-27
+DESCRIPTION:上課\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calenda
+ r.html#R-summer@2027-07-27
 CATEGORIES:Class
 URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#R-summer@
  2027-07-27
@@ -885,9 +883,9 @@ DTSTAMP:20261101T000000Z
 DTSTART;VALUE=DATE:20270729
 DTEND;VALUE=DATE:20270730
 SUMMARY:Promotion Video
-DESCRIPTION:iGEM 截止 · 全隊\n日期：7/29?\n通過條件：已送出
- ；影像同意已查\n拍攝 7/6–7/18。\nhttps://timmy97-tw.github.io/
- GEMS-iGEM-2027-Hub/calendar.html#N20
+DESCRIPTION:iGEM 截止\n日期：7/29?\n通過條件：已送出；影像
+ 同意已查\n拍攝 7/6–7/18。\nhttps://timmy97-tw.github.io/GEMS-iGEM
+ -2027-Hub/calendar.html#N20
 CATEGORIES:iGEM deadline
 URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N20
 TRANSP:TRANSPARENT
@@ -898,8 +896,8 @@ DTSTAMP:20261101T000000Z
 DTSTART;VALUE=DATE:20270729
 DTEND;VALUE=DATE:20270730
 SUMMARY:暑假時段（二、四、六）（暫定）
-DESCRIPTION:上課 · 全隊\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-H
- ub/calendar.html#R-summer@2027-07-29
+DESCRIPTION:上課\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calenda
+ r.html#R-summer@2027-07-29
 CATEGORIES:Class
 URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#R-summer@
  2027-07-29
@@ -911,8 +909,8 @@ DTSTAMP:20261101T000000Z
 DTSTART;VALUE=DATE:20270731
 DTEND;VALUE=DATE:20270801
 SUMMARY:暑假時段（二、四、六）（暫定）
-DESCRIPTION:上課 · 全隊\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-H
- ub/calendar.html#R-summer@2027-07-31
+DESCRIPTION:上課\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calenda
+ r.html#R-summer@2027-07-31
 CATEGORIES:Class
 URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#R-summer@
  2027-07-31
@@ -924,8 +922,8 @@ DTSTAMP:20261101T000000Z
 DTSTART;VALUE=DATE:20270803
 DTEND;VALUE=DATE:20270804
 SUMMARY:暑假時段（二、四、六）（暫定）
-DESCRIPTION:上課 · 全隊\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-H
- ub/calendar.html#R-summer@2027-08-03
+DESCRIPTION:上課\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calenda
+ r.html#R-summer@2027-08-03
 CATEGORIES:Class
 URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#R-summer@
  2027-08-03
@@ -937,8 +935,8 @@ DTSTAMP:20261101T000000Z
 DTSTART;VALUE=DATE:20270805
 DTEND;VALUE=DATE:20270806
 SUMMARY:暑假時段（二、四、六）（暫定）
-DESCRIPTION:上課 · 全隊\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-H
- ub/calendar.html#R-summer@2027-08-05
+DESCRIPTION:上課\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calenda
+ r.html#R-summer@2027-08-05
 CATEGORIES:Class
 URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#R-summer@
  2027-08-05
@@ -950,8 +948,8 @@ DTSTAMP:20261101T000000Z
 DTSTART;VALUE=DATE:20270807
 DTEND;VALUE=DATE:20270808
 SUMMARY:暑假時段（二、四、六）（暫定）
-DESCRIPTION:上課 · 全隊\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-H
- ub/calendar.html#R-summer@2027-08-07
+DESCRIPTION:上課\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calenda
+ r.html#R-summer@2027-08-07
 CATEGORIES:Class
 URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#R-summer@
  2027-08-07
@@ -963,8 +961,8 @@ DTSTAMP:20261101T000000Z
 DTSTART;VALUE=DATE:20270810
 DTEND;VALUE=DATE:20270811
 SUMMARY:暑假時段（二、四、六）（暫定）
-DESCRIPTION:上課 · 全隊\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-H
- ub/calendar.html#R-summer@2027-08-10
+DESCRIPTION:上課\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calenda
+ r.html#R-summer@2027-08-10
 CATEGORIES:Class
 URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#R-summer@
  2027-08-10
@@ -976,9 +974,9 @@ DTSTAMP:20261101T000000Z
 DTSTART;VALUE=DATE:20270814
 DTEND;VALUE=DATE:20270815
 SUMMARY:Summer Assessment
-DESCRIPTION:里程碑 · 全隊\n通過條件：回饋給學生\n三組同
- 格式。開學後回到每週六。\nhttps://timmy97-tw.github.io/GEMS-iG
- EM-2027-Hub/calendar.html#N21
+DESCRIPTION:里程碑\n通過條件：回饋給學生\n三組同格式。
+ 開學後回到每週六。\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-H
+ ub/calendar.html#N21
 CATEGORIES:Milestone
 URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N21
 TRANSP:TRANSPARENT
@@ -989,8 +987,8 @@ DTSTAMP:20261101T000000Z
 DTSTART:20270814T010000Z
 DTEND:20270814T070000Z
 SUMMARY:週六課（暫定）
-DESCRIPTION:上課 · 全隊\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-H
- ub/calendar.html#R-sat-3@2027-08-14
+DESCRIPTION:上課\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calenda
+ r.html#R-sat-3@2027-08-14
 CATEGORIES:Class
 URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#R-sat-3@2
  027-08-14
@@ -1002,8 +1000,8 @@ DTSTAMP:20261101T000000Z
 DTSTART;VALUE=DATE:20270821
 DTEND;VALUE=DATE:20270822
 SUMMARY:主視覺定稿
-DESCRIPTION:里程碑 · 全隊\n通過條件：Brand 定案\nhttps://timmy
- 97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N22
+DESCRIPTION:里程碑\n通過條件：Brand 定案\nhttps://timmy97-tw.gith
+ ub.io/GEMS-iGEM-2027-Hub/calendar.html#N22
 CATEGORIES:Milestone
 URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N22
 TRANSP:TRANSPARENT
@@ -1014,8 +1012,8 @@ DTSTAMP:20261101T000000Z
 DTSTART:20270821T010000Z
 DTEND:20270821T070000Z
 SUMMARY:週六課（暫定）
-DESCRIPTION:上課 · 全隊\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-H
- ub/calendar.html#R-sat-3@2027-08-21
+DESCRIPTION:上課\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calenda
+ r.html#R-sat-3@2027-08-21
 CATEGORIES:Class
 URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#R-sat-3@2
  027-08-21
@@ -1027,9 +1025,9 @@ DTSTAMP:20261101T000000Z
 DTSTART;VALUE=DATE:20270828
 DTEND;VALUE=DATE:20270829
 SUMMARY:進入衝刺模式
-DESCRIPTION:里程碑 · 全隊\n通過條件：7 項更新暫停，只留 
- Issues、Pages 和站立會；Advisor Roster 依同意書審核\nhttps://t
- immy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N23
+DESCRIPTION:里程碑\n通過條件：7 項更新暫停，只留 Issues、P
+ ages 和站立會；Advisor Roster 依同意書審核\nhttps://timmy97-tw.
+ github.io/GEMS-iGEM-2027-Hub/calendar.html#N23
 CATEGORIES:Milestone
 URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N23
 TRANSP:TRANSPARENT
@@ -1040,9 +1038,9 @@ DTSTAMP:20261101T000000Z
 DTSTART;VALUE=DATE:20270828
 DTEND;VALUE=DATE:20270829
 SUMMARY:Roster 審核
-DESCRIPTION:里程碑 · 全隊\n日期：8/28（同意書：8 月底）\n
- 依同意書審核後登錄 iGEM 官方 Team Roster。\nhttps://timmy97-tw
- .github.io/GEMS-iGEM-2027-Hub/calendar.html#N23a
+DESCRIPTION:里程碑\n日期：8/28（同意書：8 月底）\n依同意
+ 書審核後登錄 iGEM 官方 Team Roster。\nhttps://timmy97-tw.github.i
+ o/GEMS-iGEM-2027-Hub/calendar.html#N23a
 CATEGORIES:Milestone
 URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N23a
 TRANSP:TRANSPARENT
@@ -1053,8 +1051,8 @@ DTSTAMP:20261101T000000Z
 DTSTART:20270828T010000Z
 DTEND:20270828T070000Z
 SUMMARY:週六課（暫定）
-DESCRIPTION:上課 · 全隊\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-H
- ub/calendar.html#R-sat-3@2027-08-28
+DESCRIPTION:上課\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calenda
+ r.html#R-sat-3@2027-08-28
 CATEGORIES:Class
 URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#R-sat-3@2
  027-08-28
@@ -1066,11 +1064,11 @@ DTSTAMP:20261101T000000Z
 DTSTART;VALUE=DATE:20270901
 DTEND;VALUE=DATE:20270902
 SUMMARY:Team Roster Freeze
-DESCRIPTION:iGEM 截止 · 全隊\n日期：9/1–3?\n通過條件：名單
- 核對\n時程表月曆寫 9/3，推估分頁寫 9/1。官方 2026 實際
- 日是 9/16。凍結後不能加人，而且只有凍結當下在名冊上
- 的人拿得到參加證書。\nhttps://timmy97-tw.github.io/GEMS-iGEM-202
- 7-Hub/calendar.html#N24
+DESCRIPTION:iGEM 截止\n日期：9/1–3?\n通過條件：名單核對\n
+ 時程表月曆寫 9/3，推估分頁寫 9/1。官方 2026 實際日是 9/
+ 16。凍結後不能加人，而且只有凍結當下在名冊上的人拿
+ 得到參加證書。\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/cal
+ endar.html#N24
 CATEGORIES:iGEM deadline
 URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N24
 TRANSP:TRANSPARENT
@@ -1081,8 +1079,8 @@ DTSTAMP:20261101T000000Z
 DTSTART:20270904T010000Z
 DTEND:20270904T070000Z
 SUMMARY:週六課（暫定）
-DESCRIPTION:上課 · 全隊\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-H
- ub/calendar.html#R-sat-3@2027-09-04
+DESCRIPTION:上課\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calenda
+ r.html#R-sat-3@2027-09-04
 CATEGORIES:Class
 URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#R-sat-3@2
  027-09-04
@@ -1094,9 +1092,8 @@ DTSTAMP:20261101T000000Z
 DTSTART;VALUE=DATE:20270908
 DTEND;VALUE=DATE:20270909
 SUMMARY:同意全數結清
-DESCRIPTION:里程碑 · 全隊\n通過條件：Consent 無待辦（freeze 
- 前 4 週）\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.htm
- l#N25
+DESCRIPTION:里程碑\n通過條件：Consent 無待辦（freeze 前 4 週
+ ）\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N25
 CATEGORIES:Milestone
 URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N25
 TRANSP:TRANSPARENT
@@ -1107,8 +1104,8 @@ DTSTAMP:20261101T000000Z
 DTSTART;VALUE=DATE:20270911
 DTEND;VALUE=DATE:20270912
 SUMMARY:第一次全隊 mock
-DESCRIPTION:里程碑 · 全隊\n通過條件：每題有人答\nhttps://ti
- mmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N26
+DESCRIPTION:里程碑\n通過條件：每題有人答\nhttps://timmy97-tw.g
+ ithub.io/GEMS-iGEM-2027-Hub/calendar.html#N26
 CATEGORIES:Milestone
 URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N26
 TRANSP:TRANSPARENT
@@ -1119,8 +1116,8 @@ DTSTAMP:20261101T000000Z
 DTSTART:20270911T010000Z
 DTEND:20270911T070000Z
 SUMMARY:週六課（暫定）
-DESCRIPTION:上課 · 全隊\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-H
- ub/calendar.html#R-sat-3@2027-09-11
+DESCRIPTION:上課\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calenda
+ r.html#R-sat-3@2027-09-11
 CATEGORIES:Class
 URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#R-sat-3@2
  027-09-11
@@ -1132,8 +1129,8 @@ DTSTAMP:20261101T000000Z
 DTSTART;VALUE=DATE:20270915
 DTEND;VALUE=DATE:20270916
 SUMMARY:實驗截止，圖定稿
-DESCRIPTION:里程碑 · 全隊\n通過條件：Results 補齊；全部 F 
- 已簽\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N27
+DESCRIPTION:里程碑\n通過條件：Results 補齊；全部 F 已簽\nhtt
+ ps://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N27
 CATEGORIES:Milestone
 URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N27
 TRANSP:TRANSPARENT
@@ -1144,8 +1141,8 @@ DTSTAMP:20261101T000000Z
 DTSTART:20270918T010000Z
 DTEND:20270918T070000Z
 SUMMARY:週六課（暫定）
-DESCRIPTION:上課 · 全隊\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-H
- ub/calendar.html#R-sat-3@2027-09-18
+DESCRIPTION:上課\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calenda
+ r.html#R-sat-3@2027-09-18
 CATEGORIES:Class
 URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#R-sat-3@2
  027-09-18
@@ -1157,8 +1154,8 @@ DTSTAMP:20261101T000000Z
 DTSTART;VALUE=DATE:20270922
 DTEND;VALUE=DATE:20270923
 SUMMARY:Safety Form 定稿
-DESCRIPTION:iGEM 截止 · 全隊\n日期：9/22?\n通過條件：已送出
- \nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N28
+DESCRIPTION:iGEM 截止\n日期：9/22?\n通過條件：已送出\nhttps://
+ timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N28
 CATEGORIES:iGEM deadline
 URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N28
 TRANSP:TRANSPARENT
@@ -1169,8 +1166,8 @@ DTSTAMP:20261101T000000Z
 DTSTART:20270925T010000Z
 DTEND:20270925T070000Z
 SUMMARY:週六課（暫定）
-DESCRIPTION:上課 · 全隊\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-H
- ub/calendar.html#R-sat-3@2027-09-25
+DESCRIPTION:上課\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calenda
+ r.html#R-sat-3@2027-09-25
 CATEGORIES:Class
 URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#R-sat-3@2
  027-09-25
@@ -1182,8 +1179,8 @@ DTSTAMP:20261101T000000Z
 DTSTART;VALUE=DATE:20270928
 DTEND;VALUE=DATE:20270929
 SUMMARY:IDT Free Synthesis 截止
-DESCRIPTION:iGEM 截止 · 全隊\n日期：9/28?\n通過條件：已確認
- \nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N29
+DESCRIPTION:iGEM 截止\n日期：9/28?\n通過條件：已確認\nhttps://
+ timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N29
 CATEGORIES:iGEM deadline
 URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N29
 TRANSP:TRANSPARENT
@@ -1194,8 +1191,8 @@ DTSTAMP:20261101T000000Z
 DTSTART;VALUE=DATE:20270929
 DTEND;VALUE=DATE:20270930
 SUMMARY:全站最後推送
-DESCRIPTION:里程碑 · 全隊\n通過條件：Issues 無 P0\nhttps://timm
- y97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N30
+DESCRIPTION:里程碑\n通過條件：Issues 無 P0\nhttps://timmy97-tw.git
+ hub.io/GEMS-iGEM-2027-Hub/calendar.html#N30
 CATEGORIES:Milestone
 URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N30
 TRANSP:TRANSPARENT
@@ -1206,8 +1203,8 @@ DTSTAMP:20261101T000000Z
 DTSTART:20271002T010000Z
 DTEND:20271002T070000Z
 SUMMARY:週六課（暫定）
-DESCRIPTION:上課 · 全隊\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-H
- ub/calendar.html#R-sat-3@2027-10-02
+DESCRIPTION:上課\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calenda
+ r.html#R-sat-3@2027-10-02
 CATEGORIES:Class
 URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#R-sat-3@2
  027-10-02
@@ -1219,13 +1216,13 @@ DTSTAMP:20261101T000000Z
 DTSTART;VALUE=DATE:20271006
 DTEND;VALUE=DATE:20271007
 SUMMARY:Wiki Freeze
-DESCRIPTION:iGEM 截止 · 全隊\n日期：10/6–13?（23:00）\n通過
- 條件：Wiki、Judging、Attribution、Registry、Software 頁面核對
- 完成\n時程表月曆寫 10/13，推估分頁寫 10/6。內部關卡從 
- 10/6 往回排；官方公布較晚就多出緩衝。官方 2026 實際日
- 是 10/21，截止時刻 23:00（台灣）即 15:00 UTC，而且 iGEM 明
- 文不給延期、過期即關閉，截止前幾分鐘伺服器會很慢
- 。\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N31
+DESCRIPTION:iGEM 截止\n日期：10/6–13?（23:00）\n通過條件：Wik
+ i、Judging、Attribution、Registry、Software 頁面核對完成\n時程
+ 表月曆寫 10/13，推估分頁寫 10/6。內部關卡從 10/6 往回排
+ ；官方公布較晚就多出緩衝。官方 2026 實際日是 10/21，
+ 截止時刻 23:00（台灣）即 15:00 UTC，而且 iGEM 明文不給延
+ 期、過期即關閉，截止前幾分鐘伺服器會很慢。\nhttps://t
+ immy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N31
 CATEGORIES:iGEM deadline
 URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N31
 TRANSP:TRANSPARENT
@@ -1236,9 +1233,9 @@ DTSTAMP:20261101T000000Z
 DTSTART;VALUE=DATE:20271009
 DTEND;VALUE=DATE:20271010
 SUMMARY:Mock judging 3 次
-DESCRIPTION:里程碑 · 全隊\n日期：10/9–10/23\n通過條件：QA 
- 無空白重要題\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calend
- ar.html#N33
+DESCRIPTION:里程碑\n日期：10/9–10/23\n通過條件：QA 無空白
+ 重要題\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N
+ 33
 CATEGORIES:Milestone
 URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N33
 TRANSP:TRANSPARENT
@@ -1249,8 +1246,8 @@ DTSTAMP:20261101T000000Z
 DTSTART:20271009T010000Z
 DTEND:20271009T070000Z
 SUMMARY:週六課（暫定）
-DESCRIPTION:上課 · 全隊\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-H
- ub/calendar.html#R-sat-3@2027-10-09
+DESCRIPTION:上課\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calenda
+ r.html#R-sat-3@2027-10-09
 CATEGORIES:Class
 URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#R-sat-3@2
  027-10-09
@@ -1262,10 +1259,10 @@ DTSTAMP:20261101T000000Z
 DTSTART;VALUE=DATE:20271013
 DTEND;VALUE=DATE:20271014
 SUMMARY:Presentation Video
-DESCRIPTION:iGEM 截止 · 全隊\n日期：10/13–20?\n通過條件：已
- 送出\n時程表月曆寫 10/20，推估分頁寫 10/13。官方 2026 實
- 際日是 10/28，是凍結後唯一還能交的主要項目。\nhttps://t
- immy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N32
+DESCRIPTION:iGEM 截止\n日期：10/13–20?\n通過條件：已送出\n
+ 時程表月曆寫 10/20，推估分頁寫 10/13。官方 2026 實際日
+ 是 10/28，是凍結後唯一還能交的主要項目。\nhttps://timmy97
+ -tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N32
 CATEGORIES:iGEM deadline
 URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N32
 TRANSP:TRANSPARENT
@@ -1276,8 +1273,8 @@ DTSTAMP:20261101T000000Z
 DTSTART:20271016T010000Z
 DTEND:20271016T070000Z
 SUMMARY:週六課（暫定）
-DESCRIPTION:上課 · 全隊\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-H
- ub/calendar.html#R-sat-3@2027-10-16
+DESCRIPTION:上課\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calenda
+ r.html#R-sat-3@2027-10-16
 CATEGORIES:Class
 URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#R-sat-3@2
  027-10-16
@@ -1289,8 +1286,8 @@ DTSTAMP:20261101T000000Z
 DTSTART:20271023T010000Z
 DTEND:20271023T070000Z
 SUMMARY:週六課（暫定）
-DESCRIPTION:上課 · 全隊\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-H
- ub/calendar.html#R-sat-3@2027-10-23
+DESCRIPTION:上課\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calenda
+ r.html#R-sat-3@2027-10-23
 CATEGORIES:Class
 URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#R-sat-3@2
  027-10-23
@@ -1302,9 +1299,8 @@ DTSTAMP:20261101T000000Z
 DTSTART;VALUE=DATE:20271026
 DTEND;VALUE=DATE:20271027
 SUMMARY:Paris，團進團出
-DESCRIPTION:里程碑 · 全隊\n日期：10/26–11/3\n通過條件：日
- 期暫定\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N
- 34
+DESCRIPTION:里程碑\n日期：10/26–11/3\n通過條件：日期暫定\n
+ https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N34
 CATEGORIES:Milestone
 URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N34
 TRANSP:TRANSPARENT
@@ -1315,12 +1311,12 @@ DTSTAMP:20261101T000000Z
 DTSTART;VALUE=DATE:20271029
 DTEND;VALUE=DATE:20271030
 SUMMARY:Grand Jamboree
-DESCRIPTION:iGEM 截止 · 全隊\n日期：10/29–11/1?\n通過條件：
- 以官方公布為準\n官方 2026 實際日是 11/12–16（巴黎）。J
- amboree 週在官方歷年之間移動達三週，2026 比 2025 晚了 15 
- 天，所以 2027 可能落在 10 月底到 11 月中之間。2026 賽季
- 是 4 月才公布 Jamboree 網站與售票、9 月底才公布場次分
- 配。\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N34j
+DESCRIPTION:iGEM 截止\n日期：10/29–11/1?\n通過條件：以官方
+ 公布為準\n官方 2026 實際日是 11/12–16（巴黎）。Jamboree 
+ 週在官方歷年之間移動達三週，2026 比 2025 晚了 15 天，
+ 所以 2027 可能落在 10 月底到 11 月中之間。2026 賽季是 4 
+ 月才公布 Jamboree 網站與售票、9 月底才公布場次分配。\n
+ https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N34j
 CATEGORIES:iGEM deadline
 URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N34j
 TRANSP:TRANSPARENT
@@ -1331,9 +1327,9 @@ DTSTAMP:20261101T000000Z
 DTSTART;VALUE=DATE:20271120
 DTEND;VALUE=DATE:20271121
 SUMMARY:結案與交接
-DESCRIPTION:里程碑 · 全隊\n通過條件：去識別範本回收、封
- 存、下一年清單\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/cal
- endar.html#N35
+DESCRIPTION:里程碑\n通過條件：去識別範本回收、封存、下
+ 一年清單\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.htm
+ l#N35
 CATEGORIES:Milestone
 URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N35
 TRANSP:TRANSPARENT

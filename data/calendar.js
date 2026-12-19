@@ -12,7 +12,11 @@
 //        class = in-person class · meeting = online meeting · lab = wet-lab session or hardware build
 //        hp = expert or stakeholder meeting · outreach = outreach and education events · visit = a visit to another lab
 //        judging = mock judging and the real thing · media = filming and photos · deadline = a date the team sets itself
-// group: "all" | "wet" | "dry" | "hw" | "hp" | "wiki" | "media", or a list: ["wet", "hw"]. Left out means "all".
+// task:  "T0101", an ID from data/roadmap.js. Optional, and the usual way to say what an entry is for: the page
+//        shows the task's name, and readers can filter by task. Leave it out for something the whole team does.
+// group: "wet" | "dry" | "hw" | "hp" | "wiki" | "media", or a list: ["wet", "hw"]. Optional. It is the type of work,
+//        not a team a person belongs to: the team is not split into groups until May or June 2027.
+//        Left out (or "all") means the whole team.
 // Times are Taipei, 24-hour, "HH:MM".
 //
 // ---- 1. CAL_EVENTS: something that happens once
@@ -23,7 +27,8 @@
 //     kind: "visit",
 //     t: { zh: "…", en: "…" },     the title
 //     where: { zh: "合作大學實驗室", en: "Partner university lab" },   optional: a short label, or "GEMS Lab"
-//     group: "wet",
+//     task: "T0105",               optional
+//     group: "wet",                optional
 //     note: { zh: "…", en: "…" },  optional: what to bring, what to prepare
 //     link: "<id in links.js>",    optional
 //     tentative: true }            optional: shows as 暫定 until it is confirmed
@@ -37,7 +42,7 @@ const CAL_EVENTS = [
 //     start: "20:00", end: "21:00",   optional
 //     kind: "meeting",
 //     t: { zh: "每週線上會", en: "Weekly online meeting" },
-//     where: { zh: "線上", en: "Online" }, group: "all", note: { zh, en }, link: "…", tentative: true,   all optional
+//     where: { zh: "線上", en: "Online" }, task: "…", group: "…", note: { zh, en }, link: "…", tentative: true,   all optional
 //     skip: ["2027-04-04"],        optional: dates it does not happen
 //     change: { "2027-05-16": { start: "19:00", end: "20:00" },        optional: one date that differs. Any of
 //               "2027-06-06": { date: "2027-06-05", note: { zh, en } } } }      date, start, end, t, where, note
@@ -50,11 +55,13 @@ const CAL_REPEATS = [
   { id: "R-sat-3", from: "2027-08-14", to: "2027-10-23", days: [6], start: "09:00", end: "15:00", kind: "class", tentative: true, t: { zh: "週六課", en: "Saturday class" } }
 ];
 
-// ---- 3. CAL_SHIFTS: who is in the lab when. One entry per time slot and group (or bench).
+// ---- 3. CAL_SHIFTS: who is in the lab when. One entry per time slot, and per task or bench when the lab is shared.
+// A shift with neither task nor group is an all-team slot. It is named after its task, else its type of work.
 //   { date: "2027-07-20", start: "09:00", end: "12:00",
-//     group: "wet",
+//     task: "T0105",               optional
+//     group: "wet",                optional
 //     seat: { zh: "Bench A", en: "Bench A" },   optional: a bench, a machine or a role
-//     who: ["Rita", "Jett"],       optional: display names as in roster.js. Leave out to show the group only
+//     who: ["Rita", "Jett"],       optional: display names as in roster.js. Leave out to show the task only
 //     where: "GEMS Lab",           optional
 //     note: { zh, en },            optional
 //     tentative: true }            optional

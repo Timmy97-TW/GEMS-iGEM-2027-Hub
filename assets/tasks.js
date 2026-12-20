@@ -6,6 +6,8 @@
 // tasks.html?demo shows an invented sample set (placeholder people, never the roster) and says so on the page.
 (function (root) {
   "use strict";
+  // one problem, in both languages; a row that was left out says so
+  const WHY = p => ({ zh: (p.zh || p.msg) + (p.skip ? "，沒有顯示。" : "。"), en: p.msg + (p.skip ? "; not shown." : ".") });
   const DAY = 864e5;
   const isDate = v => typeof v === "string" && /^\d{4}-\d\d-\d\d$/.test(v) && !isNaN(Date.parse(v + "T00:00:00Z")) && new Date(v + "T00:00:00Z").toISOString().slice(0, 10) === v;
   const isStr = v => typeof v === "string" && v.trim() !== "";
@@ -29,69 +31,70 @@
   // project is optional (data/project.js): when it is given, a part that it does not list is a warning.
   function validate(raw, roster, roadmap, project) {
     const problems = [], out = { asof: null, claim: null, tasks: [], problems, people: [] };
-    const bad = (where, msg, skip, warn) => problems.push({ where, msg, skip: !!skip, warn: !!warn });
+    // a message is [English, 中文]: check scripts print msg, pages and write.html show why
+    const bad = (where, m, skip, warn) => { const [msg, zh] = Array.isArray(m) ? m : [m, m]; problems.push({ where, msg, zh, skip: !!skip, warn: !!warn }); };
     const PARTS = project && Array.isArray(project.parts) ? new Set(project.parts.filter(p => p && isStr(p.id)).map(p => p.id)) : null;
     const show = v => { try { return JSON.stringify(v); } catch (e) { return String(v); } };
     arr(roster).forEach(p => { if (p && isStr(p.n) && !out.people.includes(p.n)) out.people.push(p.n); });
     const NAME = new Set(out.people);
     const PARENT = new Set(arr(roadmap && roadmap.tasks).filter(t => t && isStr(t.id)).map(t => t.id));
-    if (!raw || typeof raw !== "object" || !Array.isArray(raw.tasks)) { bad("TASKS", "is missing, or TASKS.tasks is not a list", true); out.broken = true; return out; }
-    if (!out.people.length) bad("ROSTER", "data/roster.js did not load or lists nobody, so no name can be shown");
+    if (!raw || typeof raw !== "object" || !Array.isArray(raw.tasks)) { bad("TASKS", ["is missing, or TASKS.tasks is not a list", "檔案沒有載入，或 TASKS.tasks 不是清單"], true); out.broken = true; return out; }
+    if (!out.people.length) bad("ROSTER", ["data/roster.js did not load or lists nobody, so no name can be shown", "data/roster.js 沒有載入或沒有人，名字顯示不出來"]);
 
     // asof is optional: the day shown is the newest `upd` among the tasks, unless asof is later
-    if (isDate(raw.asof)) out.asof = raw.asof; else if (!none(raw.asof)) bad("TASKS.asof", `${show(raw.asof)} is not a YYYY-MM-DD date`);
+    if (isDate(raw.asof)) out.asof = raw.asof; else if (!none(raw.asof)) bad("TASKS.asof", [`${show(raw.asof)} is not a YYYY-MM-DD date`, `${show(raw.asof)} 不是 YYYY-MM-DD 的日期`]);
     if (raw.claim != null) {
       if (raw.claim && typeof raw.claim === "object" && /^https?:\/\//i.test(raw.claim.url || "")) out.claim = { url: raw.claim.url, label: isText(raw.claim.label) ? raw.claim.label : null };
-      else bad("TASKS.claim", "needs a url that starts with https://");
+      else bad("TASKS.claim", ["needs a url that starts with https://", "url 要用 https:// 開頭"]);
     }
 
     const seen = new Set();
     raw.tasks.forEach((x, i) => {
       const at = `tasks[${i}]` + (x && isStr(x.id) ? ` ${x.id}` : "");
       const skip = msg => bad(at, msg, true);
-      if (!x || typeof x !== "object" || Array.isArray(x)) return skip("is not an object");
-      if (typeof x.id !== "string" || !/^K\d{3}$/.test(x.id)) return skip(`id ${show(x.id)} is not K + 3 digits`);
-      if (seen.has(x.id)) return skip("id is used twice");
-      if (!TYPE[x.type]) return skip(`type ${show(x.type)} is not one of all, wet, dry, hp, wiki`);
-      if (!isText(x.t)) return skip("has no title (t)");
-      if (x.st != null && !ST[x.st]) return skip(`st ${show(x.st)} is not one of todo, doing, stuck, done`);
-      if (!none(x.s) && !isDate(x.s)) return skip(`s ${show(x.s)} is not a YYYY-MM-DD date`);
-      if (!none(x.due) && !isDate(x.due)) return skip(`due ${show(x.due)} is not a YYYY-MM-DD date`);
-      if (!none(x.s) && !none(x.due) && x.s > x.due) return skip(`starts (${x.s}) after it is due (${x.due})`);
-      if (x.who != null && !Array.isArray(x.who)) return skip("who is not a list of names");
-      if (x.seats != null && !(Number.isInteger(x.seats) && x.seats >= 1 && x.seats <= 99)) return skip(`seats ${show(x.seats)} is not a whole number from 1 to 99`);
+      if (!x || typeof x !== "object" || Array.isArray(x)) return skip(["is not an object", "不是 { } 物件"]);
+      if (typeof x.id !== "string" || !/^K\d{3}$/.test(x.id)) return skip([`id ${show(x.id)} is not K + 3 digits`, `id ${show(x.id)} 不是 K 加三位數字`]);
+      if (seen.has(x.id)) return skip(["id is used twice", "id 用了兩次"]);
+      if (!TYPE[x.type]) return skip([`type ${show(x.type)} is not one of all, wet, dry, hp, wiki`, `type ${show(x.type)} 只能是 all、wet、dry、hp、wiki`]);
+      if (!isText(x.t)) return skip(["has no title (t)", "沒有標題（t）"]);
+      if (x.st != null && !ST[x.st]) return skip([`st ${show(x.st)} is not one of todo, doing, stuck, done`, `st ${show(x.st)} 只能是 todo、doing、stuck、done`]);
+      if (!none(x.s) && !isDate(x.s)) return skip([`s ${show(x.s)} is not a YYYY-MM-DD date`, `s ${show(x.s)} 不是 YYYY-MM-DD 的日期`]);
+      if (!none(x.due) && !isDate(x.due)) return skip([`due ${show(x.due)} is not a YYYY-MM-DD date`, `due ${show(x.due)} 不是 YYYY-MM-DD 的日期`]);
+      if (!none(x.s) && !none(x.due) && x.s > x.due) return skip([`starts (${x.s}) after it is due (${x.due})`, `開始日（${x.s}）比截止日（${x.due}）晚`]);
+      if (x.who != null && !Array.isArray(x.who)) return skip(["who is not a list of names", "who 不是名字的清單"]);
+      if (x.seats != null && !(Number.isInteger(x.seats) && x.seats >= 1 && x.seats <= 99)) return skip([`seats ${show(x.seats)} is not a whole number from 1 to 99`, `seats ${show(x.seats)} 要是 1 到 99 的整數`]);
       seen.add(x.id);
 
       const who = [];
       arr(x.who).forEach(n => {
-        if (!isStr(n)) bad(at, `who has an entry that is not a name: ${show(n)}`);
-        else if (who.includes(n)) bad(at, `"${n}" is listed twice in who`);
-        else if (!NAME.has(n)) bad(at, `"${n}" is not a name in data/roster.js`);
+        if (!isStr(n)) bad(at, [`who has an entry that is not a name: ${show(n)}`, `who 裡有一筆不是名字：${show(n)}`]);
+        else if (who.includes(n)) bad(at, [`"${n}" is listed twice in who`, `「${n}」在 who 裡出現兩次`]);
+        else if (!NAME.has(n)) bad(at, [`"${n}" is not a name in data/roster.js`, `「${n}」不在 data/roster.js 的名單裡`]);
         else who.push(n);
       });
       let seats = x.seats == null ? Math.max(1, who.length) : x.seats;
-      if (arr(x.who).length > seats) bad(at, `${arr(x.who).length} people for ${seats} seat${seats === 1 ? "" : "s"}`);
+      if (arr(x.who).length > seats) bad(at, [`${arr(x.who).length} people for ${seats} seat${seats === 1 ? "" : "s"}`, `${arr(x.who).length} 個人，名額只有 ${seats} 個`]);
       seats = Math.max(seats, who.length);
       let lead = "";
-      if (!none(x.lead)) { if (who.includes(x.lead)) lead = x.lead; else bad(at, `lead ${show(x.lead)} is not one of who`); }
+      if (!none(x.lead)) { if (who.includes(x.lead)) lead = x.lead; else bad(at, [`lead ${show(x.lead)} is not one of who`, `lead ${show(x.lead)} 不在 who 裡`]); }
       let parent = "";
-      if (!none(x.parent)) { if (PARENT.has(x.parent)) parent = x.parent; else bad(at, `parent ${show(x.parent)} is not a task in data/roadmap.js`); }
-      if (x.st == null) bad(at, "has no st; shown as todo");
-      if (x.done != null && x.done !== "" && !isText(x.done)) bad(at, "done is not text");
+      if (!none(x.parent)) { if (PARENT.has(x.parent)) parent = x.parent; else bad(at, [`parent ${show(x.parent)} is not a task in data/roadmap.js`, `parent ${show(x.parent)} 不是 data/roadmap.js 裡的任務`]); }
+      if (x.st == null) bad(at, ["has no st; shown as todo", "沒有 st，顯示成未開始"]);
+      if (x.done != null && x.done !== "" && !isText(x.done)) bad(at, ["done is not text", "done 不是文字"]);
       const train = [];
-      if (x.train != null && !Array.isArray(x.train)) bad(at, "train is not a list");
-      arr(x.train).forEach(m => { if (typeof m === "string" && /^[A-Za-z0-9][A-Za-z0-9_-]*$/.test(m)) { if (!train.includes(m)) train.push(m); } else bad(at, `train id ${show(m)} is not a short id`); });
+      if (x.train != null && !Array.isArray(x.train)) bad(at, ["train is not a list", "train 不是清單"]);
+      arr(x.train).forEach(m => { if (typeof m === "string" && /^[A-Za-z0-9][A-Za-z0-9_-]*$/.test(m)) { if (!train.includes(m)) train.push(m); } else bad(at, [`train id ${show(m)} is not a short id`, `train 的 ${show(m)} 不是編號`]); });
       let link = "";
-      if (!none(x.link)) { if (typeof x.link === "string" && /^https?:\/\//i.test(x.link)) link = x.link; else bad(at, "link does not start with https://"); }
-      if (x.needs != null && !Array.isArray(x.needs)) bad(at, "needs is not a list");
+      if (!none(x.link)) { if (typeof x.link === "string" && /^https?:\/\//i.test(x.link)) link = x.link; else bad(at, ["link does not start with https://", "link 不是 https:// 開頭的網址"]); }
+      if (x.needs != null && !Array.isArray(x.needs)) bad(at, ["needs is not a list", "needs 不是清單"]);
       let part = "";
       if (!none(x.part)) {
-        if (typeof x.part === "string" && /^[A-Za-z][A-Za-z0-9_-]*$/.test(x.part)) { part = x.part; if (PARTS && !PARTS.has(part)) bad(at, `part ${show(part)} is not a part in data/project.js`, false, true); }
-        else bad(at, `part ${show(x.part)} is not an id`);
+        if (typeof x.part === "string" && /^[A-Za-z][A-Za-z0-9_-]*$/.test(x.part)) { part = x.part; if (PARTS && !PARTS.has(part)) bad(at, [`part ${show(part)} is not a part in data/project.js`, `part ${show(part)} 不是 data/project.js 裡的部分`], false, true); }
+        else bad(at, [`part ${show(x.part)} is not an id`, `part ${show(x.part)} 不是編號`]);
       }
       const st = x.st || "todo";
       let upd = "";
-      if (!none(x.upd)) { if (isDate(x.upd)) upd = x.upd; else bad(at, `upd ${show(x.upd)} is not a YYYY-MM-DD date`); }
+      if (!none(x.upd)) { if (isDate(x.upd)) upd = x.upd; else bad(at, [`upd ${show(x.upd)} is not a YYYY-MM-DD date`, `upd ${show(x.upd)} 不是 YYYY-MM-DD 的日期`]); }
       if (upd && (!out.asof || upd > out.asof)) out.asof = upd;
       out.tasks.push({ id: x.id, parent, part, type: x.type, t: x.t, done: isText(x.done) ? x.done : "", seats, who, lead, s: x.s || "", due: x.due || "", st,
         needs: arr(x.needs).slice(), train, link, upd, open: st === "done" ? 0 : seats - who.length, _at: at });
@@ -100,8 +103,8 @@
     out.tasks.forEach(t => {
       const at = t._at; delete t._at;
       t.needs = t.needs.filter((n, i, a) => {
-        if (n === t.id) { bad(at, "needs itself"); return false; }
-        if (!seen.has(n)) { bad(at, `needs ${show(n)}, which is not a task in this list`); return false; }
+        if (n === t.id) { bad(at, ["needs itself", "needs 寫了自己"]); return false; }
+        if (!seen.has(n)) { bad(at, [`needs ${show(n)}, which is not a task in this list`, `needs 的 ${show(n)} 不是這份清單裡的任務`]); return false; }
         return a.indexOf(n) === i;
       });
     });
@@ -141,7 +144,7 @@
     claim: () => data().claim,
     asof: () => data().asof,
     // Each problem: { where, msg, skip, warn } and, in the shape every page helper uses, { id, field, why: { zh, en } } (why is the same English sentence in both).
-    problems: () => data().problems.map(p => Object.assign({ id: (/\bK\d{3}\b/.exec(p.where) || [p.where])[0], field: "", why: { zh: p.msg, en: p.msg } }, p)),
+    problems: () => data().problems.map(p => Object.assign({ id: (/\bK\d{3}\b/.exec(p.where) || [p.where])[0], field: "", why: WHY(p) }, p)),
     broken: () => !!data().broken,
     // The sample set behind ?demo, also used to test tools/check-tasks.js. Placeholder people only.
     demo
@@ -348,7 +351,7 @@
   const staffNote = (list, demo) => { let on = false; try { on = localStorage.getItem("gems27.staff") === "1"; } catch (e) {}
     const w = el.querySelector(".wrap"); if (!on || demo || !w || !list.length) return;
     w.insertAdjacentHTML("beforeend", `<details class="staff-note" id="problems"><summary>${tx(`${list.length} 筆資料有問題`, `${list.length} data problem${list.length === 1 ? "" : "s"}`)}</summary><ul>${list.map(p => `<li><b>${esc([p.id, p.field].filter(Boolean).join(" · "))}</b>${esc(L(p.why))}</li>`).join("")}</ul></details>`); };
-  function render() { draw(); staffNote(D.problems.filter(p => !p.warn).map(p => ({ id: p.where, field: "", why: p.msg })), DEMO); }
+  function render() { draw(); staffNote(D.problems.filter(p => !p.warn).map(p => ({ id: p.where, field: "", why: WHY(p) })), DEMO); }
   function draw() {
     const fk = document.activeElement && el.contains(document.activeElement) ? document.activeElement.dataset.fk : "";
     const title = `<h1 class="h1">${tx("任務", "Tasks")}</h1>`;

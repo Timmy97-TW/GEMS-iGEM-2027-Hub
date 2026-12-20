@@ -8,6 +8,8 @@
 // training.html?demo shows an invented sample (counts only); ?demo=names shows it with placeholder people.
 (function (root) {
   "use strict";
+  // one problem, in both languages; a row that was left out says so
+  const WHY = p => { const said = /not read/.test(p.msg); return { zh: (p.zh || p.msg) + (p.skip && !said ? "，沒有顯示。" : "。"), en: p.msg + (p.skip && !said ? "; not shown." : ".") }; };
   const DAY = 864e5;
   const isDate = v => typeof v === "string" && /^\d{4}-\d\d-\d\d$/.test(v) && !isNaN(Date.parse(v + "T00:00:00Z")) && new Date(v + "T00:00:00Z").toISOString().slice(0, 10) === v;
   const isStr = v => typeof v === "string" && v.trim() !== "";
@@ -28,48 +30,49 @@
   function validate(raw, roster, links, opt) {
     opt = opt || {};
     const problems = [], out = { asof: null, showNames: false, modules: [], problems, people: 0, names: [] };
-    const bad = (where, msg, skip, warn) => problems.push({ where, msg, skip: !!skip, warn: !!warn });
+    // a message is [English, 中文]: check scripts print msg, pages and write.html show why
+    const bad = (where, m, skip, warn) => { const [msg, zh] = Array.isArray(m) ? m : [m, m]; problems.push({ where, msg, zh, skip: !!skip, warn: !!warn }); };
     const show = v => { try { return JSON.stringify(v); } catch (e) { return String(v); } };
     const names = [];
     arr(roster).forEach(p => { if (p && isStr(p.n) && !names.includes(p.n)) names.push(p.n); });
     out.people = names.length;
     const LINK = Object.fromEntries(arr(links).filter(l => l && isStr(l.id)).map(l => [l.id, l]));
-    if (!raw || typeof raw !== "object" || !Array.isArray(raw.modules)) { bad("TRAINING", "is missing, or TRAINING.modules is not a list", true); out.broken = true; return out; }
+    if (!raw || typeof raw !== "object" || !Array.isArray(raw.modules)) { bad("TRAINING", ["is missing, or TRAINING.modules is not a list", "檔案沒有載入，或 TRAINING.modules 不是清單"], true); out.broken = true; return out; }
     // asof is optional: the day shown is the newest day in the log, unless asof is later
-    if (isDate(raw.asof)) out.asof = raw.asof; else if (!none(raw.asof)) bad("TRAINING.asof", `${show(raw.asof)} is not a YYYY-MM-DD date`);
-    if (raw.showNames === true) out.showNames = true; else if (raw.showNames !== false) bad("TRAINING.showNames", `${show(raw.showNames)} is not true or false; names stay hidden`);
+    if (isDate(raw.asof)) out.asof = raw.asof; else if (!none(raw.asof)) bad("TRAINING.asof", [`${show(raw.asof)} is not a YYYY-MM-DD date`, `${show(raw.asof)} 不是 YYYY-MM-DD 的日期`]);
+    if (raw.showNames === true) out.showNames = true; else if (raw.showNames !== false) bad("TRAINING.showNames", [`${show(raw.showNames)} is not true or false; names stay hidden`, `${show(raw.showNames)} 不是 true 或 false，名字維持不顯示`]);
     if (out.showNames) out.names = names;
-    if (!names.length) bad("ROSTER", "data/roster.js did not load or lists nobody, so nobody can be counted");
+    if (!names.length) bad("ROSTER", ["data/roster.js did not load or lists nobody, so nobody can be counted", "data/roster.js 沒有載入或沒有人，人數算不出來"]);
 
     const seen = new Set();
     raw.modules.forEach((x, i) => {
       const at = `modules[${i}]` + (x && isStr(x.id) ? ` ${x.id}` : "");
       const skip = msg => bad(at, msg, true);
-      if (!x || typeof x !== "object" || Array.isArray(x)) return skip("is not an object");
-      if (typeof x.id !== "string" || !/^[a-z0-9][a-z0-9-]*$/.test(x.id)) return skip(`id ${show(x.id)} is not lower-case letters, digits and -`);
-      if (seen.has(x.id)) return skip("id is used twice");
-      if (x.type != null && !TYPE[x.type]) return skip(`type ${show(x.type)} is not one of all, wet, dry, hp, wiki`);
-      if (!isText(x.t)) return skip("has no title (t)");
-      if (x.order != null && !(typeof x.order === "number" && isFinite(x.order))) return skip(`order ${show(x.order)} is not a number`);
-      if (!none(x.day) && !isDate(x.day)) return skip(`day ${show(x.day)} is not a YYYY-MM-DD date`);
-      if (!none(x.assess) && !isDate(x.assess)) return skip(`assess ${show(x.assess)} is not a YYYY-MM-DD date`);
+      if (!x || typeof x !== "object" || Array.isArray(x)) return skip(["is not an object", "不是 { } 物件"]);
+      if (typeof x.id !== "string" || !/^[a-z0-9][a-z0-9-]*$/.test(x.id)) return skip([`id ${show(x.id)} is not lower-case letters, digits and -`, `id ${show(x.id)} 只能用小寫英文、數字和 -`]);
+      if (seen.has(x.id)) return skip(["id is used twice", "id 用了兩次"]);
+      if (x.type != null && !TYPE[x.type]) return skip([`type ${show(x.type)} is not one of all, wet, dry, hp, wiki`, `type ${show(x.type)} 只能是 all、wet、dry、hp、wiki`]);
+      if (!isText(x.t)) return skip(["has no title (t)", "沒有標題（t）"]);
+      if (x.order != null && !(typeof x.order === "number" && isFinite(x.order))) return skip([`order ${show(x.order)} is not a number`, `order ${show(x.order)} 不是數字`]);
+      if (!none(x.day) && !isDate(x.day)) return skip([`day ${show(x.day)} is not a YYYY-MM-DD date`, `day ${show(x.day)} 不是 YYYY-MM-DD 的日期`]);
+      if (!none(x.assess) && !isDate(x.assess)) return skip([`assess ${show(x.assess)} is not a YYYY-MM-DD date`, `assess ${show(x.assess)} 不是 YYYY-MM-DD 的日期`]);
       seen.add(x.id);
-      if (x.day && x.assess && x.assess < x.day) bad(at, `is assessed (${x.assess}) before it is taught (${x.day})`, false, true);
-      ["goal", "pass"].forEach(k => { if (!none(x[k]) && !isText(x[k])) bad(at, `${k} is not text`); });
-      if (x.prep != null && !Array.isArray(x.prep)) bad(at, "prep is not a list");
+      if (x.day && x.assess && x.assess < x.day) bad(at, [`is assessed (${x.assess}) before it is taught (${x.day})`, `評量日（${x.assess}）比上課日（${x.day}）早`], false, true);
+      ["goal", "pass"].forEach(k => { if (!none(x[k]) && !isText(x[k])) bad(at, [`${k} is not text`, `${k} 不是文字`]); });
+      if (x.prep != null && !Array.isArray(x.prep)) bad(at, ["prep is not a list", "prep 不是清單"]);
       const prep = [];
       arr(x.prep).forEach((p, j) => {
         const o = p && typeof p === "object" && !Array.isArray(p) ? p : { t: p };   // a bare string is a title with no link
-        if (!isText(o.t) && !(isStr(o.link) && LINK[o.link])) return bad(at, `prep[${j}] has no title (t)`);
+        if (!isText(o.t) && !(isStr(o.link) && LINK[o.link])) return bad(at, [`prep[${j}] has no title (t)`, `prep[${j}] 沒有標題（t）`]);
         let url = "", soon = false, t = o.t;
         if (!none(o.link)) { const p = o;
           if (isUrl(p.link)) url = p.link;
           else if (isStr(p.link) && LINK[p.link]) { const l = LINK[p.link]; if (isUrl(l.url)) url = l.url; else soon = true; if (!isText(t)) t = l.t; }
-          else bad(at, `prep[${j}] link ${show(p.link)} is not an id in data/links.js or an https:// address`);
+          else bad(at, [`prep[${j}] link ${show(p.link)} is not an id in data/links.js or an https:// address`, `prep[${j}] 的 link ${show(p.link)} 不是 data/links.js 的編號，也不是 https:// 網址`]);
         }
         prep.push({ t, url, soon });
       });
-      if (x.needs != null && !Array.isArray(x.needs)) bad(at, "needs is not a list");
+      if (x.needs != null && !Array.isArray(x.needs)) bad(at, ["needs is not a list", "needs 不是清單"]);
       out.modules.push({ id: x.id, order: x.order == null ? null : x.order, type: x.type || "all", t: x.t, goal: isText(x.goal) ? x.goal : "", day: x.day || "", assess: x.assess || "",
         prep, pass: isText(x.pass) ? x.pass : "", needs: arr(x.needs).slice(), n: 0, of: names.length, _at: at, _i: i });
     });
@@ -79,9 +82,9 @@
       const at = m._at; delete m._at; delete m._i;
       m.no = i + 1;
       m.needs = m.needs.filter((n, k, a) => {
-        if (n === m.id) { bad(at, "needs itself"); return false; }
-        if (!seen.has(n)) { bad(at, `needs ${show(n)}, which is not a module in this list`); return false; }
-        if (pos[n] > i) bad(at, `needs ${show(n)}, which comes later in the path`, false, true);
+        if (n === m.id) { bad(at, ["needs itself", "needs 寫了自己"]); return false; }
+        if (!seen.has(n)) { bad(at, [`needs ${show(n)}, which is not a module in this list`, `needs 的 ${show(n)} 不是這份清單裡的模組`]); return false; }
+        if (pos[n] > i) bad(at, [`needs ${show(n)}, which comes later in the path`, `needs 的 ${show(n)} 排在它後面`], false, true);
         return a.indexOf(n) === k;
       });
     });
@@ -90,41 +93,41 @@
     // They are read from the newest entry of `log` (by its day; the first one when two share a day). Older entries are history.
     // Without a log, the old `passed` is read.
     let P = raw.passed == null ? {} : raw.passed, PW = "passed";
-    if (raw.log != null && !Array.isArray(raw.log)) bad("TRAINING.log", "is not a list");
+    if (raw.log != null && !Array.isArray(raw.log)) bad("TRAINING.log", ["is not a list", "不是清單"]);
     const log = arr(raw.log).map((e, i) => {
-      if (!e || typeof e !== "object" || !isDate(e.d)) { bad(`log[${i}]`, "has no day (d: \"YYYY-MM-DD\"), so it is not read", true); return null; }
-      if (!e.passed || typeof e.passed !== "object" || Array.isArray(e.passed)) { bad(`log[${i}] ${e.d}`, "passed is not an object of module id → count or names, so it is not read", true); return null; }
+      if (!e || typeof e !== "object" || !isDate(e.d)) { bad(`log[${i}]`, ["has no day (d: \"YYYY-MM-DD\"), so it is not read", "沒有日期（d: \"YYYY-MM-DD\"），這一筆沒有讀"], true); return null; }
+      if (!e.passed || typeof e.passed !== "object" || Array.isArray(e.passed)) { bad(`log[${i}] ${e.d}`, ["passed is not an object of module id → count or names, so it is not read", "passed 要寫成「模組編號: 人數或名單」，這一筆沒有讀"], true); return null; }
       return { d: e.d, passed: e.passed, i };
     }).filter(Boolean).sort((a, b) => b.d.localeCompare(a.d) || a.i - b.i);
     if (log.length) {
       P = log[0].passed; PW = `log ${log[0].d} passed`;
       if (!out.asof || log[0].d > out.asof) out.asof = log[0].d;
       // names beside a date, twice, show the day someone passed: the file is public, so that is an error
-      log.slice(1).forEach(e => { if (Object.values(e.passed).some(Array.isArray)) bad(`log ${e.d}`, "an older entry lists names: two dated lists show the day someone passed. Keep one entry with names (replace it each time), or write counts"); });
-      if (raw.passed && typeof raw.passed === "object" && Object.keys(raw.passed).length) bad("TRAINING.passed", "is not read: log has entries", false, true);
+      log.slice(1).forEach(e => { if (Object.values(e.passed).some(Array.isArray)) bad(`log ${e.d}`, ["an older entry lists names: two dated lists show the day someone passed. Keep one entry with names (replace it each time), or write counts", "較舊的一筆列了名字：兩份有日期的名單會看得出誰哪天通過。有名字的只留一筆（每次取代它），或改寫人數"]); });
+      if (raw.passed && typeof raw.passed === "object" && Object.keys(raw.passed).length) bad("TRAINING.passed", ["is not read: log has entries", "沒有讀：log 裡已經有資料"], false, true);
     }
     out.log = log.map(e => e.d);
-    if (typeof P !== "object" || Array.isArray(P)) bad("TRAINING.passed", "is not an object of module id → count or names");
+    if (typeof P !== "object" || Array.isArray(P)) bad("TRAINING.passed", ["is not an object of module id → count or names", "要寫成「模組編號: 人數或名單」"]);
     else Object.keys(P).forEach(id => {
       const m = out.modules.find(z => z.id === id), v = P[id], at = `${PW}.${id}`;
-      if (!m) return bad(at, "is not a module in this list");
+      if (!m) return bad(at, ["is not a module in this list", "不是這份清單裡的模組"]);
       if (Number.isInteger(v) && v >= 0) {
-        if (v > names.length) bad(at, `${v} passes for a roster of ${names.length}`);
+        if (v > names.length) bad(at, [`${v} passes for a roster of ${names.length}`, `通過 ${v} 人，名單只有 ${names.length} 人`]);
         m.n = Math.min(v, names.length);
-        if (out.showNames) bad(at, "is a count, so the page has no names to show for it", false, true);
+        if (out.showNames) bad(at, ["is a count, so the page has no names to show for it", "寫的是人數，頁面沒有名字可以顯示"], false, true);
       } else if (Array.isArray(v)) {
         const who = [];
         v.forEach((n, j) => {
           const q = opt.reveal ? ` (${show(n)})` : "";
-          if (!isStr(n)) bad(`${at}[${j}]`, "is not a name");
-          else if (who.includes(n)) bad(`${at}[${j}]`, `is listed twice${q}`);
-          else if (!names.includes(n)) bad(`${at}[${j}]`, `is not a name in data/roster.js${q}`);
+          if (!isStr(n)) bad(`${at}[${j}]`, ["is not a name", "不是名字"]);
+          else if (who.includes(n)) bad(`${at}[${j}]`, [`is listed twice${q}`, `出現兩次${q}`]);
+          else if (!names.includes(n)) bad(`${at}[${j}]`, [`is not a name in data/roster.js${q}`, `不在 data/roster.js 的名單裡${q}`]);
           else who.push(n);
         });
         m.n = who.length;
         if (out.showNames) m.who = who;
-        else if (v.length) bad(at, "lists names while showNames is false: this file is public, so write the count instead", false, true);
-      } else bad(at, `${show(typeof v === "object" ? "…" : v)} is not a count or a list of names`);
+        else if (v.length) bad(at, ["lists names while showNames is false: this file is public, so write the count instead", "showNames 是 false 卻列了名字：這個檔案是公開的，請改寫人數"], false, true);
+      } else bad(at, [`${show(typeof v === "object" ? "…" : v)} is not a count or a list of names`, `${show(typeof v === "object" ? "…" : v)} 不是人數，也不是名單`]);
     });
     if (out.showNames) out.modules.forEach(m => { if (!m.who) m.who = []; });
     return out;
@@ -159,7 +162,7 @@
     showNames: () => data().showNames,
     asof: () => data().asof,
     // Each problem: { where, msg, skip, warn } and, in the shape every page helper uses, { id, field, why: { zh, en } } (why is the same English sentence in both).
-    problems: () => data().problems.map(p => Object.assign({ id: p.where, field: "", why: { zh: p.msg, en: p.msg } }, p)),
+    problems: () => data().problems.map(p => Object.assign({ id: p.where, field: "", why: WHY(p) }, p)),
     // the days the passes were counted, newest first
     log: () => (data().log || []).slice(),
     broken: () => !!data().broken,
@@ -284,7 +287,7 @@
   const staffNote = (list, demo) => { let on = false; try { on = localStorage.getItem("gems27.staff") === "1"; } catch (e) {}
     const w = el.querySelector(".wrap"); if (!on || demo || !w || !list.length) return;
     w.insertAdjacentHTML("beforeend", `<details class="staff-note" id="problems"><summary>${tx(`${list.length} 筆資料有問題`, `${list.length} data problem${list.length === 1 ? "" : "s"}`)}</summary><ul>${list.map(p => `<li><b>${esc([p.id, p.field].filter(Boolean).join(" · "))}</b>${esc(L(p.why))}</li>`).join("")}</ul></details>`); };
-  function render() { draw(); staffNote(D.problems.filter(p => !p.warn).map(p => ({ id: p.where, field: "", why: p.msg })), DEMO); }
+  function render() { draw(); staffNote(D.problems.filter(p => !p.warn).map(p => ({ id: p.where, field: "", why: WHY(p) })), DEMO); }
   function draw() {
     const title = `<h1 class="h1">${tx("訓練", "Training")}</h1>`;
     const shown = D.problems.filter(p => !p.warn);

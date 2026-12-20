@@ -333,8 +333,12 @@
       more("deliverables.html", tx("交付物", "Deliverables"))); };
 
   // ---- the tiles that lead ----
+  // The same three rules as the Research page (core.js): a question has an id and a text and is open unless answered or
+  // closed; a source has a reader and a week.
+  const rsOpen = () => (RS && Array.isArray(RS.rqs) ? RS.rqs : []).filter(q => q && q.id && L(q.q) && q.st !== "answered" && q.st !== "closed");
+  const rsCards = () => (RS && Array.isArray(RS.cards) ? RS.cards : []).filter(c => c && c.p && isDate(c.wk));
   const researchTile = () => { if (!RS || !Array.isArray(RS.cards)) return "";
-    const qs = (Array.isArray(RS.rqs) ? RS.rqs : []).filter(q => q && q.st !== "answered" && q.st !== "closed" && L(q.q)), cards = RS.cards.filter(c => c && isDate(c.wk)); if (!qs.length && !cards.length) return "";
+    const qs = rsOpen(), cards = rsCards(); if (!qs.length && !cards.length) return "";
     const wk = cards.map(c => c.wk).sort().pop(), n = cards.filter(c => c.wk === wk).length;
     return tile("Research", more("research.html", cards.length ? tx(`${cards.length} 份來源`, `${cards.length} ${plural(cards.length, "source", "sources")}`) : "Research"),
       (qs.length ? `<ul class="list">${qs.slice(0, 3).map(q => { const c = cards.filter(x => x.rq === q.id).length; return `<li><p><b>${esc(L(q.q))}</b></p><small>${esc(q.id)}${c ? ` · ${tx(`${c} 份來源`, `${c} ${plural(c, "source", "sources")}`)}` : tx(" · 還沒有來源", " · no source yet")}</small></li>`; }).join("")}</ul>` : "")
@@ -383,8 +387,8 @@
       if (!(n("done") + n("doing") + n("stuck") + late)) return "";   // nothing has started: no news
       return stat("roadmap.html", "Roadmap", n("done"), `/ ${rt.length}`, stack(ST4.map(([k, c]) => [n(k), c])),
         [`${tx("進行中", "In progress")} ${n("doing")}`, n("stuck") ? `${tx("卡住", "Stuck")} ${n("stuck")}` : "", late ? `${tx("逾期", "Overdue")} ${late}` : ""].filter(Boolean).join(" · ")); },
-    research() { const cards = RS && Array.isArray(RS.cards) ? RS.cards.filter(c => c && isDate(c.wk)) : []; if (!cards.length) return "";
-      const weeks = [...new Set(cards.map(c => c.wk))].sort(), v = byWeek(cards, weeks), open = (Array.isArray(RS.rqs) ? RS.rqs : []).filter(q => q && q.st !== "answered").length;
+    research() { const cards = rsCards(); if (!cards.length) return "";
+      const weeks = [...new Set(cards.map(c => c.wk))].sort(), v = byWeek(cards, weeks), open = rsOpen().length;
       return stat("research.html", "Research", cards.length, tx("份來源", plural(cards.length, "source", "sources")), spark(v), `${tx("最近一週", "Latest week")} +${v[v.length - 1]} · ${open} ${tx("題進行中", plural(open, "open question", "open questions"))}`); },
     growth() { const es = BD && Array.isArray(BD.entries) ? BD.entries.filter(e => e && isDate(e.wk)) : []; if (!es.length) return "";
       const weeks = [...new Set(es.map(e => e.wk))].sort(), v = byWeek(es, weeks), at = (Array.isArray(BD.att) ? BD.att : []).filter(a => a && a.wk);

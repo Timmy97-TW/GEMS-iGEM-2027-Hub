@@ -1,125 +1,193 @@
 # GEMS 2027 Project Hub
 
-The front door for the GEMS Taiwan 2027 iGEM team. Students open it every week, mostly on a phone, to see what to do this week, the next milestone, what homework is due, who to ask and where every link is.
-
-GEMS Taiwan 2027 iGEM 隊的入口。學生每週打開，多半用手機：這週要做什麼、下一個里程碑、要交的作業、該問誰、連結在哪裡。
+The website the GEMS Taiwan 2027 iGEM team opens every week, mostly on a phone: what to do this week, what is due, who holds which task, when the lab is open, where every link is. The readers are the students (high-school age), their instructors and advisors, and sometimes a parent. Everything is in Chinese and English.
 
 **Live:** https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/
 
-It is one half of a pair. The [GEMS iGEM System](https://timmy97-tw.github.io/GEMS-iGEM-SYSTEM/) site explains why the team works this way; this hub says what to do now. The language choice (中 / EN) carries from one site to the other, and `?lang=en` opens any page in English.
+It is one half of a pair. The [GEMS iGEM System](https://timmy97-tw.github.io/GEMS-iGEM-SYSTEM/) site explains why the team works this way; this hub says what to do now. The language choice (中 / EN) carries from one site to the other.
+
+It is a static site on GitHub Pages with no build step and no login. This repository is public: read [What never goes on the site](#what-never-goes-on-the-site) before you add anything.
 
 ## Pages
 
-Six pages in the nav:
+The first nine are in the nav; the rest are in the footer and linked from Today. Press `/` (or `⌘K` / `Ctrl K`) on any page to search all of them.
 
-| Page | Answers |
+**What do I do now?**
+
+| Page | Shows |
 |---|---|
-| `index.html` Today | What do I do now: where the season stands, this week's goals, everything dated in the next six weeks, the next milestone, the latest news, one card per board (Roadmap, Research, Growth, Members), quick links |
-| `me.html` Mine | Pick your name once (kept on your device only) and see just your tasks, your next dates and lab shifts, this week's to-dos, open homework and training. A filter, not privacy: everything on it is public elsewhere on the site. Shares the chosen name with the Tasks board. |
-| `tasks.html` Tasks | Who is doing what and what still needs people: small tasks grouped under the roadmap, seats taken and open, one person's tasks, and a by-person view. Empty until tasks are published on 30 Jan. |
-| `calendar.html` Calendar | Everything with a date in one place: classes, online meetings, lab shifts, HP and outreach events, visits, milestones, homework. A list by week, a month grid and a week of time slots; filters by task, type of work and kind that the browser remembers; a calendar file for the phone |
-| `weekly.html` Weekly | One post per week, written after Saturday class: what to do before next Saturday, what was decided, what happened, notices. Every decision across the season is at `weekly.html#decisions`. Replaces the old This week and News pages, which now redirect here. |
-| `roadmap.html` Roadmap | Each pipeline's core tasks, their dates and status (done, in progress, stuck, overdue), and every milestone with its pass condition. No names and no blocker text |
-| `research.html` Research | Open research questions, every source a member read and what it means, who contributed, the AI weekly digest |
-| `attributions.html` Growth | The contribution board: every task, entry, level, attendance and hours; each person's page adds a growth curve, their research cards and their Drive photos |
+| `index.html` Today | Where the season stands, this week's to-dos from the weekly post, everything dated in the next six weeks, the next milestone, a card into each board, quick links |
+| `me.html` Mine | Pick your name once (kept on your device) and see only your tasks, dates, lab shifts, homework and training. A filter, not privacy: everything on it is public elsewhere on the site |
+| `weekly.html` Weekly | One post per week, written after Saturday class: what to do before next Saturday, what was decided, what happened, notices. All decisions of the season are at `weekly.html#decisions` |
+| `homework.html` Homework | Each homework, where to hand it in and who reads it. The "handed in" tick stays on the reader's device |
+| `start.html` Start here | For a new member or anyone who lost track: a first-day checklist, the year in one strip, what repeats every week, which page answers which question, who to ask |
+
+**Who does what, and when?**
+
+| Page | Shows |
+|---|---|
+| `tasks.html` Tasks | Small tasks grouped under the roadmap: who holds each, open seats, one person's tasks, a by-person view |
+| `calendar.html` Calendar | Everything with a date: classes, meetings, lab shifts, events, milestones, homework. A list, a month grid and a week of time slots; filters the browser remembers; a calendar file to download or subscribe to |
+| `roadmap.html` Roadmap | Each pipeline's core tasks with dates and status, and every milestone with its pass condition. No names and no blocker text |
+| `deliverables.html` Deliverables | Everything that must exist by the Wiki freeze: medal criteria, prizes, wiki pages, forms, each with an owner seat, a due date and a status |
+| `team.html` Team | Every member by display name, the seats, and who to ask about what |
+
+**What are we building, and how is the lab going?**
+
+| Page | Shows |
+|---|---|
+| `project.html` Project | Before the topic is fixed: the countdown and the candidate topics. After: the problem, approach, parts, open questions, assumptions and scope |
+| `research.html` Research | Open research questions, every source a member read and what it means, who contributed, the weekly AI digest |
+| `training.html` Training | The training modules in order: what to read first, when each is assessed, how many have passed. No individual is shown unless `showNames` is turned on |
+| `lab.html` Lab | The few rules, the checklist before a first shift, the protocol index, equipment, and where each order stands |
+| `runs.html` Experiments | Constructs by stage, every run with a one-line result (failed ones included), and design-build-test-learn cycles. An index: notebooks and raw data stay in Drive |
+
+**Who contributed, and where is everything?**
+
+| Page | Shows |
+|---|---|
+| `attributions.html` Growth | The contribution board: every member's entries, levels, attendance and hours; a person's page adds a growth curve, research cards and Drive photos. Also help from outside the team |
 | `links.html` Links | Drive folders, workbooks, templates, the System site, the wiki, official iGEM pages, tools |
-| `project.html` Project | What the team is building: before 23 Jan the countdown to the topic decision; after it the problem, approach, parts, open questions and scope. Reached from Today and the footer. |
-| `start.html` Start here | For a new member or anyone who lost track: a first-day checklist, the year in one strip, what repeats every week, which page answers which question, who to ask. |
-| `training.html` Training | The wet-lab training modules in order: what to read first, when each is assessed, how many of the team have passed. Shows no individual unless `showNames` is turned on. |
-| `lab.html` Lab | Before your first shift, the protocol index, equipment and how to book it, and where each order stands. |
-| `deliverables.html` Deliverables | Everything that must exist by the Wiki freeze: medal criteria, prizes, wiki pages, forms, each with an owner seat, a due date and a status. Empty until the instructor enters the official 2027 criteria. |
-| `runs.html` Experiments | Where the wet lab stands: constructs by stage, every run with its one-line result (failed ones included), and design-build-test-learn cycles. An index; notebooks and raw data stay in Drive. |
-| `write.html` Update | For whoever updates the hub: forms for a weekly post, a task, a calendar entry, homework, the project, a run and training counts. Each shows a live preview, checks the entry with the page's own rules, and gives the text to paste plus the link to edit that file on GitHub. Runs in the browser; sends nothing. |
+| `guide.html` Reference | IDs, file names, Hub Sheet tabs, gates and rules, copied from the System site |
 
-`week.html`, `homework.html`, `announcements.html`, `team.html` and `guide.html` still work and are linked from Today and the footer. `milestones.html` forwards to `roadmap.html#milestones`.
+**For whoever updates the hub**
 
-Press `/` (or `⌘K`) on any page to search all of it at once.
+| Page | Shows |
+|---|---|
+| `write.html` Update | The weekly routine with the state of each step, and forms for a weekly post, a task, a calendar entry, homework, the project, a run and training passes. Each form previews the real page, checks the entry with that page's own rules, and gives the text to paste. It runs in the browser and sends nothing |
+
+`week.html` and `announcements.html` forward to `weekly.html`; `milestones.html` forwards to `roadmap.html#milestones`. `attribution-board.html` is a self-contained demo of the board with invented names, marked `noindex`; no page links to it.
 
 ## Updating it
 
-The quickest way is `write.html`: fill the form, copy, paste into the file on GitHub. Before pushing from a checkout run `node tools/check-all.js` (every data check, syntax, missing files, version numbers, meeting links, contact details, names where they do not belong); the same command runs on GitHub after every push and marks the commit red if it fails.
+1. Open [`write.html`](https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/write.html), fill in the form, and wait for "check passed".
+2. Copy the text, press "Open data/… on GitHub", paste where the form says, and commit to `main`. The site updates in about a minute.
+3. From a checkout, run `node tools/check-all.js` before pushing. The same command runs on GitHub after every push and puts a red mark on the commit if it fails; the site is still published.
 
-Everything a person edits is one entry in `data/`. Each file starts with a comment that shows the shape of an entry: copy one, change it, push to `main`. The site updates in about a minute.
+`check-all.js` needs only Node. It runs every `tools/check-*.js`, the syntax of every script, that the calendar files are current, that every page loads files that exist and one `?v=` number per file, and the privacy rules: no meeting or invite link, nothing that looks like an e-mail address, phone number or street address in `data/`, and no roster name in a file that does not allow names.
 
-| To do this | Edit |
-|---|---|
-| Post the week (goals, decisions, notices) | After Saturday class add one entry at the top of `posts` in `data/weekly.js`; `week` is that Saturday's date. Fields are documented at the top of the file. Run `node tools/check-weekly.js` before pushing. A week runs Sunday to Saturday. |
-| Add or change a task, or record who took it | `TASKS.tasks` in `data/tasks.js`: one object per task with a new `K###` id; put display names exactly as in `data/roster.js` into `who`. Set `TASKS.claim.url` to a form to show a claim link on tasks with open seats. Run `node tools/check-tasks.js` before pushing. |
-| Fill in the project on 23 Jan | `data/project.js`: set `status: "set"` and fill `name`, `line`, `problem`, `approach`, then `parts`, `unknowns`, `claims`, `scope`. Until then list topics still in the running under `candidates`. Run `node tools/check-project.js`. |
-| Add a training module or record passes | `data/training.js`. While `showNames` is `false` write `passed` as counts (`{ safety: 24 }`), never names: the file itself is public. Run `node tools/check-training.js`. |
-| Add a protocol, a piece of equipment or an order | `data/lab.js`: `protocols`, `gear`, `orders`. No prices, addresses or names. Run `node tools/check-lab.js`. |
-| Add or update a deliverable | `data/deliverables.js`: `groups` and `items`. Copy criteria from the official iGEM page named in `source`, never from memory or an earlier year. Owners are seat codes, not names. Run `node tools/check-deliverables.js`. |
-| Log a run or move a construct | `data/runs.js`: `runs`, `constructs`, `cycles`. No names. Run `node tools/check-runs.js`. |
-| Change the Start here page | `data/start.js`. Keep each step's `id`: readers' ticks are stored under it. Run `node tools/check-start.js`. |
-| Set homework | Add an entry to `data/homework.js` with a new `id` |
-| Add an event (a visit, an expert meeting, a filming day) | Add an entry to `CAL_EVENTS` in `data/calendar.js` with a new `id`, a `date`, a `kind` and a title. Times, venue label, `task` (an ID from the roadmap, such as `T0101`), note and link are optional. `group` is optional too and means the type of work (wet, dry, hp, wiki …), not a team someone belongs to |
-| Add something weekly (the online meeting, Saturday class) | Add an entry to `CAL_REPEATS` in `data/calendar.js`: `from`, `to`, `days`. A week it does not happen goes in `skip`; a week that differs goes in `change` |
-| Post lab shifts | Add one entry per time slot to `CAL_SHIFTS` in `data/calendar.js`: `date`, `start`, `end`, and optionally the `task` it is for, a `seat` and `who`. With no task it is an all-team slot |
-| Post news | A `notice` on that week's post in `data/weekly.js`; add `pin: true` to keep it on Today. |
-| Add a link, or open one that was "not open yet" | `data/links.js`: add a line, or fill in its `url` |
-| Change who to ask | `ASK` in `data/team.js` |
-| Add or remove a member | `data/roster.js`, and the Roster tab of the Core Sheet |
-| Name the person in a seat | `HOLDERS` in `data/team.js` (read the note there first) |
-| Record outside help | `OUTSIDE` in `data/attributions.js` |
-| Update the board, roadmap and research | Not by hand. Every Sunday an agent rebuilds `data/board-data.js`, `data/roadmap.js` and `data/research.js` from the Core Sheet (steps in `attribution-tools/core/WEEKLY-UPDATE.md`, outside this repo) |
-| Add or move a roadmap task | The Roadmap tab of the Core Sheet; it shows here after the next weekly update |
-| Change a milestone, seat, rule or folder | **Not here.** Edit `assets/data.js` in GEMS-iGEM-SYSTEM |
+Everything a person edits is one entry in a file under `data/`. Each file starts with a comment that shows the shape of an entry. Three conventions hold in every hand-edited file:
 
-Today's "Coming up" list, the dates on This week and the Calendar page all read one merged list, built by `assets/cal.js` from the milestones and breaks in `data/season.js`, the homework in `data/homework.js` and `data/calendar.js`. A date is entered once, in the file that owns it.
+- A list opens and closes on its own line, so a new entry goes on the line after `name: [`.
+- Text is `{ zh: "…", en: "…" }`, or one plain string when it reads the same in both languages.
+- An id is permanent. Other pages and shared links point at it, so never reuse or renumber one.
 
-`calendar.ics` and `calendar.en.ics` are the files a phone subscribes to from the Calendar page. Do not edit them: an Action rebuilds them when `data/calendar.js`, `data/homework.js` or `data/season.js` changes on `main`, and the nightly sync rebuilds them too. To build them yourself, run `node tools/build-ics.js`. Because the Action commits to `main`, pull before your next push.
+| To do this | Edit | Form |
+|---|---|---|
+| Post the week | `data/weekly.js`: one entry at the top of `posts`; `week` is that Saturday. A Saturday with no class goes in `off` | Weekly |
+| Post news | A `notice` in that week's post; `pin: true` keeps it in the pinned list | Weekly |
+| Add a task | `data/tasks.js`: one line after `tasks: [`, with a new `K###` id. Names in `who` are spelled as in `data/roster.js` | Task |
+| Update a task (status, who holds it, due date) | `data/tasks.js`: find the line with its id and replace the whole line | Task |
+| Show a "claim" link on tasks with open seats | `TASKS.claim.url` in `data/tasks.js` | |
+| Add an event (a visit, an expert meeting, a filming day) | `CAL_EVENTS` in `data/calendar.js`: an `id`, a `date`, a `kind`, a title | Calendar |
+| Add something weekly | `CAL_REPEATS` in `data/calendar.js`: `from`, `to`, `days`. A week it does not happen goes in `skip`; a week that differs goes in `change` | Calendar |
+| Post lab shifts | `CAL_SHIFTS` in `data/calendar.js`: one entry per time slot | Calendar |
+| Confirm something provisional | Remove `tentative: true` from its entry in `data/calendar.js` | |
+| Set homework | `data/homework.js`: a new `id`, a title `t`, a `due` date | Homework |
+| List candidate topics, fix the topic, record how the definition changed | `data/project.js`. The form writes the whole object; replace everything from `const PROJECT = {` | Project |
+| Log a run | `data/runs.js`: one entry after `runs: [`. Failed runs are logged too | Run |
+| Add or move a construct, add a cycle | `constructs` and `cycles` in `data/runs.js` | |
+| Record training passes | `data/training.js`: one dated entry after `log: [`, newest first. Counts (`{ safety: 24 }`) while `showNames` is `false` | Training passes |
+| Add a training module | `modules` in `data/training.js` | |
+| Add a rule, a checklist step, a protocol, equipment or an order | `rules`, `before`, `protocols`, `gear`, `orders` in `data/lab.js`, and set `asof` | |
+| Add or update a deliverable | `groups` and `items` in `data/deliverables.js`, and set `asof`. Copy criteria from this year's official iGEM page named in `source`, never from memory or an earlier year | |
+| Change the Start here page | `data/start.js`, and set `asof`. Keep each step's `id`: readers' ticks are stored under it | |
+| Add a link, or open one that says "not open yet" | `data/links.js`: add a line, or fill in its `url` | |
+| Change who to ask | `ASK` in `data/team.js` | |
+| Name the person in a seat | `HOLDERS` in `data/team.js` (read the note there first) | |
+| Add or remove a member | `data/roster.js`, and the Roster tab of the Core Sheet | |
+| Record outside help | `OUTSIDE` in `data/attributions.js` | |
+| Change the board, the roadmap or the research page | Not here: see [Generated data](#generated-data) | |
+| Change a milestone, seat, rule, ID or folder | Not here: `assets/data.js` in GEMS-iGEM-SYSTEM | |
 
-If an entry is malformed or a file has a typo that stops it loading, the page still works: it leaves that entry out and says which file at the top of every page.
+Each data file with a page of its own has a check script named after it (`node tools/check-tasks.js`, `check-weekly`, `check-project`, `check-training`, `check-lab`, `check-deliverables`, `check-runs`, `check-start`, `check-homework`, `check-board-data`). `check-all.js` runs all of them.
 
-## Season data
+"Data as of" on Tasks, Project, Training and Experiments is the newest date found in the entries (`upd` on a task, `d` in a log or run), so there is no second line to edit; `asof` in those files is optional and only moves the date later. Lab, Deliverables and Start here have nothing else dated, so their `asof` is required.
 
-`data/season.js` is generated. Never edit it by hand. A GitHub Action copies the milestones, phases, seats, rules, IDs, Hub Sheet tabs and Drive folders from the System site every night at 03:17 Taipei, and can be started by hand from the Actions tab. If the System data cannot be read or does not look right, the run fails and the last good copy stays in place.
+A date is entered once, in the file that owns it. Today, Mine and Calendar read one merged list that `assets/cal.js` builds from the milestones and breaks in `data/season.js`, the homework in `data/homework.js`, and `data/calendar.js`.
 
-To run it yourself (node, or macOS without node):
+If a file does not load, every page says which one at the top and shows the rest. If one entry is malformed, the page leaves out that entry or that field. With `?staff` on (below), each page lists what it left out and why; the forms on `write.html` show the same reasons before you paste.
 
-```bash
-tools/sync.sh                     # from the live System site
-tools/sync.sh path/to/data.js    # from a local copy
-```
+## The weekly routine
 
-The pages do not assume how many milestones or seats there are, or what their codes are.
+After Saturday class, from `write.html`, which shows the state of each step at the top:
 
-## What stays off this site
+1. Post the week: what to do before next Saturday, what was decided, what happened, notices.
+2. Update the tasks that moved: status, who holds them, due dates. The page lists tasks nobody has touched for 14 days.
+3. Fix the calendar for the next two weeks: confirm what is still provisional, add shifts and events.
+4. Run `node tools/check-all.js`, or look for the green mark on the commit.
+5. On Sunday the Core build refreshes the board, the roadmap and the research page (see below). Nothing to do here.
 
-This repo is public. Team-level information only. The one exception is the contribution board, below.
+## What never goes on the site
 
-- Never: names, contact details, individual progress, who has or has not handed in, grades, reviews, attendance, fees, discipline, research strategy, unpublished project content, a Discord invite, or any link into the instructor-only Ops Drive.
+This repository is public and the members are minors. Team-level information only. The one exception is the contribution board, at the end of this list.
+
+- Never: contact details, individual progress, who has or has not handed in, grades, reviews, attendance, fees, discipline, research strategy, unpublished project content, a Discord invite, or any link into the instructor-only Ops Drive. A weekly post is about the team, never about one person.
+- A member appears by display name only, spelled as in `data/roster.js` (PI decision, 19 Dec 2026). No school, no grade, no family notes, no contact details, and nobody whose place is not confirmed.
+- Names appear only where a file's header allows them: `data/roster.js`, `who` and `lead` on a task, `who` on a lab shift, `by` on a weekly post (a credit for who wrote the notes), `HOLDERS` in `data/team.js`, the research page and the board. Every other file names seats and roles, never people. `check-all.js` enforces this.
+- Seats are shown, not people. Before a name goes in `HOLDERS` or `data/attributions.js`, the PI decides what a public page may show and the person agrees. Outside people are not named without their consent on record.
 - A person's own rows live in the Hub Sheet. The hub shows team goals and links to the sheet; it does not copy the rows.
-- The Team page lists every member by display name only, from `data/roster.js` (PI decision, 19 Dec 2026). No school, no grade, no family notes, no contact details, and nobody whose place is not confirmed.
-- Seats are shown, not people. Before a name goes in `data/team.js` or `data/attributions.js`, the PI decides what a public page may show and the person agrees.
-- `data/calendar.js` follows the same rule. A venue is a short label ("GEMS Lab", "線上", "合作大學實驗室"), never a street address or a room at a school. Never a meeting link (Zoom, Meet, Discord): say where the link is posted instead. A lab shift may list display names as spelled in `data/roster.js` and nothing else about a person; leave `who` out to show the task only. Outside people are not named. Names on a shift show on the Calendar page only; they are never written into `calendar.ics` or a downloaded file.
-- Drive links are fine here because Drive checks the account. Never set a linked folder or file to "anyone with the link".
+- A venue is a short label ("GEMS Lab", "線上", "合作大學實驗室"), never a street address or a room at a school.
+- Never a meeting link (Zoom, Meet, Teams, Discord, LINE): say where the link is posted instead.
+- A lab shift may list display names and nothing else about a person; leave `who` out to show the task only. Names on a shift show on the Calendar page only; they are never written into `calendar.ics` or a downloaded file.
+- Training records are positive only: who or how many have passed. Never a fail, a score, an attempt or the day someone passed. While `showNames` is `false` the file holds counts, not names; with names, it holds one entry, replaced each time, because two dated lists would show the day someone passed.
+- The Lab page has no person's name, price, vendor account or order number. A deliverable's owner is a seat code.
+- Drive links are fine because Drive checks the account. Never set a linked folder or file to "anyone with the link".
+- Photos are never in this repository. `data/board-data.js` holds Drive file IDs only, and Drive decides who can see each photo. Never share a photo folder by link.
 - The Research page shows each source under the name of the member who read it (PI decision, 27 Nov 2026). The Roadmap page shows no names and no blocker text; those are only on the instructors' private meeting dashboard.
-- Photos are never in this repo. `data/board-data.js` holds Drive file IDs only, and Drive decides who can see each photo. Never share a photo folder by link.
-- The contribution board on `attributions.html` shows every member by name, with their entries, levels (including ○), attendance and hours. There is no login: anyone who opens the page sees all of it.
-- The board's data is in this repo, in `data/board-data.js`. Every member's name, entries, levels, attendance and hours are in the public repo and stay in its git history after they change. The PI decided this on 22 Nov 2026.
+- The contribution board on `attributions.html` shows every member by name, with their entries, levels (including ○), attendance and hours. There is no login: anyone who opens the page sees all of it. Its data is in this repository, in `data/board-data.js`, and stays in the git history after it changes. The PI decided this on 22 Nov 2026.
 - To change or take down anything on the board, fix the row in the Drive Attribution folder; the next weekly update carries it here. Older versions stay in git history.
 
-"Handed in" ticks and starred links are stored in the reader's own browser and sent nowhere.
+Kept in the reader's own browser and sent nowhere: the language, the name picked on Mine, "handed in" ticks, Start here ticks, starred links, calendar filters, drafts on the Update page, and the `?staff` switch. There is no service worker, so a page never shows stale data from an old install.
+
+## Generated data
+
+Four data files and three others are written by programs. Do not edit them by hand: the next run overwrites the change.
+
+| File | Written by | When | To change it |
+|---|---|---|---|
+| `data/season.js` (milestones, phases, breaks, seats, rules, IDs, Hub Sheet tabs, Drive folders) | `tools/sync.sh`, from `assets/data.js` of the System site | A GitHub Action every night at 03:17 Taipei; also by hand from the Actions tab | Edit `assets/data.js` in GEMS-iGEM-SYSTEM |
+| `data/board-data.js`, `data/roadmap.js`, `data/research.js` | `attribution-tools/core/build-core.js`, outside this repository, from the Core Sheet | The weekly update, every Sunday (steps in `attribution-tools/core/WEEKLY-UPDATE.md`) | The Core Sheet: its Roadmap tab for a roadmap task; the Drive Attribution folder for a board row |
+| `assets/board-spec.js` (levels, value types, roles, areas, seats; no names) | `attribution-tools/make_web.py` | When the spec changes | In attribution-tools |
+| `calendar.ics`, `calendar.en.ics` (what a phone subscribes to) | `node tools/build-ics.js` | An Action, when `data/calendar.js`, `homework.js`, `season.js`, `tasks.js` or `roadmap.js` changes on `main`; the nightly sync rebuilds them too | Edit the data; the files follow |
+
+- If the System data cannot be read or does not look right, the nightly run fails and the last good `season.js` stays in place. To run it yourself: `tools/sync.sh` (from the live System site) or `tools/sync.sh path/to/data.js` (from a local copy). It works with Node, or on macOS without it.
+- The pages do not assume how many milestones or seats there are, or what their codes are.
+- `"mock": true` in a weekly file marks demo data with invented names. The board and the Roadmap and Research pages then say so, and Today does not show it as fact.
+- If `board-data.js` is missing or broken, the board shows one line saying it could not read the data. `node tools/check-board-data.js` checks the file against the data contract and the spec.
+- Because the Actions commit to `main`, pull before your next push.
 
 ## Files
 
-- `assets/hub.js`: the shell, the search and every page. `assets/hub.css`: all styles.
-- `data/`: content, Chinese and English side by side.
-- `assets/cal.js`: the one list of dated things and the `.ics` writer, shared by the pages and by `tools/build-ics.js`. `calendar.ics`, `calendar.en.ics`: generated. `.github/workflows/calendar-ics.yml`: rebuilds them.
-- `tools/sync-season.js` and `tools/sync.sh`: the sync. `.github/workflows/sync-season.yml`: its nightly run.
-- `assets/board.js` and `assets/board.css`: the contribution board on `attributions.html`. `assets/board-spec.js`: its levels, value types, roles, areas and seats, generated, no names.
-- `assets/core.js` and `assets/core.css`: the Roadmap and Research pages.
-- `data/roadmap.js` and `data/research.js`: their data, rewritten each week by `attribution-tools/core/build-core.js`. `"mock": true` marks demo data with invented names.
-- `data/board-data.js`: the board's data, rewritten each week. `"mock": true` marks test data, and the board then says so next to its title. If the file is missing or broken, the board shows one line saying it could not read the data.
-- `tools/check-board-data.js`: checks `data/board-data.js` against the data contract and the spec. Run it before every push of that file.
+- `*.html`: one shell per page. It loads the data files, the shared script and the page's own script.
+- `data/`: the content, Chinese and English side by side.
+- `assets/hub.js`, `assets/hub.css`: the nav, footer, search and shared styles, and the Today, Calendar, Homework, Team, Links, Reference and Growth pages.
+- `assets/<page>.js` and `.css`: one pair each for `tasks`, `me`, `weekly`, `project`, `training`, `lab`, `runs`, `deliverables`, `start` and `write`. Each exposes a helper (`HubTasks`, `HubWeekly`, …) that Today, the check scripts and the forms reuse, so a rule is written once.
+- `assets/core.js`, `assets/core.css`: the Roadmap and Research pages. `assets/board.js`, `assets/board.css`, `assets/board-spec.js`: the contribution board.
+- `assets/cal.js`: the one list of dated things and the `.ics` writer, shared by the pages and `tools/build-ics.js`.
+- `assets/present.js`, `assets/present.css`: projector mode.
+- `tools/`: `check-all.js` and the `check-*.js` it runs, `build-ics.js`, `sync-season.js` and `sync.sh`.
+- `.github/workflows/`: `check.yml` (runs `check-all.js`), `calendar-ics.yml` (rebuilds the calendar files), `sync-season.yml` (the nightly sync).
+- `manifest.webmanifest` and the icons in `assets/`: "Add to Home Screen".
 
-No build step. The only external requests are Drive photo thumbnails on a person’s page, and only when the data is real (not mock). Open `index.html`, or serve the folder:
+The only external requests are Drive photo thumbnails on a person's page of the board, and only when the data is real (not mock).
+
+When a script, style or data file changes, raise its `?v=` number in every HTML file that loads it, so phones do not mix old and new files. `check-all.js` fails when two pages disagree.
+
+## Preview
+
+Open `index.html`, or serve the folder. The previews on `write.html` need the server.
 
 ```bash
 python3 -m http.server 8765
 ```
 
-Add `?now=2027-03-24` to any page to see it as it will look on that day.
+Add these to any page's address. `lang`, `now` and `present` carry over to the next page through links.
 
-When `hub.js`, `cal.js` or `hub.css` changes, raise the `?v=` number on the script and style tags in every HTML file so phones do not mix old and new files. The board's files are only on `attributions.html`; raise their `?v=` there.
+| Switch | Does |
+|---|---|
+| `?lang=en` / `?lang=zh` | Opens the page in that language. Without it, the page uses the language last chosen with the 中 / EN switch |
+| `?now=2027-03-24` | Shows the page as it will look on that day |
+| `?demo` | Fills Tasks, Weekly, Project, Training, Lab, Deliverables or Experiments with an invented sample, and says so on the page. `project.html?demo=choosing` shows sample candidates. On Today it previews the weekly boards while they still hold mock data |
+| `?present` | Projector mode, for a page shown to a room: bigger type, a slim bar in place of the nav. Also the screen button in the nav or the `P` key; `Esc` leaves it |
+| `?staff` | For instructors, remembered on the device: Today lists what has gone stale, and each page lists the entries it left out and why. `?staff=0` turns it off. It shows nothing a student could not open |

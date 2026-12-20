@@ -233,7 +233,7 @@
       // one task is one line, so an update replaces one line
       return { entry, code: "    " + api.line(entry) + ",", errs, where, find: st.mode === "edit" && st.pick ? { file: "tasks.js", id: st.pick } : null,
         frame: { shell: "tasks.html", file: "tasks.js", decl: () => decl("TASKS", Object.assign(copyOf(T) || {}, { tasks: list })),
-          check: win => (win.HubTasks ? win.HubTasks.problems().filter(p => !p.warn && id && p.where.includes(id)).map(p => `${p.where}: ${p.msg}`) : [tx("檢查沒有跑起來。", "The check did not run.")]),
+          check: win => (win.HubTasks ? win.HubTasks.problems().filter(p => !p.warn && id && p.where.includes(id)).map(p => `${p.where}：${L(p.why)}`) : [tx("檢查沒有跑起來。", "The check did not run.")]),
           focus: doc => [doc.getElementById(id)] } };
     }
   });
@@ -335,39 +335,56 @@
 
   // 5. project: the whole object, because that file is replaced, not added to
   const PST = () => [["open", tx("未解", "Open")], ["testing", tx("測試中", "Testing")], ["answered", tx("有答案", "Answered")]];
+  const CST = () => [["in", tx("評估中", "Considering")], ["out", tx("已排除", "Dropped")], ["picked", tx("選定", "Picked")]];
   FORMS.push({
     id: "project", name: ["題目", "Project"], file: "project.js",
     init() { const P = get(() => PROJECT) || {}, b = v => (typeof v === "string" ? { zh: v, en: "" } : v && typeof v === "object" ? { zh: v.zh || "", en: v.en && v.en !== v.zh ? v.en : "" } : {});
       const list = (v, f) => arr(v).filter(x => x && typeof x === "object").map(f);
-      return { decide: P.decide || "", name: b(P.name), line: b(P.line), problem: b(P.problem), approach: b(P.approach),
+      return { status: P.status === "set" ? "set" : "choosing", decide: P.decide || "", name: b(P.name), line: b(P.line), problem: b(P.problem), approach: b(P.approach),
         parts: list(P.parts, x => ({ id: x.id || "", type: x.type || "all", t: b(x.t), d: b(x.d) })), unknowns: list(P.unknowns, x => ({ id: x.id || "", t: b(x.t), how: b(x.how), st: x.st || "open" })),
-        claims: list(P.claims, x => ({ id: x.id || "", t: b(x.t), evidence: b(x.evidence), rq: x.rq || "" })), yes: list((P.scope || {}).yes, x => ({ t: b(x) })), no: list((P.scope || {}).no, x => ({ t: b(x) })) }; },
-    fields: () => [F("name", "bi", ["題目名稱", "Project name"], { req: true }), F("line", "bi", ["一句話：做什麼、給誰用", "One sentence: what, and for whom"], { req: true }),
-      F("problem", "bi", ["問題（兩三句）", "The problem (two or three sentences)"], { long: true }), F("approach", "bi", ["做法（兩三句）", "The approach (two or three sentences)"], { long: true }),
-      F("decide", "date", ["定題日", "Day the topic was fixed"], { req: true }),
-      F("parts", "rows", ["系統的組成", "Parts of the system"], { add: ["加一個部分", "Add a part"], fields: [F("t", "bi", ["名稱", "Name"], { req: true }), F("d", "bi", ["一句說明", "One sentence"]), F("type", "sel", ["工作類型", "Type of work"], { opts: TYPES() }), F("id", "text", ["編號", "Id"], { ph: "A1", hint: ["留空會拿下一個沒用過的號碼。用過的編號不要改。", "Left empty, it takes the next number never used. Never change an id that is in use."] })] }),
-      F("unknowns", "rows", ["還不知道的事", "What we do not know yet"], { add: ["加一題", "Add a question"], fields: [F("t", "bi", ["問題", "Question"], { req: true }), F("how", "bi", ["怎麼知道", "How we find out"]), F("st", "sel", ["狀態", "Status"], { opts: PST() }), F("id", "text", ["編號", "Id"], { ph: "U1" })] }),
-      F("claims", "rows", ["目前的假設", "What we assume for now"], { add: ["加一個假設", "Add an assumption"], fields: [F("t", "bi", ["假設", "Assumption"], { req: true }), F("evidence", "bi", ["依據", "Based on"]), F("rq", "text", ["研究問題編號", "Research question id"], { ph: "RQ01" }), F("id", "text", ["編號", "Id"], { ph: "H1" })] }),
-      F("yes", "rows", ["這一季做", "In scope this season"], { add: ["加一項", "Add an item"], fields: [F("t", "bi", ["做什麼", "What"], { req: true })] }),
-      F("no", "rows", ["這一季不做", "Out of scope"], { add: ["加一項", "Add an item"], fields: [F("t", "bi", ["不做什麼", "What"], { req: true })] })],
+        claims: list(P.claims, x => ({ id: x.id || "", t: b(x.t), evidence: b(x.evidence), rq: x.rq || "" })),
+        yes: arr((P.scope || {}).yes).filter(x => x).map(x => ({ t: b(x) })), no: arr((P.scope || {}).no).filter(x => x).map(x => ({ t: b(x) })),
+        candidates: list(P.candidates, x => ({ id: x.id || "", t: b(x.t), st: x.st || "in" })), log: list(P.log, x => ({ d: x.d || "", t: b(x.t) })) }; },
+    fields(st) {
+      const set = st.status === "set", idHint = { hint: ["留空會拿下一個沒用過的號碼。用過的編號不要改。", "Left empty, it takes the next number never used. Never change an id that is in use."] };
+      const head = [F("status", "sel", ["現在是", "Where it stands"], { rr: true, opts: [["choosing", tx("選題中", "Choosing a topic")], ["set", tx("已定題", "Topic fixed")]] }), F("decide", "date", ["定題日", "Day the topic is fixed"], { req: true })];
+      const log = F("log", "rows", ["定義怎麼變的", "How the definition changed"], { add: ["加一筆", "Add an entry"], fields: [F("d", "date", ["哪一天", "Day"], { req: true }), F("t", "bi", ["改了什麼", "What changed"], { req: true })] });
+      if (!set) return [...head, F("candidates", "rows", ["候選題目", "Candidate topics"], { add: ["加一個題目", "Add a topic"], fields: [F("t", "bi", ["題目", "Topic"], { req: true }), F("st", "sel", ["狀態", "Status"], { opts: CST() }), F("id", "text", ["編號", "Id"], Object.assign({ ph: "C1" }, idHint))] }), log];
+      return [...head, F("name", "bi", ["題目名稱", "Project name"], { req: true }), F("line", "bi", ["一句話：做什麼、給誰用", "One sentence: what, and for whom"], { req: true }),
+        F("problem", "bi", ["問題（兩三句）", "The problem (two or three sentences)"], { long: true }), F("approach", "bi", ["做法（兩三句）", "The approach (two or three sentences)"], { long: true }),
+        F("parts", "rows", ["系統的組成", "Parts of the system"], { add: ["加一個部分", "Add a part"], fields: [F("t", "bi", ["名稱", "Name"], { req: true }), F("d", "bi", ["一句說明", "One sentence"]), F("type", "sel", ["工作類型", "Type of work"], { opts: TYPES() }), F("id", "text", ["編號", "Id"], Object.assign({ ph: "A1" }, idHint))] }),
+        F("unknowns", "rows", ["還不知道的事", "What we do not know yet"], { add: ["加一題", "Add a question"], fields: [F("t", "bi", ["問題", "Question"], { req: true }), F("how", "bi", ["怎麼知道", "How we find out"]), F("st", "sel", ["狀態", "Status"], { opts: PST() }), F("id", "text", ["編號", "Id"], { ph: "U1" })] }),
+        F("claims", "rows", ["目前的假設", "What we assume for now"], { add: ["加一個假設", "Add an assumption"], fields: [F("t", "bi", ["假設", "Assumption"], { req: true }), F("evidence", "bi", ["依據", "Based on"]), F("rq", "text", ["研究問題編號", "Research question id"], { ph: "RQ01" }), F("id", "text", ["編號", "Id"], { ph: "H1" })] }),
+        F("yes", "rows", ["這一季做", "In scope this season"], { add: ["加一項", "Add an item"], fields: [F("t", "bi", ["做什麼", "What"], { req: true })] }),
+        F("no", "rows", ["這一季不做", "Out of scope"], { add: ["加一項", "Add an item"], fields: [F("t", "bi", ["不做什麼", "What"], { req: true })] }), log];
+    },
     make(st) {
-      const P = get(() => PROJECT) || {}, b = v => bi(v) || "";
+      const P = get(() => PROJECT) || {}, b = v => bi(v) || "", set = st.status === "set";
       // An id is never used a second time: not one the file holds now (even on a row being removed here), and not one a task or a
       // construct still points at. A row without an id takes the number after the highest one ever seen for its letter.
-      const taken = new Set([...["parts", "unknowns", "claims", "candidates"].flatMap(k => arr(P[k]).map(x => x && x.id)), ...rawTasks().map(t => t.part),
-        ...arr((get(() => RUNS) || {}).constructs).map(c => c && c.part), ...[st.parts, st.unknowns, st.claims].flatMap(l => arr(l).map(r => (r.id || "").trim()))].filter(x => typeof x === "string" && x));
-      const num = (list, pre) => { let n = Math.max(0, ...[...taken].map(x => (new RegExp("^" + pre + "(\\d+)$").exec(x) || [])[1] | 0)); return r => { let id = (r.id || "").trim(); if (!id) { id = pre + (++n); taken.add(id); } return id; }; };
+      const KS = ["parts", "unknowns", "claims", "candidates"];
+      const taken = new Set([...KS.flatMap(k => arr(P[k]).map(x => x && x.id)), ...rawTasks().map(t => t.part),
+        ...arr((get(() => RUNS) || {}).constructs).map(c => c && c.part), ...KS.flatMap(k => arr(st[k]).map(r => (r.id || "").trim()))].filter(x => typeof x === "string" && x));
+      const num = pre => { let n = Math.max(0, ...[...taken].map(x => (new RegExp("^" + pre + "(\\d+)$").exec(x) || [])[1] | 0)); return r => { let id = (r.id || "").trim(); if (!id) { id = pre + (++n); taken.add(id); } return id; }; };
       const gone = ["parts", "unknowns", "claims"].flatMap(k => arr(P[k]).map(x => x && x.id).filter(id => id && !arr(st[k]).some(r => (r.id || "").trim() === id)));
       const inUse = gone.filter(id => rawTasks().some(t => t.part === id) || arr((get(() => RUNS) || {}).constructs).some(c => c && c.part === id));
-      const ps = arr(st.parts).filter(r => !blank(Object.assign({}, r, { type: "", id: "" }))), us = arr(st.unknowns).filter(r => !blank(Object.assign({}, r, { st: "", id: "" }))), cs = arr(st.claims).filter(r => !blank(Object.assign({}, r, { id: "" })));
-      const pid = num(ps, "A"), uid = num(us, "U"), cid = num(cs, "H");
-      const entry = { status: "set", decide: st.decide || "", asof: TODAY, name: b(st.name), line: b(st.line), problem: b(st.problem), approach: b(st.approach),
+      const live = (list, defaults) => arr(list).filter(r => !blank(Object.assign({}, r, defaults)));
+      const ps = live(st.parts, { type: "", id: "" }), us = live(st.unknowns, { st: "", id: "" }), cs = live(st.claims, { id: "" }), cands = live(st.candidates, { st: "", id: "" });
+      const pid = num("A"), uid = num("U"), hid = num("H"), cid = num("C");
+      // the log is kept newest first, whatever order the rows were typed in
+      const log = live(st.log, {}).map((r, i) => ({ r, i })).sort((x, y) => String(y.r.d || "").localeCompare(String(x.r.d || "")) || x.i - y.i).map(({ r }) => ({ d: r.d || "", t: b(r.t) }));
+      const entry = { status: set ? "set" : "choosing", decide: st.decide || "", asof: TODAY, name: b(st.name), line: b(st.line), problem: b(st.problem), approach: b(st.approach),
         parts: ps.map(r => tidy({ id: pid(r), type: r.type || "all", t: b(r.t), d: bi(r.d) })), unknowns: us.map(r => tidy({ id: uid(r), t: b(r.t), how: bi(r.how), st: r.st || "open" })),
-        claims: cs.map(r => tidy({ id: cid(r), t: b(r.t), evidence: bi(r.evidence), rq: (r.rq || "").trim() })),
-        scope: { yes: rows(st.yes, r => bi(r.t)), no: rows(st.no, r => bi(r.t)) }, candidates: arr(copyOf(P.candidates)), log: arr(copyOf(P.log)) };
-      const body = "{\n" + Object.entries(entry).map(([k, v]) => "  " + k + ": " + code(v, "  ")).join(",\n") + "\n}";
-      return { entry, code: "const PROJECT = " + body + ";", errs: [],
-        warns: inUse.length ? [tx(`${inUse.join("、")} 被拿掉了，但還有任務或 construct 指著它。`, `${inUse.join(", ")} ${inUse.length === 1 ? "is" : "are"} removed here, but a task or a construct still points at ${inUse.length === 1 ? "it" : "them"}.`)] : [],
+        claims: cs.map(r => tidy({ id: hid(r), t: b(r.t), evidence: bi(r.evidence), rq: (r.rq || "").trim() })),
+        scope: { yes: rows(st.yes, r => bi(r.t)), no: rows(st.no, r => bi(r.t)) },
+        candidates: cands.map(r => ({ id: cid(r), t: b(r.t), st: r.st || "in" })), log };
+      // Every list opens and closes on its own line, one entry per line, as in the file: the next hand edit is "add a line".
+      const lst = (v, ind) => "[\n" + v.map(x => ind + "  " + code(x, ind + "  ") + ",\n").join("") + ind + "]";
+      const body = "{\n" + Object.entries(entry).map(([k, v]) => "  " + k + ": " + (Array.isArray(v) ? lst(v, "  ") : k === "scope" ? "{\n    yes: " + lst(v.yes, "    ") + ",\n    no: " + lst(v.no, "    ") + "\n  }" : code(v, "  "))).join(",\n") + "\n}";
+      const warns = [];
+      if (inUse.length) warns.push(tx(`${inUse.join("、")} 被拿掉了，但還有任務或 construct 指著它。`, `${inUse.join(", ")} ${inUse.length === 1 ? "is" : "are"} removed here, but a task or a construct still points at ${inUse.length === 1 ? "it" : "them"}.`));
+      if (set && cands.length) warns.push(tx("定題以後，頁面不再顯示候選題目；它們還留在檔案裡。", "Once the topic is fixed the page no longer shows the candidate topics; they stay in the file."));
+      return { entry, code: "const PROJECT = " + body + ";", errs: [], warns,
         where: tx("取代檔案裡從 const PROJECT = { 到最後 }; 的整段，上面的說明留著。", "Replace everything from const PROJECT = { to the final }; and keep the comments above it."),
         frame: { shell: "project.html", file: "project.js", decl: () => decl("PROJECT", entry),
           check: win => (win.HubProject && typeof win.HubProject.problems === "function" ? said(win.HubProject.problems(), () => true) : [tx("檢查沒有跑起來。", "The check did not run.")]),
@@ -419,9 +436,9 @@
       const keep = names ? old.filter(e => !Object.values(e.passed).some(Array.isArray)) : old;
       return { entry, code: "    " + api.line(entry) + ",", errs: [],
         warns: old.some(e => e.d === entry.d) && !names ? [tx(`${md(entry.d)} 已經有一筆。貼在它上面的話，頁面讀新的這一筆。`, `There is already an entry for ${md(entry.d)}. Pasted above it, the page reads this new one.`)] : [],
-        where: names && old.length ? tx("取代 log: [ 裡有名字的那一筆（有名字的只留一筆）。", "Replace the entry in log: [ that lists names (keep only one entry with names).") : tx("貼在 log: [ 的下一行。", "Paste on the line after log: [ ."),
+        where: names && keep.length < old.length ? tx("取代 log: [ 裡有名字的那一筆（有名字的只留一筆）。", "Replace the entry in log: [ that lists names (keep only one entry with names).") : tx("貼在 log: [ 的下一行。", "Paste on the line after log: [ ."),
         frame: { shell: "training.html", file: "training.js", decl: () => { const t = copyOf(TR()); delete t.passed; return decl("TRAINING", Object.assign(t, { log: [entry, ...keep] })); },
-          check: win => (win.HubTraining ? win.HubTraining.problems().filter(p => !p.warn && /passed|log/.test(p.where)).map(p => `${p.where}: ${p.msg}`) : [tx("檢查沒有跑起來。", "The check did not run.")]),
+          check: win => (win.HubTraining ? win.HubTraining.problems().filter(p => !p.warn && /passed|log/.test(p.where)).map(p => `${p.where}：${L(p.why)}`) : [tx("檢查沒有跑起來。", "The check did not run.")]),
           focus: doc => [doc.querySelector("#page .wrap")] } };
     }
   });
@@ -441,10 +458,32 @@
   // ---------- page ----------
   let cur = FORM[location.hash.slice(1)] ? location.hash.slice(1) : "weekly", last = null, seq = 0, timer = 0, status = "";
   const $ = s => el.querySelector(s);
+  // The weekly routine: the three things to do after Saturday class, each with what the data says about it now.
+  const span = (a, b) => Math.round((utc(b) - utc(a)) / DAY);
+  function routine() {
+    const out = [], sat = lastSat();
+    const W = get(() => HubWeekly), post = W && get(() => W.posts().find(p => sat >= p.week && sat <= p.until)), off = W && get(() => W.isOff(sat));
+    out.push({ go: "weekly", t: tx("週報", "Weekly post"), ok: !!(post || off),
+      say: post ? tx(`${md(sat)} 那一週的已經有了`, `The week of ${md(sat)} is posted`) : off ? tx(`${md(sat)} 停課，不用寫`, `No class on ${md(sat)}: nothing to post`) : tx(`${md(sat)} 那一週的還沒寫`, `Nothing yet for the week of ${md(sat)}`) });
+    // a task that is not done, and whose line has not been touched for 14 days (upd is written by the task form)
+    const shown = get(() => HubTasks.list()), open = arr(shown || rawTasks()).filter(t => t.st !== "done"), old = open.filter(t => !isDay(t.upd) || span(t.upd, TODAY) > 14);
+    out.push({ go: "tasks", pick: old[0] && old[0].id, t: tx("任務", "Tasks"), ok: !old.length,
+      say: !open.length ? tx("沒有進行中的任務", "No open task") : !old.length ? tx(`${open.length} 個未完成，14 天內都更新過`, `${open.length} open, all updated in the last 14 days`)
+        : tx(`${old.length} 個超過 14 天沒更新：`, `${old.length} not updated for 14 days: `) + old.slice(0, 4).map(t => t.id).join(tx("、", ", ")) + (old.length > 4 ? "…" : "") });
+    const C = get(() => GEMSCal), seen = {};
+    const evs = C ? arr((get(() => C.build({ events: arr(get(() => CAL_EVENTS)), repeats: arr(get(() => CAL_REPEATS)), shifts: arr(get(() => CAL_SHIFTS)), tasks: arr((get(() => ROADMAP) || {}).tasks) })) || {}).events) : [];
+    const soft = evs.filter(e => e.tentative && e.d >= TODAY && e.d <= add(TODAY, 14)).sort((x, y) => x.d.localeCompare(y.d)).filter(e => { const k = e.series || e.key; if (seen[k]) return false; return (seen[k] = true); });
+    const name = e => get(() => C.title(e, lang)) || L(e.t) || "";
+    out.push({ go: "calendar", t: tx("行事曆", "Calendar"), ok: !soft.length,
+      say: !soft.length ? tx("未來 14 天沒有還標暫定的", "Nothing provisional in the next 14 days") : tx(`未來 14 天有 ${soft.length} 筆還標暫定：`, `${soft.length} still provisional in the next 14 days: `) + `${md(soft[0].d)} ${name(soft[0])}` + (soft.length > 1 ? "…" : "") });
+    return `<section class="wr-rt" aria-label="${tx("每週例行", "Weekly routine")}"><h2>${tx("每週例行", "Weekly routine")}<small>${tx("週六課後", "After Saturday class")}</small></h2>
+      <ol>${out.map(x => `<li><button type="button" data-go="${x.go}"${x.pick ? ` data-pick="${esc(x.pick)}"` : ""}><i class="${x.ok ? "is-ok" : "is-todo"}" aria-hidden="true"></i><b>${esc(x.t)}</b><span>${esc(x.say)}</span></button></li>`).join("")}</ol></section>`;
+  }
   function shell() {
     el.innerHTML = `<div class="wrap">
       <header class="wr-hero"><h1 class="h1">${tx("更新", "Update")}</h1>
         <p class="lede">${tx("這一頁只幫你把內容整理成可以貼上的文字，不會送出任何東西。貼上去的檔案是公開的。", "This page only turns what you type into text you can paste. Nothing is sent anywhere. The file you paste into is public.")}</p></header>
+      ${routine()}
       <div class="wr-seg" role="group" aria-label="${tx("要更新什麼", "What to update")}">${FORMS.map(f => `<button type="button" data-form="${f.id}" aria-pressed="${f.id === cur}">${esc(tx(...f.name))}</button>`).join("")}</div>
       <div class="wr-cols">
         <form class="wr-form" id="wr-form" novalidate autocomplete="off"></form>
@@ -557,6 +596,13 @@
     const b = e.target.closest("button"); if (!b) return;
     const d = b.dataset, st = draft(cur);
     if (d.form) { cur = d.form; try { history.replaceState(null, "", "#" + cur); } catch (x) {} el.querySelectorAll("[data-form]").forEach(x => x.setAttribute("aria-pressed", x.dataset.form === cur)); drawForm(); refresh(); }
+    else if (d.go && FORM[d.go]) {
+      // from the weekly routine: open that form; for tasks, on the first task that has gone quiet
+      if (d.go === "tasks" && d.pick) { const t = draft("tasks"); Object.assign(t, { mode: "edit", pick: d.pick }); FORM.tasks.onPick(t); keepDraft("tasks"); }
+      cur = d.go; try { history.replaceState(null, "", "#" + cur); } catch (x) {}
+      el.querySelectorAll("[data-form]").forEach(x => x.setAttribute("aria-pressed", x.dataset.form === cur)); drawForm(); refresh();
+      const f = $("#wr-form"), first = f.querySelector("input, select, textarea"); f.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); if (first) first.focus({ preventScroll: true });
+    }
     else if (d.add) { const list = arr(at(st, d.add)).slice(); list.push({}); put(st, d.add, list); keepDraft(cur); drawForm(); const f = el.querySelector(`[data-p^="${d.add}.${list.length - 1}."]`); if (f) f.focus(); refresh(); }
     else if (d.del) { const i = d.del.lastIndexOf("."), p = d.del.slice(0, i), list = arr(at(st, p)).slice(); list.splice(+d.del.slice(i + 1), 1); put(st, p, list); keepDraft(cur); drawForm(`wr-${cur}-${p.replace(/\./g, "-")}-add`); refresh(); }
     else if (b.id === "wr-clear") { delete DRAFT[cur]; dropDraft(cur); status = tx("已清除。", "Cleared."); drawForm(); refresh(); }

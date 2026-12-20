@@ -160,6 +160,19 @@ URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#HW04
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
+UID:N04@gems-igem-2027-hub
+DTSTAMP:20261101T000000Z
+DTSTART;VALUE=DATE:20270123
+DTEND;VALUE=DATE:20270124
+SUMMARY:PK and topic decision
+DESCRIPTION:Milestone\nTo pass: Decision Record: reasons\, objections\, Pla
+ n B\, open scope\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar
+ .html#N04
+CATEGORIES:Milestone
+URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N04
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
 UID:R-sat-1@2027-01-23@gems-igem-2027-hub
 DTSTAMP:20261101T000000Z
 DTSTART:20270123T010000Z
@@ -185,16 +198,16 @@ URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N03e
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
-UID:N04@gems-igem-2027-hub
+UID:N04r@gems-igem-2027-hub
 DTSTAMP:20261101T000000Z
 DTSTART;VALUE=DATE:20270130
 DTEND;VALUE=DATE:20270131
-SUMMARY:PK and topic decision
-DESCRIPTION:Milestone\nTo pass: Decision Record: reasons\, objections\, Pla
- n B\, open scope\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar
- .html#N04
+SUMMARY:Phase-one roadmap and tasks published
+DESCRIPTION:Milestone\nTo pass: Tasks are on the Hub\; students claim or ar
+ e assigned by task\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calend
+ ar.html#N04r
 CATEGORIES:Milestone
-URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N04
+URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N04r
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
@@ -333,9 +346,10 @@ UID:N06@gems-igem-2027-hub
 DTSTAMP:20261101T000000Z
 DTSTART;VALUE=DATE:20270310
 DTEND;VALUE=DATE:20270311
-SUMMARY:Phase I assessment and groups
-DESCRIPTION:Milestone\nTo pass: Groups announced\, with feedback\nhttps://t
- immy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N06
+SUMMARY:Phase I assessment
+DESCRIPTION:Milestone\nTo pass: Feedback to every student\nGroups form in M
+ ay or June\, date to be set. Until then the unit is the task.\nhttps://tim
+ my97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N06
 CATEGORIES:Milestone
 URL:https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calendar.html#N06
 TRANSP:TRANSPARENT
@@ -345,7 +359,7 @@ UID:N07@gems-igem-2027-hub
 DTSTAMP:20261101T000000Z
 DTSTART;VALUE=DATE:20270313
 DTEND;VALUE=DATE:20270314
-SUMMARY:Task groups start\, scope gate
+SUMMARY:Task work starts\, scope gate
 DESCRIPTION:Milestone\nTo pass: Open scope closed\; task leads named\; Road
  map v1\; SOPs active\; safety and inventory ready\nhttps://timmy97-tw.gith
  ub.io/GEMS-iGEM-2027-Hub/calendar.html#N07

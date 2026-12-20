@@ -9,8 +9,8 @@ const ROADMAP = {
  "weeks": [],
  "tasks": [
   {"id":"T0001","pl":"all","t":{"zh":"主題研究與每週閱讀","en":"Topic research and weekly reading"},"n":"N03","s":"2026-11-29","e":"2027-01-02","st":"todo","set":false,"last":null,"nE":0,"nP":0},
-  {"id":"T0002","pl":"all","t":{"zh":"Topic Card 與題目漏斗","en":"Topic Cards and the topic funnel"},"n":"N04","s":"2027-01-02","e":"2027-01-30","st":"todo","set":false,"last":null,"nE":0,"nP":0},
-  {"id":"T0003","pl":"all","t":{"zh":"PK 與定題紀錄","en":"Topic PK and Decision Record"},"n":"N04","s":"2027-01-16","e":"2027-01-30","st":"todo","set":false,"last":null,"nE":0,"nP":0},
+  {"id":"T0002","pl":"all","t":{"zh":"Topic Card 與題目漏斗","en":"Topic Cards and the topic funnel"},"n":"N04","s":"2027-01-02","e":"2027-01-23","st":"todo","set":false,"last":null,"nE":0,"nP":0},
+  {"id":"T0003","pl":"all","t":{"zh":"PK 與定題紀錄","en":"Topic PK and Decision Record"},"n":"N04","s":"2027-01-16","e":"2027-01-23","st":"todo","set":false,"last":null,"nE":0,"nP":0},
   {"id":"T0004","pl":"all","t":{"zh":"密集訓練與安全考","en":"Intensive training and safety exam"},"n":"N05","s":"2027-02-13","e":"2027-03-07","st":"todo","set":false,"last":null,"nE":0,"nP":0},
   {"id":"T0005","pl":"all","t":{"zh":"Roadmap v1 與範圍閘門","en":"Roadmap v1 and the scope gate"},"n":"N07","s":"2027-03-01","e":"2027-03-13","st":"todo","set":false,"last":null,"nE":0,"nP":0},
   {"id":"T0006","pl":"all","t":{"zh":"期中外部 review","en":"Mid-year external review"},"n":"N16","s":"2027-05-24","e":"2027-06-19","st":"todo","set":false,"last":null,"nE":0,"nP":0},

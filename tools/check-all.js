@@ -2,12 +2,14 @@
 // One line per check, a summary, exit code 1 if anything failed. It changes no file in the repo and needs nothing installed.
 //   1. every tools/check-*.js (the data files against their own rules)
 //   2. node --check on every .js under assets/, data/ and tools/
-//   3. calendar.ics and calendar.en.ics are what tools/build-ics.js would write now (built in a temporary folder and compared)
+//   3. calendar.ics and calendar.en.ics are what tools/build-ics.js would write now (built in a temporary folder and compared),
+//      and the calendar leaves no entry of data/calendar.js out
 //   4. every *.html references only files that exist
 //   5. an asset has the same ?v= number in every page, and every page with the nav loads projector mode (assets/present.*)
 //   6. no meeting or invite link (Meet, Zoom, Teams, Discord, LINE) in data/ or in a page
 //   7. nothing in data/ that looks like an email address, a phone number or a street address
-//   8. no roster name in a data file whose header forbids names
+//   8. every "YYYY-MM-DD" in data/ is a day that exists
+//   9. no roster name in a data file whose header forbids names
 // --ci  on GitHub: out-of-date calendar files are a note, not a failure, because the "Rebuild the calendar files" Action rebuilds them.
 "use strict";
 const fs = require("fs"), os = require("os"), path = require("path"), { spawnSync } = require("child_process");
@@ -51,6 +53,8 @@ guard("calendar.ics and calendar.en.ics are up to date", () => {
     ["tools/build-ics.js", "assets/cal.js", ...dataFiles].forEach(f => fs.copyFileSync(rel(f), path.join(tmp, f)));
     const r = node([path.join(tmp, "tools", "build-ics.js")], tmp);
     if (r.status !== 0) bad.push(`tools/build-ics.js failed: ${(r.stderr || r.stdout || "").trim().split("\n").slice(-3).join(" | ")}`);
+    // An entry the calendar leaves out is a mistake in data/calendar.js, not a stale file: it fails on CI too.
+    else if (/skipped/.test(`${r.stdout || ""}${r.stderr || ""}`)) bad.push(...`${r.stdout || ""}${r.stderr || ""}`.split("\n").filter(l => /skipped/.test(l)).map(l => l.trim()));
     else ["calendar.ics", "calendar.en.ics"].forEach(f => {
       if (!fs.existsSync(rel(f))) bad.push(`${f} is missing: run  node tools/build-ics.js`);
       else if (!fs.readFileSync(rel(f)).equals(fs.readFileSync(path.join(tmp, f)))) bad.push(`${f} is older than the data: run  node tools/build-ics.js${CI ? "  (the Action does this after a push to main)" : ""}`);
@@ -112,10 +116,24 @@ guard("no contact details in data/", () => {
   report("no email address, phone number or street address in data/", bad, `${dataFiles.length} files`);
 });
 
-// 8. Roster names. Where a name may be written is each data file's own rule (see its header):
+// 8. Dates. A day that does not exist ("2027-02-30") reads as a date to the eye and to some of the pages, which then
+//    show it on another day. Comment lines are left out: the headers use "YYYY-MM-DD" and made-up examples.
+guard("every date in data/ is a real day", () => {
+  const bad = [];
+  dataFiles.forEach(f => read(f).split("\n").forEach((line, i) => {
+    if (/^\s*\/\//.test(line)) return;
+    for (const m of line.replace(/\s\/\/.*$/, "").matchAll(/["'`](\d{4})-(\d\d)-(\d\d)(?=["'`T@])/g)) {
+      const d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+      if (d.getUTCFullYear() !== +m[1] || d.getUTCMonth() !== +m[2] - 1 || d.getUTCDate() !== +m[3]) bad.push(`${f}:${i + 1}: ${m[1]}-${m[2]}-${m[3]} is not a day on the calendar`);
+    }
+  }));
+  report("every date in data/ is a real day", bad, `${dataFiles.length} files`);
+});
+
+// 9. Roster names. Where a name may be written is each data file's own rule (see its header):
 //    whole file     roster.js, tasks.js, board-data.js, attributions.js (after consent), research.js (PI decision, 27 Nov 2026)
 //    one field      calendar.js  CAL_SHIFTS[].who      weekly.js  posts[].by      team.js  HOLDERS
-//                   training.js  passed, only while showNames is true
+//                   training.js  passed and log[].passed, only while showNames is true
 //    nowhere        every other data file
 guard("no roster name where names are not allowed", () => {
   const load = f => {
@@ -132,7 +150,7 @@ guard("no roster name where names are not allowed", () => {
     "data/calendar.js": () => p => /^CAL_SHIFTS\[\d+\]\.who(?:\[\d+\])?$/.test(p),
     "data/weekly.js": () => p => /\.posts\[\d+\]\.by$/.test(p),
     "data/team.js": () => p => /^HOLDERS(?:\.|\[|$)/.test(p),
-    "data/training.js": d => p => !!(d.TRAINING && d.TRAINING.showNames === true) && /^TRAINING\.passed\./.test(p)
+    "data/training.js": d => p => !!(d.TRAINING && d.TRAINING.showNames === true) && /^TRAINING\.(?:log\[\d+\]\.)?passed\./.test(p)
   };
   const bad = [];
   dataFiles.filter(f => !WHOLE.has(f)).forEach(f => {

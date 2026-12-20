@@ -60,6 +60,10 @@ svg.i { width: 1em; height: 1em; flex: none; fill: none; stroke: currentColor; s
   .brand { flex: 1; }
   .nav__links { order: 3; flex: 0 0 calc(100% + 36px); margin: 0 -18px; padding: 0 8px 2px; overflow-x: auto; scrollbar-width: none; }
   .nav__links::-webkit-scrollbar { display: none; }
+  /* more links lie beyond an edge: that edge fades out (hub.js navEdges sets is-l and is-r as the row is scrolled) */
+  .nav__links { --fl: 0px; --fr: 0px; -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--fl), #000 calc(100% - var(--fr)), transparent); mask-image: linear-gradient(to right, transparent, #000 var(--fl), #000 calc(100% - var(--fr)), transparent); }
+  .nav__links.is-l { --fl: 40px; }
+  .nav__links.is-r { --fr: 40px; }
 }
 @media (max-width: 560px) {
   .nav__in { padding: 0 14px; }
@@ -174,13 +178,24 @@ a.lk__main:hover b { color: var(--blue); }
 .rb__in { position: relative; height: 146px; }
 .rb__months span { position: absolute; top: 0; height: 100%; padding-left: 6px; font-size: 12px; color: var(--ink3); border-left: 1px solid rgba(0, 0, 0, .07); }
 .rb__bands { position: absolute; left: 0; right: 0; top: 28px; height: 24px; }
-.rb__band { position: absolute; top: 0; height: 100%; border-radius: 999px; background: #fff; color: var(--ink2); font-size: 11.5px; font-weight: 500; line-height: 24px; padding: 0 10px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.rb__band { position: absolute; top: 0; height: 100%; border-radius: 999px; background: #fff; color: var(--ink2); font-size: 11.5px; font-weight: 500; line-height: 24px; padding: 0 8px; overflow: hidden; white-space: nowrap; }
 .rb__band.is-now { background: var(--ink); color: #fff; }
+/* a capsule too narrow for its name shows its number instead (hub.js fitBands); the key below names every number */
+.rb__band b { display: none; font-weight: 600; font-variant-numeric: tabular-nums; }
+.rb__band.is-tight { padding: 0; text-align: center; }
+.rb__band.is-tight b { display: inline; }
+.rb__band.is-tight span { display: none; }
+.rb__key { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 14px; font-size: 13.5px; color: var(--ink2); }
+.rb__key li { display: inline-flex; align-items: center; gap: 7px; }
+.rb__key b { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 999px; background: var(--tile); font-size: 11.5px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.rb__key .is-now { color: var(--ink); font-weight: 600; }
+.rb__key .is-now b { background: var(--ink); color: #fff; }
+.rb__key + .legend { margin-top: 10px; }
 .rb__row { position: absolute; left: 0; right: 0; height: 18px; }
 .rb__row--a { top: 68px; } .rb__row--b { top: 96px; }
 .rb__row::before { content: ""; position: absolute; left: 0; right: 0; top: 8px; height: 1px; background: rgba(0, 0, 0, .09); }
 .rb__dot { position: absolute; top: 4px; width: 9px; height: 9px; margin-left: -4.5px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 3px var(--tile); transition: transform .15s; }
-.rb__dot::after { content: ""; position: absolute; inset: -8px; }
+.rb__dot::after { content: ""; position: absolute; inset: -9.5px -8px; }   /* 25 × 28: the two rows are 28 px apart and neighbours a few px, so no larger */
 .rb__dot:hover { transform: scale(1.6); z-index: 2; }
 .rb__dot.is-past { background: var(--ink4); }
 .rb__dot.is-next { box-shadow: 0 0 0 3px var(--tile), 0 0 0 5px var(--c); }
@@ -642,3 +657,8 @@ details.past--gap { margin: 56px 0 0; }
 .ids--tab li { grid-template-columns: minmax(0, 1fr); }
 .ids--tab li > * { grid-column: 1; }
 @media (max-width: 640px) { .h2--gap, details.past--gap { margin-top: 44px; } .gsec { padding-top: 44px; } .lg { margin-top: 36px; } }
+
+/* Tap targets. A text link in a tile is 17 to 25 px tall; an unseen box behind it makes the area a finger can hit 44 px
+   tall and a little wider, without changing the size of the text or the spacing of the lines. */
+.more, .mine a, .tile > .note a, .next__pass a, .list a { position: relative; }
+.more::after, .mine a:not(:has(b))::after, .tile > .note a::after, .next__pass a::after, .list a::after { content: ""; position: absolute; left: -8px; right: -8px; top: 50%; height: 44px; min-width: 44px; transform: translateY(-50%); }

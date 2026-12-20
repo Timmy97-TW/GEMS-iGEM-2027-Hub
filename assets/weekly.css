@@ -67,6 +67,10 @@
 #page .w-mon > div { display: flex; gap: 3px; }
 #page .w-wk { display: block; width: 11px; height: 22px; border-radius: 3.5px; flex: none; }
 #page .w-wk.is-on { background: var(--ink); }
+/* a week is 11 × 22 and its neighbours are 3 px away: the area a finger can hit grows to 44 px tall, and sideways only into the gaps */
+#page a.w-wk, #page .w-go { position: relative; }
+#page a.w-wk::after { content: ""; position: absolute; inset: -11px -1.5px; }
+#page .w-go::after { content: ""; position: absolute; left: -8px; right: -8px; top: 50%; height: 44px; transform: translateY(-50%); }
 #page a.w-wk.is-on:hover { background: var(--blue); }
 #page .w-wk.is-gap { box-shadow: inset 0 0 0 1.5px var(--ink4); }
 #page .w-wk.is-wait { background: var(--tile); }

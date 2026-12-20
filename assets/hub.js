@@ -220,6 +220,11 @@
     return lost.length || bad.length ? `<div class="wrap"><p class="warn">${[lost.length ? tx("讀不到：", "Could not be read: ") + lost.map(name).join(tx("、", ", ")) : "", bad.length ? bad.map(p => `${name(p)} ${tx(`略過 ${p.n} 筆格式不對的`, `${p.n} malformed ${p.n === 1 ? "entry" : "entries"} skipped`)}`).join(tx("；", "; ")) : ""].filter(Boolean).join(tx("。", ". "))}${tx("。", ".")}</p></div>` : ""; };
 
   // ---------- year ribbon ----------
+  // Every phase is numbered. A capsule shows its name when the name fits and its number when it does not (fitBands, after
+  // the page is drawn and on resize), and the key under the ribbon gives every number its name: a phone has no hover.
+  const fitBands = () => $$(".rb__band").forEach(b => { b.classList.remove("is-tight"); const t = b.lastElementChild; b.classList.toggle("is-tight", !!t && t.offsetWidth > b.clientWidth - 16); });
+  // The page links scroll sideways on a narrow screen; the edge that still has links beyond it fades out.
+  const navEdges = () => { const n = $(".nav__links"); if (!n) return; const max = n.scrollWidth - n.clientWidth; n.classList.toggle("is-l", n.scrollLeft > 4); n.classList.toggle("is-r", n.scrollLeft < max - 4); };
   function ribbon() {
     const dates = [...NODES.map(n => n.date), ...PHASES.flatMap(b => [b.s, b.e])].sort();
     if (!dates.length) return "";
@@ -230,11 +235,12 @@
     const dot = n => `<a class="rb__dot${n.date < TODAY ? " is-past" : ""}${n.n === nextN ? " is-next" : ""}" href="roadmap.html#${esc(n.n)}" style="left:${rx(n.date)}%;--c:${lane(n).c}" title="${esc(`${nodeWhen(n)} · ${L(n.t)}`)}" aria-label="${esc(`${nodeWhen(n)} ${L(n.t)}`)}"></a>`;
     return `<div class="rb"><div class="rb__in" style="min-width:${months.length * 60}px">
       <div class="rb__months">${months.map(m => `<span style="left:${rx(m)}%">${esc(monthShort(m))}</span>`).join("")}</div>
-      <div class="rb__bands">${PHASES.map(b => { const w = rx(b.e) - rx(b.s); return `<span class="rb__band${TODAY >= b.s && TODAY <= b.e ? " is-now" : ""}" style="left:${rx(b.s)}%;width:calc(${w}% - 3px)" title="${esc(L(b.n))}">${w > 8 ? esc(L(b.n)) : ""}</span>`; }).join("")}</div>
+      <div class="rb__bands">${PHASES.map((b, i) => { const w = rx(b.e) - rx(b.s); return `<span class="rb__band${TODAY >= b.s && TODAY <= b.e ? " is-now" : ""}" style="left:${rx(b.s)}%;width:calc(${w}% - 3px)" title="${esc(L(b.n))}"><b>${i + 1}</b><span>${esc(L(b.n))}</span></span>`; }).join("")}</div>
       <div class="rb__row rb__row--a">${NODES.filter(n => n.lane === "deadline").map(dot).join("")}</div>
       <div class="rb__row rb__row--b">${NODES.filter(n => n.lane !== "deadline").map(dot).join("")}</div>
       ${TODAY >= R0 && TODAY < iso(m1) ? `<div class="rb__today" style="left:${rx(TODAY)}%"><span>${tx("今天", "Today")}</span></div>` : ""}
     </div></div>
+    <ol class="rb__key" aria-label="${tx("階段", "Phases")}">${PHASES.map((b, i) => `<li${TODAY >= b.s && TODAY <= b.e ? ' class="is-now"' : ""}><b>${i + 1}</b>${esc(L(b.n))}</li>`).join("")}</ol>
     <p class="legend">${[...new Set(NODES.map(n => n.lane))].map(k => lane({ lane: k })).map(l => `<span><i style="--c:${l.c}"></i>${esc(L(l))}</span>`).join("")}<span>${tx("? 是推估日期", "? marks an estimate")}</span></p>`;
   }
 
@@ -848,6 +854,8 @@
     $("#main").innerHTML = problems() + (P[PAGE] || P.home).map((f, i) => safe(f, `${PAGE}#${i + 1}`)).join("");
     carry($("#nav")); carry($("#main")); carry($("#foot"));
     const cur = $(".nav__links [aria-current]"); if (cur) cur.parentElement.scrollLeft = cur.offsetLeft - (cur.parentElement.clientWidth - cur.offsetWidth) / 2;
+    const links = $(".nav__links"); if (links) links.addEventListener("scroll", navEdges, { passive: true });
+    navEdges(); fitBands();
     if (S.ev && $("#sheet.is-open")) sheetOpen(S.ev, 1);
     if (PAGE === "home") balance();
     $$(".rb").forEach(el => { const t = $(".rb__today", el); if (t) el.scrollLeft = t.offsetLeft - el.clientWidth / 2; });
@@ -870,7 +878,8 @@
     for (let m = 0; m < 1 << free.length; m++) { let x = ha, y = hb; free.forEach((t, i) => { if (m >> i & 1) y += h[i][1]; else x += h[i][0]; }); if (Math.abs(x - y) < gap) { gap = Math.abs(x - y); best = m; } }
     tiles.forEach(t => { const i = free.indexOf(t); if (!fixed(t)) (i >= 0 && best >> i & 1 ? b : a).appendChild(t); });
   }
-  let balT = 0;
+  let balT = 0, edgeT = 0;
+  addEventListener("resize", () => { clearTimeout(edgeT); edgeT = setTimeout(() => { navEdges(); fitBands(); }, 120); });
   if (PAGE === "home") addEventListener("resize", () => { clearTimeout(balT); balT = setTimeout(balance, 120); });
   function gotoHash() {
     let h = ""; try { h = decodeURIComponent(location.hash.slice(1)); } catch (e) {}

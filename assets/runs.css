@@ -22,6 +22,7 @@
 #page .r-out i { width: 9px; height: 9px; border-radius: 50%; background: var(--c); flex: none; }
 #page .r-chip { display: inline-flex; align-items: center; font-size: 12.5px; line-height: 1; padding: 4px 9px; border-radius: 999px; background: rgba(0, 0, 0, .06); color: var(--ink2); white-space: nowrap; }
 #page :is(a, button).r-chip { color: #0052C2; background: rgba(1, 103, 239, .09); }
+#page a.r-chip--n { display: inline-block; max-width: 100%; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; }
 #page :is(a, button).r-chip:hover { background: rgba(1, 103, 239, .16); }
 #page :is(a, button).r-chip--c { color: var(--ink); background: rgba(0, 0, 0, .07); font-family: var(--mono); font-size: 12px; }
 #page button.r-chip--c { font-family: var(--font); font-size: 12.5px; }

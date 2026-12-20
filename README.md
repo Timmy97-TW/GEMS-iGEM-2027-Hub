@@ -29,12 +29,15 @@ Six pages in the nav:
 | `lab.html` Lab | Before your first shift, the protocol index, equipment and how to book it, and where each order stands. |
 | `deliverables.html` Deliverables | Everything that must exist by the Wiki freeze: medal criteria, prizes, wiki pages, forms, each with an owner seat, a due date and a status. Empty until the instructor enters the official 2027 criteria. |
 | `runs.html` Experiments | Where the wet lab stands: constructs by stage, every run with its one-line result (failed ones included), and design-build-test-learn cycles. An index; notebooks and raw data stay in Drive. |
+| `write.html` Update | For whoever updates the hub: forms for a weekly post, a task, a calendar entry, homework, the project, a run and training counts. Each shows a live preview, checks the entry with the page's own rules, and gives the text to paste plus the link to edit that file on GitHub. Runs in the browser; sends nothing. |
 
 `week.html`, `homework.html`, `announcements.html`, `team.html` and `guide.html` still work and are linked from Today and the footer. `milestones.html` forwards to `roadmap.html#milestones`.
 
 Press `/` (or `⌘K`) on any page to search all of it at once.
 
 ## Updating it
+
+The quickest way is `write.html`: fill the form, copy, paste into the file on GitHub. Before pushing from a checkout run `node tools/check-all.js` (every data check, syntax, missing files, version numbers, meeting links, contact details, names where they do not belong); the same command runs on GitHub after every push and marks the commit red if it fails.
 
 Everything a person edits is one entry in `data/`. Each file starts with a comment that shows the shape of an entry: copy one, change it, push to `main`. The site updates in about a minute.
 

@@ -62,12 +62,9 @@
   const SEA = obj(() => SEASON, null) || (PROBLEMS.push({ file: "season.js" }), {});
   const sea = k => (Array.isArray(SEA[k]) ? SEA[k] : []).filter(x => x && typeof x === "object");
   const NODES = sea("nodes").filter(n => n.n && isDate(n.date)).sort((a, b) => a.date.localeCompare(b.date));
-  const NODE = Object.fromEntries(NODES.map(n => [n.n, n]));
   const ROLES = sea("roles").filter(r => r.code && r.name), ROLE = Object.fromEntries(ROLES.map(r => [r.code, r]));
   const BANDS = sea("bands").filter(b => isDate(b.s) && isDate(b.e)).sort((a, b) => a.s.localeCompare(b.s));
   const PHASES = BANDS.filter(b => ["phase", "crunch", "trip"].includes(b.kind)), OFF = BANDS.filter(b => ["break", "exam"].includes(b.kind));
-  const ANN = read("announcements.js", () => ANNOUNCEMENTS, { d: "date", t: "text" });
-  const WKS = read("week.js", () => WEEKS, { from: "date", goals: "list" });
   const HW = read("homework.js", () => HOMEWORK, { id: "text", t: "text", due: "date" });
   const LNK = read("links.js", () => LINKS, { id: "text", t: "text" }), LINK = Object.fromEntries(LNK.map(l => [l.id, l]));
   const LGROUPS = obj(() => LINK_GROUPS, []).filter(g => g && g.id);
@@ -79,7 +76,6 @@
   const RM = liveD(obj(() => ROADMAP, null)), RS = liveD(obj(() => RESEARCH, null)), BD = liveD(obj(() => BOARD_DATA, null));
   const OUT = read("attributions.js", () => OUTSIDE, { t: "text" });
   const CRED = obj(() => CREDITS, []).filter(c => c && c.t);
-  ANN.forEach((a, i) => { a.id = `${a.d}-${ANN.length - i}`; });
   // Everything with a date, merged once by assets/cal.js: milestones, breaks and exams, homework and data/calendar.js.
   // Today, This week and the Calendar page all read EV, so a date is never listed under two sets of rules.
   const CALLIB = obj(() => GEMSCal, null) || (PROBLEMS.push({ path: "assets/cal.js" }), null);
@@ -100,8 +96,6 @@
   const weekLabel = mon => !HAS ? "" : mon > LAST ? tx("賽季結束", "Season over") : mon >= W1 ? tx(`第 ${diff(W1, mon) / 7 + 1} 週`, `Week ${diff(W1, mon) / 7 + 1}`) : mon === weekOf(KICK) ? tx("開季週", "Kickoff week") : tx("開季前", "Pre-season");
   const phaseOn = d => { const hit = PHASES.find(x => d >= x.s && d <= x.e); return hit && d <= LAST ? L(hit.n) : ""; };
   const shadeOn = d => OFF.find(x => d >= x.s && d <= x.e);
-  const inSeason = mon => HAS && mon >= weekOf(KICK) && mon <= LAST;
-  const weekEntry = mon => WKS.find(w => w.from <= addDays(mon, 6) && (isDate(w.to) ? w.to : addDays(w.from, 6)) >= mon);
   const nextNode = () => NODES.find(n => n.date >= TODAY);
 
   const LANES = {
@@ -194,7 +188,7 @@
   const MORE = [
     ["start", "start.html", "從這裡開始", "Start here"], ["project", "project.html", "題目", "Project"], ["training", "training.html", "訓練", "Training"], ["lab", "lab.html", "Lab", "Lab"], ["runs", "runs.html", "實驗", "Experiments"], ["deliverables", "deliverables.html", "交付物", "Deliverables"],
     ["homework", "homework.html", "作業", "Homework"],
-    ["team", "team.html", "團隊", "Team"], ["guide", "guide.html", "指南", "Guide"]
+    ["team", "team.html", "團隊", "Team"], ["guide", "guide.html", "指南", "Guide"], ["write", "write.html", "更新", "Update"]
   ].map(([k, href, zh, en]) => ({ k, href, zh, en }));
   const SITE = () => tx("GEMS 2027 專案中心", "GEMS 2027 Project Hub");
   function shell() {
@@ -220,14 +214,14 @@
   const problems = () => PROBLEMS.length ? `<div class="wrap"><p class="warn">${tx("有資料沒有載入：", "Some data did not load: ")}${PROBLEMS.map(p => `<code>${esc(p.path || "data/" + p.file)}</code> ${p.n ? tx(`略過 ${p.n} 筆格式不對的`, `${p.n} malformed ${p.n === 1 ? "entry" : "entries"} skipped`) : tx("讀不到", "could not be read")}`).join(tx("；", "; "))}${tx("。格式寫在每個檔案的開頭。", ". Each file starts with the shape of an entry.")}</p></div>` : "";
 
   // ---------- year ribbon ----------
-  function ribbon(filter) {
+  function ribbon() {
     const dates = [...NODES.map(n => n.date), ...PHASES.flatMap(b => [b.s, b.e])].sort();
     if (!dates.length) return "";
     const m0 = utc(dates[0].slice(0, 7) + "-01"), m1 = utc(dates[dates.length - 1].slice(0, 7) + "-01");
     m1.setUTCMonth(m1.getUTCMonth() + 1);
     const R0 = iso(m0), span = diff(R0, iso(m1)), rx = d => (diff(R0, d) / span) * 100, nextN = (nextNode() || {}).n;
     const months = []; for (let x = new Date(m0); x < m1; x.setUTCMonth(x.getUTCMonth() + 1)) months.push(iso(x));
-    const dot = n => `<a class="rb__dot${n.date < TODAY ? " is-past" : ""}${n.n === nextN ? " is-next" : ""}${filter && !filter(n) ? " is-dim" : ""}" href="roadmap.html#${esc(n.n)}" style="left:${rx(n.date)}%;--c:${lane(n).c}" title="${esc(`${nodeWhen(n)} · ${L(n.t)}`)}" aria-label="${esc(`${nodeWhen(n)} ${L(n.t)}`)}"></a>`;
+    const dot = n => `<a class="rb__dot${n.date < TODAY ? " is-past" : ""}${n.n === nextN ? " is-next" : ""}" href="roadmap.html#${esc(n.n)}" style="left:${rx(n.date)}%;--c:${lane(n).c}" title="${esc(`${nodeWhen(n)} · ${L(n.t)}`)}" aria-label="${esc(`${nodeWhen(n)} ${L(n.t)}`)}"></a>`;
     return `<div class="rb"><div class="rb__in" style="min-width:${months.length * 60}px">
       <div class="rb__months">${months.map(m => `<span style="left:${rx(m)}%">${esc(monthShort(m))}</span>`).join("")}</div>
       <div class="rb__bands">${PHASES.map(b => { const w = rx(b.e) - rx(b.s); return `<span class="rb__band${TODAY >= b.s && TODAY <= b.e ? " is-now" : ""}" style="left:${rx(b.s)}%;width:calc(${w}% - 3px)" title="${esc(L(b.n))}">${w > 8 ? esc(L(b.n)) : ""}</span>`; }).join("")}</div>
@@ -239,11 +233,6 @@
   }
 
   // ---------- shared lists ----------
-  const goalsHTML = (w, inSeason) => w && w.goals.some(g => g && g.t)
-    ? `<ul class="list goals">${w.goals.filter(g => g && g.t).map(g => `<li class="${g.done ? "is-done" : ""}">${g.done ? ic("check") : "<i></i>"}<div><p>${esc(L(g.t))}</p><small>${[g.done ? tx("完成", "Done") : "", whoHTML(g.owner), g.link ? linkTo(g.link) : ""].filter(Boolean).join(" · ")}</small></div></li>`).join("")}</ul>`
-    : empty(tx("本週目標未公布。", "This week’s goals are not posted yet.")) + (inSeason ? routine() : "");
-  const routine = () => { const ch = sea("chores").filter(c => c.t); return ch.length ? `<p class="k">${tx("每週固定", "Every week")}</p><ul class="list goals">${ch.map(c => `<li><i></i><div><p>${esc(L(c.t))}</p><small>${[L(c.who), c.min ? `${c.min} ${tx("分鐘", "min")}` : ""].filter(Boolean).map(esc).join(" · ")}</small></div></li>`).join("")}</ul>` : ""; };
-  const TAG = { team: { zh: "全隊", en: "Team" }, schedule: { zh: "時程", en: "Schedule" }, homework: { zh: "作業", en: "Homework" }, system: { zh: "系統", en: "System" }, igem: { zh: "iGEM", en: "iGEM" } };
   const linkRow = (l, full) => {
     const d = full ? linkD(l) : "", a = !l.url ? tx("尚未開放", "Not open yet") : l.access === "team" ? tx("團隊帳號", "Team account") : full ? "" : tx("公開", "Public");
     const main = `<b>${esc(L(l.t))}${l.url ? " ↗" : ""}</b>${d ? `<small>${esc(d)}</small>` : ""}${a ? `<em>${esc(a)}</em>` : ""}`;
@@ -252,11 +241,21 @@
   };
 
   // ================= pages: each is a list of sections, and a section that throws does not take the page down =================
-  const S = { wk: weekOf(TODAY), nf: "all", lg: "all", q: "", dl: "all" };
+  const S = { lg: "all", q: "", dl: "all" };
   const seg = (key, opts) => `<div class="seg">${opts.map(([v, label, c]) => `<button data-set="${key}:${esc(v)}" aria-pressed="${S[key] === v}"${c ? ` style="--c:${c}"` : ""}>${c ? "<i></i>" : ""}${esc(label)}</button>`).join("")}</div>`;
   const P = {};
 
-  // ----- Today: what do I do now -----
+  // ----- Today: what matters now -----
+  // The page follows the season. stage() reads where the team stands from the data (has the season opened, is the
+  // topic fixed, are training days still ahead, is the Wiki freeze near, is anything left), and each stage names the
+  // tiles that lead and the cards under them. A tile or card with nothing to say returns "" and is not drawn.
+  // Everything comes from files loaded before this one, so the page is drawn once and nothing moves afterwards.
+  const ext = k => { try { return window[k] || null; } catch (e) { return null; } };
+  const safeCall = f => { try { return f(); } catch (e) { return null; } };
+  // The pages each expose a small checked API (assets/tasks.js, weekly.js, project.js, training.js, lab.js, …).
+  const sum = k => { const h = ext(k); return h && typeof h.summary === "function" ? safeCall(() => h.summary(TODAY)) : null; };
+  const rows = (k, fn) => { const h = ext(k); const v = h && typeof h[fn] === "function" ? safeCall(() => h[fn]()) : null; return Array.isArray(v) ? v : []; };
+
   // The season as one bar: each phase is a segment, filled up to today.
   const track = (mon, showWeek) => {
     if (!PHASES.length || TODAY < KICK || TODAY > LAST) return "";
@@ -266,109 +265,232 @@
       return `<i style="left:${x(b.s)}%;width:calc(${x(addDays(b.e, 1)) - x(b.s)}% - 3px)" title="${esc(L(b.n))}"><u style="width:${fill}%"></u></i>`; }).join("")}</div>
       <p class="pt__k"><b>${esc(where)}</b><span class="tn">${showWeek ? esc(weekLabel(mon)) + tx(" ／ ", " of ") : ""}${tx(`共 ${total} 週`, showWeek ? total : `${total} weeks`)}</span></p>`;
   };
+
+  // pre: before the first phase. over: the last phase has ended and no milestone is left.
+  // topic: the project is not fixed yet. fixed: it is, and training has not begun (or the first phase is still running).
+  // training: between the first and the last training day. late: crunch has begun or the Wiki freeze is within ten weeks.
+  // work: everything in between.
+  const stage = () => {
+    if (!HAS) return "work";
+    if (TODAY < KICK) return "pre";
+    if (TODAY > (PHASES.length ? PHASES[PHASES.length - 1].e : KICK) && !NODES.some(n => n.date > TODAY)) return "over";
+    const pj = sum("HubProject"), tr = sum("HubTraining"), dv = sum("HubDeliverables");
+    const first = PHASES.filter(b => b.s <= TODAY).length <= 1, crunch = PHASES.some(b => b.kind === "crunch" && b.s <= TODAY);
+    if (pj && pj.status !== "set" && !crunch && (first || pj.days == null || pj.days >= -14)) return "topic";
+    if (tr && tr.total && tr.start && TODAY >= tr.start && TODAY <= tr.end) return "training";
+    if ((tr && tr.total && tr.start && TODAY < tr.start) || first) return "fixed";
+    if (crunch || (dv && dv.freeze && dv.freeze.days <= 70)) return "late";
+    return "work";
+  };
+
   // The next six weeks from the merged list: a repeating event shows its next date only, and ticked homework and
-  // lab shifts are left out.
-  const agenda = () => {
+  // lab shifts are left out. noHw: the homework tile is on the page, so homework is not listed twice.
+  const agenda = noHw => {
     const seen = {}, out = [];
     evIn(TODAY, addDays(TODAY, 42)).forEach(e => {
-      if (!dated(e) || e.src === "shift" || (e.src === "hw" && hwDone[e.key]) || (e.series && seen[e.series])) return;
+      if (!dated(e) || e.src === "shift" || (e.src === "hw" && (noHw || hwDone[e.key])) || (e.series && seen[e.series])) return;
       if (e.series) seen[e.series] = 1;
       out.push({ d: e.d < TODAY ? TODAY : e.d, c: evC(e), t: evT(e), k: evMeta(e), href: evHref(e) });
     });
     return out.sort((a, b) => a.d.localeCompare(b.d)).slice(0, 6);
   };
+  const agRow = e => `<li><time datetime="${e.d}"${diff(TODAY, e.d) <= 3 ? ' class="is-soon"' : ""}><b class="tn">${esc(md(e.d))}</b>${esc(wd(e.d))}</time>
+    <div>${e.href ? `<a href="${esc(e.href)}">${esc(e.t)}</a>` : `<span>${esc(e.t)}</span>`}<small>${e.c ? `<i style="--c:${e.c}"></i>` : ""}${esc(e.k)}</small></div><em>${esc(rel(e.d))}</em></li>`;
   const spark = v => { const m = Math.max(1, ...v); return `<div class="sp" aria-hidden="true">${v.map((n, i) => `<i${i === v.length - 1 ? ' class="is-now"' : ""} style="height:${Math.max(6, (n / m) * 100)}%"></i>`).join("")}</div>`; };
   const stack = parts => `<div class="sb" aria-hidden="true">${parts.filter(p => p[0] > 0).map(([n, c]) => `<i style="flex:${n};background:${c}"></i>`).join("") || "<i></i>"}</div>`;
   const stat = (href, label, big, unit, viz, sub) => `<a class="st" href="${href}"><span class="st__k">${esc(label)}<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${IC.right}</svg></span>
       <p class="st__n"><b class="tn">${esc(big)}</b>${unit ? `<span>${esc(unit)}</span>` : ""}</p>${viz}<small>${esc(sub)}</small></a>`;
-  // The Tasks, Weekly and Project pages each expose a small validated API (assets/tasks.js, weekly.js, project.js).
-  const ext = k => { try { return window[k] || null; } catch (e) { return null; } };
   const nextHTML = post => `<ul class="list goals">${post.next.map(g => `<li class="${g.done ? "is-done" : ""}">${g.done ? ic("check") : "<i></i>"}<div><p>${esc(L(g.t))}</p><small>${[g.done ? tx("完成", "Done") : "", g.owner ? whoHTML(g.owner) : "", g.due ? esc(dueText(g.due, g.done)) : "",
     g.task ? `<a href="${esc(taskHref(g.task))}">${esc(taskName(g.task))}</a>` : "", g.link ? linkTo(g.link) : ""].filter(Boolean).join(" · ")}</small></div></li>`).join("")}</ul>`;
-  const safeCall = f => { try { return f(); } catch (e) { return null; } };
-  const NOT_YET = () => tx("尚未開始記錄", "Not recording yet");
-  const byWeek = (rows, weeks) => weeks.slice(-8).map(w => rows.filter(r => r.wk === w).length);
-  const boards = () => {
-    const out = [];
-    const PJ = ext("HubProject"), pj = PJ && safeCall(() => PJ.summary(TODAY));
-    if (pj) {
-      if (pj.status === "set" && L(pj.name)) out.push(stat("project.html", tx("題目", "Project"), pj.counts.open, tx("個未解", pj.counts.open === 1 ? "open question" : "open questions"), stack([[pj.counts.unknowns - pj.counts.open, "var(--green)"], [pj.counts.open, "var(--tile2)"]]), L(pj.name)));
-      else if (pj.days != null && pj.days >= 0) out.push(stat("project.html", tx("題目", "Project"), pj.days, tx("天後定題", pj.days === 1 ? "day to the decision" : "days to the decision"), stack([]), `${md(pj.decide)} ${tx("定題", "topic fixed")}`));
-      else out.push(stat("project.html", tx("題目", "Project"), "–", "", stack([]), tx("選題中", "Choosing a topic")));
-    }
-    const TK = ext("HubTasks"), tk = TK && safeCall(() => TK.summary(TODAY));
-    if (tk && tk.total) out.push(stat("tasks.html", tx("任務", "Tasks"), tk.open, tx("個空位", tk.open === 1 ? "open seat" : "open seats"), stack([[tk.by.done, "var(--green)"], [tk.by.doing, "var(--blue)"], [tk.by.stuck, "var(--red)"], [tk.by.todo, "var(--tile2)"]]),
-      [`${tk.total} ${tx("項任務", "tasks")}`, tk.by.stuck ? `${tx("卡住", "Stuck")} ${tk.by.stuck}` : "", tk.late ? `${tx("逾期", "Overdue")} ${tk.late}` : ""].filter(Boolean).join(" · ")));
-    else if (TK) out.push(stat("tasks.html", tx("任務", "Tasks"), "–", "", stack([]), tx("1/30 公布", "Published on 30 Jan")));
-    if (RM && Array.isArray(RM.tasks) && RM.tasks.length) {
-      const now = RM.mock && isDate(RM.asof) ? RM.asof : TODAY, n = st => RM.tasks.filter(t => t.st === st).length, late = RM.tasks.filter(t => t.st !== "done" && isDate(t.e) && t.e < now).length;
-      out.push(stat("roadmap.html", "Roadmap", n("done"), `/ ${RM.tasks.length}`, stack([[n("done"), "var(--green)"], [n("doing"), "var(--blue)"], [n("stuck"), "var(--red)"], [n("todo"), "var(--tile2)"]]),
-        [`${tx("進行中", "In progress")} ${n("doing")}`, n("stuck") ? `${tx("卡住", "Stuck")} ${n("stuck")}` : "", late ? `${tx("逾期", "Overdue")} ${late}` : ""].filter(Boolean).join(" · ")));
-    } else out.push(stat("roadmap.html", "Roadmap", "–", "", stack([]), NOT_YET()));
-    if (RS && Array.isArray(RS.cards) && RS.cards.length) {
-      const weeks = [...new Set(RS.cards.map(c => c.wk))].sort(), v = byWeek(RS.cards, weeks), open = (RS.rqs || []).filter(q => q.st !== "answered").length;
-      out.push(stat("research.html", "Research", RS.cards.length, tx("份來源", "sources"), spark(v), `${tx("本週", "This week")} +${v[v.length - 1]} · ${open} ${tx("題進行中", "open questions")}`));
-    } else out.push(stat("research.html", "Research", "–", "", stack([]), NOT_YET()));
-    if (BD && Array.isArray(BD.entries) && BD.entries.length) {
-      const weeks = [...new Set(BD.entries.map(e => e.wk))].sort(), v = byWeek(BD.entries, weeks);
-      const aw = [...new Set((BD.att || []).map(a => a.wk))].sort().pop(), att = (BD.att || []).filter(a => a.wk === aw), rate = att.length ? Math.round((att.filter(a => a.s === "P" || a.s === "L").length / att.length) * 100) : null;
-      out.push(stat("attributions.html", tx("貢獻與出席", "Growth"), rate == null ? v[v.length - 1] : rate, rate == null ? tx("筆", "entries") : tx("% 出席", "% present"), spark(v), `${tx("本週", "This week")} ${v[v.length - 1]} ${tx("筆紀錄", "entries")}`));
-    } else out.push(stat("attributions.html", tx("貢獻與出席", "Growth"), "–", "", stack([]), NOT_YET()));
-    if (ROS.length) {
-      out.push(stat("team.html#roster", tx("隊員", "Members"), ROS.length, tx("人", ""), `<div class="dots" aria-hidden="true">${ROS.map(() => "<i></i>").join("")}</div>`, tx("名單", "The roster")));
-    }
+  const byWeek = (list, weeks) => weeks.slice(-8).map(w => list.filter(r => r.wk === w).length);
+  const ST4 = [["done", "var(--green)"], ["doing", "var(--blue)"], ["stuck", "var(--red)"], ["todo", "var(--tile2)"]];
+  const plural = (n, one, many) => (n === 1 ? one : many);
+  const pct = r => Math.round(r * 100);
+
+  // ---- the dark tile: one number to watch ----
+  const darkTile = (title, days, h3, sub, extra, foot) => tile(title, "", `<p class="next__n">${days === 0 ? `<b>${tx("今天", "Today")}</b>` : `<b class="tn">${days}</b><span>${tx("天後", plural(days, "day", "days"))}</span>`}</p>
+    <h3>${esc(h3)}</h3><p class="next__d">${esc(sub)}</p>${extra || ""}${foot || ""}`, "tile--dark next o2");
+  const nodeTile = () => { const next = nextNode(); if (!next) return "";
+    return darkTile(tx("下一個里程碑", "Next milestone"), diff(TODAY, next.date), L(next.t), `${nodeWhen(next)} · ${L(lane(next))}`,
+      L(next.pass) ? `<p class="next__pass"><span>${tx("通過條件", "To pass")}</span>${esc(L(next.pass))}</p>` : "", more("roadmap.html#milestones", tx("全部里程碑", "All milestones"))); };
+  const decideTile = () => { const pj = sum("HubProject"); if (!pj || pj.status === "set" || pj.days == null || pj.days < 0) return "";
+    return darkTile(tx("題目", "Project"), pj.days, tx("定題", "The topic is fixed"), mdw(pj.decide),
+      pj.counts.candidates ? `<p class="next__pass"><span>${tx("候選題目", "Candidates")}</span>${tx(`還有 ${pj.counts.candidates} 個`, `${pj.counts.candidates} still in`)}</p>` : "", more("project.html", tx("題目", "Project"))); };
+  const trainTile = () => { const tr = sum("HubTraining"); if (!tr || !tr.total) return "";
+    const pick = [tr.next && Object.assign({ k: "day" }, tr.next), tr.nextAssess && Object.assign({ k: "assess" }, tr.nextAssess)].filter(Boolean).sort((a, b) => a.date.localeCompare(b.date))[0]; if (!pick) return "";
+    const m = rows("HubTraining", "modules").find(x => x.id === pick.id) || {}, prep = (m.prep || []).filter(p => p && L(p.t)).slice(0, 4), lb = sum("HubLab");
+    return darkTile(pick.k === "day" ? tx("下一堂訓練", "Next training") : tx("下一次評量", "Next assessment"), diff(TODAY, pick.date), L(pick.t), mdw(pick.date),
+      (prep.length ? `<ul class="list">${prep.map(p => `<li>${p.url ? `<a href="${esc(p.url)}"${/^https?:/.test(p.url) ? EXT : ""}>${esc(L(p.t))}${/^https?:/.test(p.url) ? " ↗" : ""}</a>` : `<span>${esc(L(p.t))}</span>`}</li>`).join("")}</ul>` : "")
+      + (pick.k === "assess" && L(m.pass) ? `<p class="next__pass"><span>${tx("怎麼評量", "How it is assessed")}</span>${esc(L(m.pass))}</p>` : ""),
+      `<p class="next__more">${more(`training.html#${pick.id}`, tx("訓練", "Training"))}${lb && lb.rules ? more("lab.html", tx(`Lab 守則 ${lb.rules} 條`, `${lb.rules} lab ${plural(lb.rules, "rule", "rules")}`)) : ""}</p>`); };
+  const freezeTile = () => { const dv = sum("HubDeliverables"), fz = dv && dv.freeze; if (!fz || fz.days < 0) return "";
+    const left = dv.total - (dv.done || 0);
+    return darkTile("Wiki freeze", fz.days, L(fz.t), L(fz.when) || mdw(fz.date),
+      dv.total ? `<p class="next__pass"><span>${tx("交付物", "Deliverables")}</span>${left ? tx(`還有 ${left} 項沒完成，共 ${dv.total} 項`, `${left} of ${dv.total} still open`) : tx(`${dv.total} 項都完成了`, `All ${dv.total} done`)}${dv.late ? tx(` · 逾期 ${dv.late}`, ` · ${dv.late} overdue`) : ""}</p>` : "",
+      more("deliverables.html", tx("交付物", "Deliverables"))); };
+
+  // ---- the tiles that lead ----
+  const researchTile = () => { if (!RS || !Array.isArray(RS.cards)) return "";
+    const qs = (Array.isArray(RS.rqs) ? RS.rqs : []).filter(q => q && q.st !== "answered" && q.st !== "closed" && L(q.q)), cards = RS.cards.filter(c => c && isDate(c.wk)); if (!qs.length && !cards.length) return "";
+    const wk = cards.map(c => c.wk).sort().pop(), n = cards.filter(c => c.wk === wk).length;
+    return tile("Research", more("research.html", cards.length ? tx(`${cards.length} 份來源`, `${cards.length} ${plural(cards.length, "source", "sources")}`) : "Research"),
+      (qs.length ? `<ul class="list">${qs.slice(0, 3).map(q => { const c = cards.filter(x => x.rq === q.id).length; return `<li><p><b>${esc(L(q.q))}</b></p><small>${esc(q.id)}${c ? ` · ${tx(`${c} 份來源`, `${c} ${plural(c, "source", "sources")}`)}` : tx(" · 還沒有來源", " · no source yet")}</small></li>`; }).join("")}</ul>` : "")
+      + (n ? `<p class="note">${tx(`${md(wk)} 那一週新增 ${n} 份`, `${n} added in the week of ${md(wk)}`)}${qs.length > 3 ? tx(` · 共 ${qs.length} 題進行中`, ` · ${qs.length} questions open`) : ""}</p>` : ""), "o3"); };
+  const hwLiveList = () => HW.filter(h => hwLive(h) && !hwDone[h.id]).sort((a, b) => a.due.localeCompare(b.due));
+  const hwTile = () => { const live = hwLiveList(); if (!live.length) return "";
+    return tile(tx("作業", "Homework"), more("homework.html", tx(`${live.length} 份還沒截止`, `${live.length} not yet due`)),
+      `<ul class="list ag">${live.slice(0, 3).map(h => agRow({ d: h.due, t: L(h.t), k: [h.optional ? tx("選做", "optional") : "", dueText(h.due)].filter(Boolean).join(" · "), href: `homework.html#${h.id}` })).join("")}</ul>`, "o3"); };
+  const projectTile = () => { const pj = sum("HubProject"); if (!pj || pj.status !== "set" || !L(pj.name)) return "";
+    return tile(tx("題目", "Project"), more("project.html", pj.counts.open ? tx(`${pj.counts.open} 個未解`, `${pj.counts.open} open ${plural(pj.counts.open, "question", "questions")}`) : tx("題目", "Project")),
+      `<h3 class="lead__h">${esc(L(pj.name))}</h3>${L(pj.line) ? `<p class="lead__p">${esc(L(pj.line))}</p>` : ""}`, "o3"); };
+  const tasksTile = () => { const tk = sum("HubTasks"); if (!tk || !tk.total) return "";
+    const open = rows("HubTasks", "list").filter(t => t.st !== "done" && t.open > 0).sort((a, b) => (a.due || "9").localeCompare(b.due || "9") || a.id.localeCompare(b.id));
+    const line = [tx(`${tk.total} 項任務`, `${tk.total} ${plural(tk.total, "task", "tasks")}`), tk.by.stuck ? `${tx("卡住", "Stuck")} ${tk.by.stuck}` : "", tk.late ? `${tx("逾期", "Overdue")} ${tk.late}` : ""].filter(Boolean).join(" · ");
+    return tile(open.length ? tx("需要人的任務", "Tasks that need people") : tx("任務", "Tasks"), more("tasks.html", tk.open ? tx(`${tk.open} 個空位`, `${tk.open} open ${plural(tk.open, "seat", "seats")}`) : tx("任務", "Tasks")),
+      `${stack(ST4.map(([k, c]) => [tk.by[k], c]))}<p class="lead__k">${esc(line)}</p>`
+      + (open.length ? `<ul class="list">${open.slice(0, 3).map(t => `<li><p><a href="tasks.html#${esc(t.id)}"><b>${esc(L(t.t))}</b></a></p><small>${[tx(`${t.open} 個空位`, `${t.open} open ${plural(t.open, "seat", "seats")}`), t.due ? dueText(t.due) : ""].filter(Boolean).map(esc).join(" · ")}</small></li>`).join("")}</ul>` : ""), "o3"); };
+  const startTile = () => { const H = ext("HubStart"), p = H && safeCall(() => H.progress()); if (!p || !p.total || p.done >= p.total || !p.next) return "";
+    return tile(tx("從這裡開始", "Start here"), more("start.html", `${p.done} / ${p.total}`), `<ul class="list goals"><li><i></i><div><p>${esc(L(p.next.t))}</p>${L(p.next.d) ? `<small>${esc(L(p.next.d))}</small>` : ""}</div></li></ul>`, "o3"); };
+  const passTile = () => { const ms = rows("HubTraining", "modules").filter(m => m && m.of > 0); if (!ms.length) return "";
+    return tile(tx("通過人數", "Passed so far"), more("training.html", tx("訓練", "Training")),
+      `<ul class="pb">${ms.slice(0, 8).map(m => `<li><a href="training.html#${esc(m.id)}">${esc(L(m.t))}</a><span class="tn">${m.n} / ${m.of}</span><i aria-hidden="true"><u style="width:${Math.min(100, (m.n / m.of) * 100)}%"></u></i></li>`).join("")}</ul>`, "o3"); };
+  const RSTAGE = [["design", "設計", "Design"], ["ordered", "已下單", "Ordered"], ["arrived", "已到貨", "Arrived"], ["built", "已組裝", "Built"], ["verified", "已確認", "Verified"], ["tested", "已測試", "Tested"]];
+  const runsTile = () => { const rn = sum("HubRuns"); if (!rn || rn.empty) return "";
+    const a = weekOf(TODAY), b = addDays(a, 6), wk = rows("HubRuns", "runs").filter(r => r.d >= a && r.d <= b).length;
+    return tile(tx("實驗", "Experiments"), more("runs.html", tx(`這週 ${wk} 次`, `${wk} this week`)),
+      (rn.constructs ? `<ol class="stg">${RSTAGE.map(([k, zh, en]) => `<li${rn.byStage[k] ? "" : ' class="is-0"'}><b class="tn">${rn.byStage[k] || 0}</b><span>${esc(tx(zh, en))}</span></li>`).join("")}</ol>` : "")
+      + (rn.runs ? `<p class="lead__k">${[tx(`累計 ${rn.runs} 次實驗`, `${rn.runs} ${plural(rn.runs, "run", "runs")} so far`), rn.rate != null ? tx(`${pct(rn.rate)}% 成功`, `${pct(rn.rate)}% worked`) : "", rn.last ? tx(`最近一次 ${md(rn.last)}`, `last on ${md(rn.last)}`) : ""].filter(Boolean).map(esc).join(" · ")}</p>` : ""), "o3"); };
+  const delivTile = () => { const dv = sum("HubDeliverables"); if (!dv || dv.empty || !dv.total) return "";
+    const goal = new Set(dv.groups.filter(g => g.goal).map(g => g.id));
+    const todo = rows("HubDeliverables", "items").filter(x => goal.has(x.group) && x.st !== "done" && x.due).sort((a, b) => a.due.localeCompare(b.due) || a.id.localeCompare(b.id));
+    return tile(tx("交付物", "Deliverables"), more("deliverables.html", `${dv.done || 0} / ${dv.total} ${tx("完成", "done")}`),
+      stack(ST4.map(([k, c]) => [dv[k], c])) + (todo.length ? `<ul class="list">${todo.slice(0, 3).map(x => `<li><p><a href="deliverables.html#${esc(x.id)}"><b>${esc(L(x.t))}</b></a></p><small>${esc(dueText(x.due))}</small></li>`).join("")}</ul>` : ""), "o3"); };
+
+  // ---- the cards: one number each ----
+  const CARD = {
+    project() { const pj = sum("HubProject"); if (!pj) return "";
+      if (pj.status === "set" && L(pj.name) && pj.counts.unknowns) return stat("project.html", tx("題目", "Project"), pj.counts.open, tx("個未解", plural(pj.counts.open, "open question", "open questions")), stack([[pj.counts.unknowns - pj.counts.open, "var(--green)"], [pj.counts.open, "var(--tile2)"]]), L(pj.name));
+      if (pj.status !== "set" && pj.counts.candidates) return stat("project.html", tx("題目", "Project"), pj.counts.candidates, tx("個候選題目", plural(pj.counts.candidates, "candidate", "candidates")), stack([]), pj.decide ? tx(`${md(pj.decide)} 定題`, `Fixed on ${md(pj.decide)}`) : tx("選題中", "Choosing a topic"));
+      return ""; },
+    tasks() { const tk = sum("HubTasks"); if (!tk || !tk.total) return "";
+      return stat("tasks.html", tx("任務", "Tasks"), tk.open, tx("個空位", plural(tk.open, "open seat", "open seats")), stack(ST4.map(([k, c]) => [tk.by[k], c])),
+        [tx(`${tk.total} 項任務`, `${tk.total} ${plural(tk.total, "task", "tasks")}`), tk.by.stuck ? `${tx("卡住", "Stuck")} ${tk.by.stuck}` : "", tk.late ? `${tx("逾期", "Overdue")} ${tk.late}` : ""].filter(Boolean).join(" · ")); },
+    roadmap() { if (!RM || !Array.isArray(RM.tasks) || !RM.tasks.length) return "";
+      const rt = RM.tasks.filter(t => t && t.st), now = RM.mock && isDate(RM.asof) ? RM.asof : TODAY, n = st => rt.filter(t => t.st === st).length, late = rt.filter(t => t.st !== "done" && isDate(t.e) && t.e < now).length;
+      if (!(n("done") + n("doing") + n("stuck") + late)) return "";   // nothing has started: no news
+      return stat("roadmap.html", "Roadmap", n("done"), `/ ${rt.length}`, stack(ST4.map(([k, c]) => [n(k), c])),
+        [`${tx("進行中", "In progress")} ${n("doing")}`, n("stuck") ? `${tx("卡住", "Stuck")} ${n("stuck")}` : "", late ? `${tx("逾期", "Overdue")} ${late}` : ""].filter(Boolean).join(" · ")); },
+    research() { const cards = RS && Array.isArray(RS.cards) ? RS.cards.filter(c => c && isDate(c.wk)) : []; if (!cards.length) return "";
+      const weeks = [...new Set(cards.map(c => c.wk))].sort(), v = byWeek(cards, weeks), open = (Array.isArray(RS.rqs) ? RS.rqs : []).filter(q => q && q.st !== "answered").length;
+      return stat("research.html", "Research", cards.length, tx("份來源", plural(cards.length, "source", "sources")), spark(v), `${tx("最近一週", "Latest week")} +${v[v.length - 1]} · ${open} ${tx("題進行中", plural(open, "open question", "open questions"))}`); },
+    growth() { const es = BD && Array.isArray(BD.entries) ? BD.entries.filter(e => e && isDate(e.wk)) : []; if (!es.length) return "";
+      const weeks = [...new Set(es.map(e => e.wk))].sort(), v = byWeek(es, weeks), at = (Array.isArray(BD.att) ? BD.att : []).filter(a => a && a.wk);
+      const aw = [...new Set(at.map(a => a.wk))].sort().pop(), att = at.filter(a => a.wk === aw), rate = att.length ? Math.round((att.filter(a => a.s === "P" || a.s === "L").length / att.length) * 100) : null;
+      return stat("attributions.html", tx("貢獻與出席", "Growth"), rate == null ? v[v.length - 1] : rate, rate == null ? tx("筆", "entries") : tx("% 出席", "% present"), spark(v), `${tx("最近一週", "Latest week")} ${v[v.length - 1]} ${tx("筆紀錄", "entries")}`); },
+    training() { const tr = sum("HubTraining"); if (!tr || !tr.total || !tr.people) return "";
+      const all = tr.total * tr.people;
+      return stat("training.html", tx("訓練", "Training"), tr.passes, tx("人次通過", plural(tr.passes, "pass", "passes")), stack([[tr.passes, "var(--green)"], [Math.max(0, all - tr.passes), "var(--tile2)"]]),
+        [tx(`${tr.total} 個單元`, `${tr.total} ${plural(tr.total, "module", "modules")}`), tr.all != null ? tx(`${tr.all} 人全部通過`, `${tr.all} passed all`) : ""].filter(Boolean).join(" · ")); },
+    lab() { const lb = sum("HubLab"); if (!lb || lb.empty || !lb.waiting) return "";
+      return stat("lab.html#orders", "Lab", lb.waiting, tx("筆訂單在路上", plural(lb.waiting, "order on the way", "orders on the way")), stack([[lb.orders.arrived, "var(--green)"], [lb.orders.shipped + lb.orders.ordered, "var(--blue)"], [lb.orders.asked, "var(--tile2)"]]),
+        lb.late ? tx(`${lb.late} 筆過了需要的日期`, `${lb.late} past the day needed`) : tx(`${lb.orders.arrived} 筆已到貨`, `${lb.orders.arrived} arrived`)); },
+    runs() { const rn = sum("HubRuns"); if (!rn || rn.empty || !rn.runs) return "";
+      return stat("runs.html", tx("實驗", "Experiments"), rn.runs, tx("次實驗", plural(rn.runs, "run", "runs")), stack([[rn.byOut.worked, "var(--green)"], [rn.byOut.partly, "var(--amber)"], [rn.byOut.failed, "var(--red)"], [rn.byOut.pending, "var(--tile2)"]]),
+        [rn.rate != null ? tx(`${pct(rn.rate)}% 成功`, `${pct(rn.rate)}% worked`) : "", rn.last ? tx(`最近一次 ${md(rn.last)}`, `last on ${md(rn.last)}`) : ""].filter(Boolean).join(" · ")); },
+    tasksDone() { const tk = sum("HubTasks"); if (!tk || !tk.total) return "";
+      return stat("tasks.html", tx("任務", "Tasks"), tk.by.done, `/ ${tk.total} ${tx("完成", "done")}`, stack(ST4.map(([k, c]) => [tk.by[k], c])), tk.total - tk.by.done ? tx(`${tk.total - tk.by.done} 項沒做完`, `${tk.total - tk.by.done} not finished`) : tx("全部完成", "All done")); },
+    delivDone() { const dv = sum("HubDeliverables"); if (!dv || dv.empty || !dv.total) return "";
+      return stat("deliverables.html", tx("交付物", "Deliverables"), dv.done || 0, `/ ${dv.total} ${tx("完成", "done")}`, stack(ST4.map(([k, c]) => [dv[k], c])), dv.total - (dv.done || 0) ? tx(`${dv.total - (dv.done || 0)} 項沒完成`, `${dv.total - (dv.done || 0)} not finished`) : tx("全部完成", "All done")); },
+    deliverables() { const dv = sum("HubDeliverables"); if (!dv || dv.empty || !dv.total) return "";
+      const left = dv.total - (dv.done || 0);
+      return stat("deliverables.html", tx("交付物", "Deliverables"), left, tx("項沒完成", "still open"), stack(ST4.map(([k, c]) => [dv[k], c])),
+        [tx(`共 ${dv.total} 項`, `of ${dv.total}`), dv.late ? `${tx("逾期", "Overdue")} ${dv.late}` : "", dv.next ? `${tx("下一項", "Next")} ${md(dv.next.due)}` : ""].filter(Boolean).join(" · ")); }
+  };
+  // What each stage puts forward. dark: the first that has something to say. lead: every one that does.
+  // cards: the first three that do (all of them once the season is over). A tile that leads is not repeated as a card.
+  const PLAN = {
+    pre: { dark: [nodeTile], lead: [startTile, hwTile], cards: ["project", "research", "roadmap"] },
+    topic: { dark: [decideTile, nodeTile], lead: [researchTile, hwTile, startTile], cards: ["project", "growth", "roadmap"] },
+    fixed: { dark: [trainTile, nodeTile], lead: [projectTile, tasksTile, startTile], cards: ["training", "research", "roadmap", "growth"] },
+    training: { dark: [trainTile, nodeTile], lead: [passTile, tasksTile], cards: ["project", "lab", "research", "roadmap", "growth"] },
+    work: { dark: [nodeTile], lead: [tasksTile, runsTile], cards: ["roadmap", "deliverables", "lab", "research", "growth", "project"] },
+    late: { dark: [freezeTile, nodeTile], lead: [delivTile, runsTile, tasksTile], cards: ["roadmap", "research", "growth", "lab"] },
+    over: { dark: [], lead: [], cards: ["tasksDone", "runs", "delivDone", "roadmap", "research", "growth"] }
+  };
+  const firstOf = fns => { for (const f of fns) { const h = safeCall(f); if (h) return h; } return ""; };
+
+  // ---- mine: one row for the member this device is set to ----
+  const mineRow = () => { const M = ext("HubMe"); if (!M || typeof M.who !== "function") return "";
+    const n = safeCall(() => M.who());
+    if (!n) return `<p class="mine"><a href="me.html">${tx("選名字", "Pick your name")} →</a></p>`;
+    const k = n.toLowerCase(), TK = ext("HubTasks"), mineT = ((TK && safeCall(() => TK.forPerson(n))) || []).filter(t => t.st !== "done");
+    const due = mineT.map(t => t.due).filter(Boolean).sort()[0], sh = EV.find(e => e.src === "shift" && e.d >= TODAY && (e.who || []).some(w => String(w).toLowerCase() === k));
+    const bits = [mineT.length ? tx(`${mineT.length} 項任務`, `${mineT.length} ${plural(mineT.length, "task", "tasks")}`) : tx("沒有進行中的任務", "No open task"), due ? dueText(due) : "", sh ? `${tx("值班", "Shift")} ${md(sh.d)} ${sh.s}` : ""].filter(Boolean);
+    return `<p class="mine"><a href="me.html"><b>${esc(n)}</b>${bits.map(b => `<span>${esc(b)}</span>`).join("")}<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${IC.right}</svg></a></p>`; };
+
+  // ---- instructors: what has gone stale. index.html?staff switches it on for this device, ?staff=0 or the button off.
+  // It reads nothing a student cannot open; it is only out of their way.
+  if (QS.has("staff")) store.set("gems27.staff", QS.get("staff") === "0" ? "" : "1");
+  let STAFF = QS.has("staff") ? QS.get("staff") !== "0" : store.get("gems27.staff") === "1";
+  const old = d => isDate(d) && diff(d, TODAY) > 14;
+  const staleList = () => {
+    const out = [], add = (t, href) => out.push({ t, href });
+    const season = HAS && TODAY >= KICK && TODAY <= LAST;
+    const WK = ext("HubWeekly"), st = WK && safeCall(() => WK.stale(TODAY)), lastSat = addDays(weekOf(TODAY), -1);
+    if (st) add(tx(`${md(lastSat)} 那一週還沒有週報（最新的一篇是 ${md(st.week)}）`, `No weekly post for the week of ${md(lastSat)} (the newest is ${md(st.week)})`), "weekly.html");
+    else if (WK && season && !safeCall(() => WK.latest())) add(tx("還沒有任何週報", "No weekly post yet"), "weekly.html");
+    // a link with no address whose own description names a day that has passed ("11/29 前開放")
+    LNK.filter(l => !l.url).forEach(l => { const m = /(\d{1,2})\/(\d{1,2})/.exec(both(l.d)); if (!m || !HAS) return;
+      const y = +KICK.slice(0, 4), mm = String(m[1]).padStart(2, "0"), dd = String(m[2]).padStart(2, "0"), d = `${+m[1] >= +KICK.slice(5, 7) ? y : y + 1}-${mm}-${dd}`;
+      if (isDate(d) && d < TODAY) add(tx(`連結「${L(l.t)}」還沒有網址，說明寫的是 ${md(d)}`, `Link "${L(l.t)}" has no address; its note says ${md(d)}`), `links.html#${l.id}`); });
+    if (season && HW.length && !HW.some(hwLive)) { const h = HW.slice().sort((a, b) => b.due.localeCompare(a.due))[0]; add(tx(`作業都過期了，最後一份 ${md(h.due)} 截止`, `Every homework is past due; the last was due ${md(h.due)}`), "homework.html"); }
+    const pj = sum("HubProject"); if (pj && pj.status !== "set" && pj.days != null && pj.days < 0) add(tx(`定題日 ${md(pj.decide)} 過了，題目頁還是「選題中」`, `The decision day ${md(pj.decide)} has passed and Project still says "choosing"`), "project.html");
+    // hand-edited files that hold something, and the three weekly boards
+    const tk = sum("HubTasks"), tr = sum("HubTraining"), lb = sum("HubLab"), dv = sum("HubDeliverables"), rn = sum("HubRuns");
+    [["tasks.js", tk && tk.total && tk.asof, "tasks.html"], ["project.js", pj && pj.status === "set" && pj.asof, "project.html"], ["training.js", tr && tr.total && TODAY <= (tr.end || "") && tr.asof, "training.html"],
+      ["lab.js", lb && !lb.empty && lb.waiting && lb.asof, "lab.html"], ["deliverables.js", dv && !dv.empty && dv.total > (dv.done || 0) && dv.asof, "deliverables.html"], ["runs.js", rn && !rn.empty && rn.asof, "runs.html"],
+      ["roadmap.js", season && RM && RM.asof, "roadmap.html"], ["research.js", season && RS && RS.asof, "research.html"], ["board-data.js", season && BD && typeof BD.updated === "string" && BD.updated.slice(0, 10), "attributions.html"]]
+      .forEach(([f, d, href]) => { if (old(d)) add(tx(`data/${f} 停在 ${md(d)}，${diff(d, TODAY)} 天沒更新`, `data/${f} is as of ${md(d)}, ${diff(d, TODAY)} days ago`), href); });
+    const seen = {}; EV.forEach(e => { if (e.src !== "rep" || !e.tentative || e.d < TODAY || e.d > addDays(TODAY, 14) || seen[e.series]) return; seen[e.series] = 1;
+      add(tx(`${md(e.d)} 的「${evT(e)}」還標暫定`, `"${evT(e)}" on ${md(e.d)} is still provisional`), evHref(e)); });
     return out;
   };
+  const staffTile = () => { if (!STAFF) return ""; const list = safeCall(staleList) || [];
+    return `<article class="tile stf"><header class="th"><h2>${tx("老師：該更新的", "Instructors: to update")}</h2><button class="more" data-staffx>${tx("隱藏", "Hide")}</button></header>
+      ${list.length ? `<ul class="list goals">${list.map(x => `<li><i></i><div><p><a href="${esc(x.href)}">${esc(x.t)}</a></p></div></li>`).join("")}</ul>` : empty(tx("沒有過期的資料。", "Nothing is stale."))}</article>`; };
+
   P.home = [() => {
-    const mon = weekOf(TODAY), WK = ext("HubWeekly"), cur = WK && !WK.stale(TODAY) ? WK.current(TODAY) : null, w = cur && cur.theme ? cur : null, toKick = HAS ? diff(TODAY, KICK) : 0;
-    const h1 = toKick > 0 ? tx(`距開季還有 <b class="tn">${toKick}</b> 天`, `<b class="tn">${toKick}</b> ${toKick === 1 ? "day" : "days"} to kickoff`)
-      : HAS && TODAY > LAST ? tx("這一季結束了", "The season is over") : esc((w && L(w.theme)) || weekLabel(mon) || tx("今天", "Today"));
-    return head([longDate(TODAY)], h1, w && L(w.note) ? esc(L(w.note)) : toKick > 0 ? tx(`${mdw(KICK)} 開季。`, `The season opens on ${mdw(KICK)}.`) : "", track(mon, !!(w && L(w.theme))));
+    const mon = weekOf(TODAY), sg = stage(), WK = ext("HubWeekly"), cur = WK && !WK.stale(TODAY) ? WK.current(TODAY) : null, w = cur && cur.theme ? cur : null, toKick = HAS ? diff(TODAY, KICK) : 0;
+    const lastN = NODES[NODES.length - 1];
+    const h1 = sg === "pre" ? tx(`距開季還有 <b class="tn">${toKick}</b> 天`, `<b class="tn">${toKick}</b> ${plural(toKick, "day", "days")} to kickoff`)
+      : sg === "over" ? tx("這一季結束了", "The season is over") : esc((w && L(w.theme)) || weekLabel(mon) || tx("今天", "Today"));
+    const lede = sg === "pre" ? tx(`${mdw(KICK)} 開季。`, `The season opens on ${mdw(KICK)}.`) : sg === "over" ? (lastN ? esc(`${md(lastN.date)} · ${L(lastN.t)}`) : "") : w && L(w.note) ? esc(L(w.note)) : "";
+    return head([longDate(TODAY)], h1, lede, mineRow() + track(mon, !!(w && L(w.theme))));
   }, () => {
-    const next = nextNode(), days = next ? diff(TODAY, next.date) : 0, ag = agenda();
+    const sg = stage(), plan = PLAN[sg] || PLAN.work, over = sg === "over";
     const WK = ext("HubWeekly"), sat = WK ? WK.week(TODAY) : addDays(weekOf(TODAY), 6), stale = WK && WK.stale(TODAY), post = WK && !stale ? WK.current(TODAY) : null, last = WK && WK.latest();
-    const gs = post ? post.next : [], nDone = gs.filter(g => g.done).length, w = post;
+    const gs = post ? post.next : [], nDone = gs.filter(g => g.done).length;
     const news = WK ? WK.notices(TODAY).slice(0, 3) : [];
-    const goals = tile(`${tx("本週要做的", "To do this week")} · ${md(addDays(sat, -6))} – ${md(sat)}`, more(post ? `weekly.html#${post.week}` : "weekly.html", gs.length ? `${nDone} / ${gs.length} ${tx("完成", "done")}` : tx("週報", "Weekly")),
-      gs.length ? nextHTML(post) : empty(post ? tx("這週沒有要交的事。", "Nothing to hand in this week.") : tx("這週的週報還沒發。", "This week’s post is not up yet.")) + (!post && last ? `<p class="note"><a href="weekly.html#${last.week}">${tx(`上一篇：${md(last.week)} 那一週`, `Last post: week of ${md(last.week)}`)} →</a></p>` : ""));
-    const agT = tile(tx("接下來", "Coming up"), more("calendar.html", tx("行事曆", "Calendar")), ag.length ? `<ul class="list ag">${ag.map(e => `<li><time datetime="${e.d}"${diff(TODAY, e.d) <= 3 ? ' class="is-soon"' : ""}><b class="tn">${esc(md(e.d))}</b>${esc(wd(e.d))}</time>
-          <div>${e.href ? `<a href="${e.href}">${esc(e.t)}</a>` : `<span>${esc(e.t)}</span>`}<small><i style="--c:${e.c}"></i>${esc(e.k)}</small></div><em>${esc(rel(e.d))}</em></li>`).join("")}</ul>` : empty(tx("六週內沒有排定的日期。", "Nothing is scheduled in the next six weeks.")));
-    const nextT = tile(tx("下一個里程碑", "Next milestone"), "", next ? `<p class="next__n">${days === 0 ? `<b>${tx("今天", "Today")}</b>` : `<b class="tn">${days}</b><span>${tx("天後", days === 1 ? "day" : "days")}</span>`}</p>
-          <h3>${esc(L(next.t))}</h3><p class="next__d">${esc(nodeWhen(next))} · ${esc(L(lane(next)))}</p>
-          ${L(next.pass) ? `<p class="next__pass"><span>${tx("通過條件", "To pass")}</span>${esc(L(next.pass))}</p>` : ""}
-          ${more("roadmap.html#milestones", tx("全部里程碑", "All milestones"))}` : "", "tile--dark next");
-    const newsT = tile(tx("公告", "News"), more("weekly.html#pinned", tx("全部", "All")), news.length ? `<ul class="list list--date">${news.map(a => `<li><time datetime="${a.d}">${esc(md(a.d))}</time><a href="${a.to ? esc(a.to) : `weekly.html#${a.week}`}">${esc(L(a.t))}</a></li>`).join("")}</ul>` : empty(tx("還沒有公告。", "No news yet.")));
-    // Two stacked columns: on a phone they read goals, coming up, next milestone, news.
-    const over = HAS && TODAY > LAST;
-    return sec(`<div class="cols"><div>${over && !w ? "" : goals}${agT}</div><div>${next ? nextT : ""}${newsT}</div></div>`, "sec--first");
+    const goals = !last || (over && !post) ? "" : tile(`${tx("本週要做的", "To do this week")} · ${md(addDays(sat, -6))} – ${md(sat)}`, more(post ? `weekly.html#${post.week}` : "weekly.html", gs.length ? `${nDone} / ${gs.length} ${tx("完成", "done")}` : tx("週報", "Weekly")),
+      gs.length ? nextHTML(post) : empty(post ? tx("這週沒有要交的事。", "Nothing to hand in this week.") : tx("這週的週報還沒發。", "This week’s post is not up yet.")) + (!post ? `<p class="note"><a href="weekly.html#${last.week}">${tx(`上一篇：${md(last.week)} 那一週`, `Last post: week of ${md(last.week)}`)} →</a></p>` : ""), "o1");
+    const dark = firstOf(plan.dark), lead = plan.lead.map(f => safeCall(f) || "").join("");
+    const ag = over ? [] : agenda(plan.lead.includes(hwTile) && hwLiveList().length > 0);
+    const agT = ag.length ? tile(tx("接下來", "Coming up"), more("calendar.html", tx("行事曆", "Calendar")), `<ul class="list ag">${ag.map(agRow).join("")}</ul>`, "o4") : "";
+    const newsT = news.length ? tile(tx("公告", "News"), more("weekly.html#pinned", tx("全部", "All")), `<ul class="list list--date">${news.map(a => `<li><time datetime="${a.d}">${esc(md(a.d))}</time><a href="${a.to ? esc(a.to) : `weekly.html#${a.week}`}">${esc(L(a.t))}</a></li>`).join("")}</ul>`, "o5") : "";
+    // Two columns. On a phone they become one list: to do, the number to watch, what leads, coming up, news.
+    const a = goals + lead, b = dark + agT + newsT, st = staffTile();
+    if (!a && !b && !st) return "";
+    return sec(`${st}${a && b ? `<div class="cols cols--t"><div>${a}</div><div>${b}</div></div>` : `<div class="cols cols--1"><div>${a || b}</div></div>`}`, "sec--first");
   }, () => {
-    const b = boards();
-    return b.length ? sec(`<div class="sts">${b.join("")}</div>`, "sec--tight") : "";
+    const sg = stage(), plan = PLAN[sg] || PLAN.work;
+    const b = plan.cards.map(k => safeCall(CARD[k]) || "").filter(Boolean).slice(0, sg === "over" ? 6 : 3);
+    return b.length ? sec(`<div class="sts sts--${Math.min(3, Math.max(2, b.length))}">${b.join("")}</div>`, "sec--tight") : "";
   }, () => {
     const quick = LNK.filter(l => isPinned(l) && l.url);
     return quick.length ? sec(`<div class="h2row"><h2 class="h2">${tx("常用連結", "Quick links")}</h2>${more("links.html", tx("全部連結", "All links"))}</div><ul class="lks lks--3">${quick.map(l => linkRow(l)).join("")}</ul>`) : "";
   }, () => {
     const r = ribbon();
     return r ? sec(`<div class="h2row"><h2 class="h2">${tx("全年時程", "The year")}</h2>${more("roadmap.html#milestones", tx("里程碑", "Milestones"))}</div>${r}`) : "";
-  }];
-
-  // ----- This week -----
-  P.week = [() => {
-    const mon = S.wk, sun = addDays(mon, 6), w = weekEntry(mon);
-    return head([weekLabel(mon), phaseOn(mon)], `${esc(md(mon))} – ${esc(md(sun))}`, w ? [L(w.theme), L(w.note)].filter(Boolean).map(esc).join("<br>") : "",
-      `<div class="wknav"><button class="rnd" data-wk="-7" aria-label="${tx("上一週", "Previous week")}">${ic("left")}</button><button class="rnd" data-wk="7" aria-label="${tx("下一週", "Next week")}">${ic("right")}</button>
-        ${mon !== weekOf(TODAY) ? `<button class="btn btn--ghost btn--s" data-wk="0">${tx("回到這一週", "Back to this week")}</button>` : ""}</div>`);
-  }, () => {
-    const mon = S.wk, w = weekEntry(mon), days = Array.from({ length: 7 }, (_, i) => addDays(mon, i));
-    const all = evIn(mon, days[6]).filter(dated), evs = all.filter(e => e.src !== "shift"), shifts = all.length - evs.length, on = e => (e.d < mon ? mon : e.d);
-    const off = [...new Set(days.map(shadeOn).filter(Boolean))];
-    return sec(`<div class="strip">${days.map(d => `<div class="sday${d === TODAY ? " is-today" : ""}${shadeOn(d) ? " is-off" : ""}"><span>${esc(wd(d))}</span><b class="tn">${utc(d).getUTCDate()}</b><p>${[...new Set(all.filter(e => e.d <= d && e.e >= d).map(evC))].slice(0, 4).map(c => `<i style="--c:${c}"></i>`).join("")}</p></div>`).join("")}</div>
-      ${off.length ? `<p class="note">${esc(off.map(b => `${L(b.now || b.n)}（${md(b.s)} – ${md(b.e)}）`).join(tx("；", "; ")))}</p>` : ""}
-      <div class="grid" style="margin-top:20px">
-      ${tile(tx("目標", "Goals"), "", goalsHTML(w, inSeason(mon)), "c7")}
-      ${tile(tx("這週的日子", "Dates this week"), more(`calendar.html#w=${mon}`, tx("行事曆", "Calendar")), (evs.length ? `<ul class="list list--date">${evs.map(e => `<li><time datetime="${on(e)}">${esc(md(on(e)))}</time><div><a href="${evHref(e)}">${esc(evT(e))}</a><small>${esc(wd(on(e)))} · ${esc(evMeta(e))}</small></div></li>`).join("")}</ul>` : empty(tx("這週沒有排定的日期。", "Nothing is scheduled this week.")))
-        + (shifts ? `<p class="note"><a href="calendar.html#w=${mon}">${tx(`實驗室值班 ${shifts} 個時段`, `${shifts} lab shift${shifts === 1 ? "" : "s"}`)} →</a></p>` : ""), "c5")}
-      </div><p class="note">${tx("每週都要做的事寫在", "What everyone does every week is in the")} <a href="guide.html#weekly">${tx("指南", "Guide")}</a>${tx("。", ".")}</p>`, "sec--first");
   }];
 
   // ----- Calendar: a list by week, a month grid and a week of time slots, all from EV -----
@@ -503,29 +625,6 @@
       <p class="note">${tx("下載的檔案只含目前篩選的日期，之後不會更新。訂閱的行事曆含全部日期，資料改了以後會自動重建，手機大約每天抓一次。兩者都不含隊員的名字。", "The download holds the dates in the current filter and does not update later. The subscribed calendar holds every date, is rebuilt when the data changes, and phones fetch it about once a day. Neither holds a member’s name.")}</p>` : ""}`, "sec--first");
   }];
 
-  // ----- Milestones -----
-  const nodePass = n => S.nf === "all" || n.lane === S.nf;
-  const nodeItem = (n, nextN) => `<li class="tl__i${n.date < TODAY ? " is-past" : ""}${n.n === nextN ? " is-next" : ""}" id="${esc(n.n)}" style="--c:${lane(n).c}">
-      <div class="tl__when"><time datetime="${n.date}">${esc(nodeWhen(n))}</time><small>${esc(rel(n.date))}</small></div>
-      <div class="tl__body"><p class="tl__k">${n.n === nextN ? `<b>${tx("下一個", "Next")}</b>` : ""}<span>${esc(L(lane(n)))}</span><span class="nid">${esc(n.n)}</span></p>
-        <h4>${esc(L(n.t))}</h4>
-        ${L(n.pass) ? `<p><b>${tx("通過條件", "To pass")}</b>${esc(L(n.pass))}</p>` : ""}${L(n.d) ? `<p>${esc(L(n.d))}</p>` : ""}
-        ${L(n.owner) || L(n.ok) ? `<p class="tl__who">${[L(n.owner) && `${tx("負責", "Owner")}${CO()}${L(n.owner)}`, L(n.ok) && `${tx("驗收", "Accepted by")}${CO()}${L(n.ok)}`].filter(Boolean).map(esc).join(" · ")}</p>` : ""}</div></li>`;
-  const byMonth = (list, nextN) => [...new Set(list.map(n => n.date.slice(0, 7)))].map(m => `<section class="tlm"><h3>${esc(monthName(m))}</h3><ol>${list.filter(n => n.date.slice(0, 7) === m).map(n => nodeItem(n, nextN)).join("")}</ol></section>`).join("");
-  P.milestones = [
-    () => head([`${NODES.length} ${tx("個里程碑", NODES.length === 1 ? "milestone" : "milestones")}`, `${NODES.filter(n => n.date >= TODAY).length} ${tx("個還沒到", "still ahead")}`], tx("里程碑", "Milestones"),
-      tx("每個里程碑都有日期、通過條件、負責人和驗收人。", "Every milestone has a date, a pass condition, an owner and someone who accepts it.")),
-    () => { const r = ribbon(nodePass); return r ? sec(r, "sec--first") : ""; },
-    () => {
-      const lanes = [...new Set(NODES.map(n => n.lane))], list = NODES.filter(nodePass), nextN = (nextNode() || {}).n;
-      const past = list.filter(n => n.date < TODAY), ahead = list.filter(n => n.date >= TODAY);
-      return sec(`<div class="bar">${lanes.length > 1 ? seg("nf", [["all", tx("全部", "All")], ...lanes.map(k => [k, L(lane({ lane: k })), lane({ lane: k }).c])]) : ""}</div>
-        <div>${!NODES.length ? empty(tx("時程還沒同步過來。", "The schedule has not synced yet.")) : `
-          ${past.length ? `<details class="past" id="past"><summary>${tx(`已經過的 ${past.length} 個`, `${past.length} already passed`)}</summary>${byMonth(past, nextN)}</details>` : ""}
-          ${byMonth(ahead, nextN) || empty(tx("這個分類沒有還沒到的里程碑。", "Nothing still ahead in this category."))}`}</div>
-        <p class="note">${tx("每個里程碑的來龍去脈在", "The reasoning behind each one is on the")} <a href="${SYS}timeline.html"${EXT}>${tx("系統網站的時程頁", "System site’s schedule page")} ↗</a>${tx("。", ".")}</p>`);
-    }];
-
   // ----- Homework -----
   const hwItem = h => { const live = hwLive(h), soon = isDate(h.assigned) && h.assigned > TODAY, how = h.submit && L(h.submit.how), to = h.submit && h.submit.link ? linkTo(h.submit.link) : "";
     return `<article class="hw tile${live ? "" : " is-closed"}${hwDone[h.id] ? " is-ticked" : ""}" id="${esc(h.id)}">
@@ -543,11 +642,6 @@
     }];
 
   // ----- News -----
-  P.news = [() => head([ANN.length ? `${tx("最後更新", "Last posted")} ${md(ANN.map(a => a.d).sort().pop())}` : ""], tx("公告", "News"), tx("全隊要知道的事，最新的在最上面。", "What the whole team needs to know, newest first.")),
-    () => sec(ANN.length ? `<ul class="feed">${[...ANN.filter(a => a.pin), ...ANN.filter(a => !a.pin)].map(a => `<li class="${a.pin ? "is-pin" : ""}" id="a-${a.id}"><time datetime="${a.d}">${esc(mdw(a.d))}</time>
-        <div><h3>${esc(L(a.t))}</h3>${L(a.body) ? `<p>${esc(L(a.body))}</p>` : ""}
-        <p class="feed__k">${[a.pin ? tx("置頂", "Pinned") : "", TAG[a.tag] ? L(TAG[a.tag]) : a.tag].filter(Boolean).map(x => `<span>${esc(x)}</span>`).join("")}${a.to ? more(a.to, tx("去看", "Open"), /^https?:/.test(a.to)) : ""}</p></div></li>`).join("")}</ul>` : empty(tx("還沒有公告。", "No news yet.")), "sec--first")];
-
   // ----- Owners -----
   const hit = (q, ...parts) => { const hay = parts.map(both).join(" ").toLowerCase(); return q.toLowerCase().split(/\s+/).filter(Boolean).every(w => hay.includes(w)); };
   const seatRow = r => { const names = Array.isArray(HOLD[r.code]) ? HOLD[r.code] : [], week = (r.week || []).filter(Boolean), bk = typeof r.backup === "string" && ROLE[r.backup] && r.backup !== r.code ? r.backup : "";
@@ -572,7 +666,7 @@
 
   // ----- Attributions -----
   P.roadmap = []; P.research = [];   // rendered by assets/core.js into #core
-  P.project = []; P.tasks = []; P.weekly = []; P.training = []; P.lab = []; P.start = []; P.me = []; P.deliverables = []; P.runs = [];   // each rendered by its own script (assets/<page>.js) into <section id="page">
+  P.project = []; P.tasks = []; P.weekly = []; P.training = []; P.lab = []; P.start = []; P.me = []; P.deliverables = []; P.runs = []; P.write = [];   // each rendered by its own script (assets/<page>.js) into <section id="page">
   P.credits = [
     () => sec(`<h2 class="h2">${tx("交給 iGEM 的 Attributions", "The Attributions page for iGEM")}</h2>
       <p class="sub">${tx("iGEM 要每一隊寫清楚：哪些是隊員自己做的，哪些有人幫忙。上面的紀錄會在 wiki 凍結前整理成正式的 Attributions 頁，送出前每個人先確認自己那一行。", "iGEM asks every team to say what its members did and where they had help. Before the wiki freezes, the record above becomes the official Attributions page, and each member checks their own line before it ships.")}</p>
@@ -718,7 +812,6 @@
       else if (e) { S.cd = S.sel = e.d < TODAY && e.e >= TODAY ? TODAY : e.d; render(); sheetOpen(h, 1); }
       return;
     }
-    if (PAGE === "milestones" && NODE[h] && !nodePass(NODE[h])) { S.nf = "all"; render(); }
     if ((PAGE === "team" || PAGE === "links") && (S.q || S.lg !== "all")) { S.q = ""; S.lg = "all"; render(); }
     const el = document.getElementById(h); if (!el) return;
     for (let d = el.closest("details"); d; d = d.parentElement && d.parentElement.closest("details")) d.open = true;
@@ -729,7 +822,7 @@
   const repaintList = () => { const el = $("#list"); if (el) el.innerHTML = PAGE === "team" ? teamList() : PAGE === "links" ? linkList() : docRows(); };
 
   document.addEventListener("click", e => {
-    const el = e.target.closest("[data-lang],[data-find],[data-set],[data-wk],[data-pin],[data-pf],[data-palx],[data-ev],[data-evx],[data-day],[data-cgo],[data-ck],[data-cmore],[data-ics],[data-copy],.pal__r,.pal,.sheet");
+    const el = e.target.closest("[data-lang],[data-find],[data-set],[data-staffx],[data-pin],[data-pf],[data-palx],[data-ev],[data-evx],[data-day],[data-cgo],[data-ck],[data-cmore],[data-ics],[data-copy],.pal__r,.pal,.sheet");
     if (!el) return;
     const d = el.dataset;
     if (d.lang) { lang = d.lang; store.set("lang", lang); INDEX = null;
@@ -753,7 +846,7 @@
     else if ("cmore" in d) { S.cn += 8; render(); }
     else if (d.ics) { if (!CALLIB) return; if (d.ics === "all") download("gems-igem-2027.ics", icsOf(EV.filter(shown))); else if (EVK[d.ics]) download(`gems-${d.ics.replace(/[^A-Za-z0-9-]/g, "-")}.ics`, icsOf([EVK[d.ics]])); }
     else if (d.copy) copyText(d.copy, el);
-    else if (d.wk) { S.wk = +d.wk ? addDays(S.wk, +d.wk) : weekOf(TODAY); render(); }
+    else if ("staffx" in d) { STAFF = false; store.set("gems27.staff", ""); render(); }
     else if (d.pin) { const p = pins(), l = LINK[d.pin]; if (!l) return; p[l.id] = !isPinned(l); store.set("gems27.pins", JSON.stringify(p)); if (S.lg === "pins") repaintList(); else el.setAttribute("aria-pressed", p[l.id]); }
     else if (d.pf) { pal.f = d.pf; pal.i = 0; palSearch(); }
     else if ("palx" in d) palClose();

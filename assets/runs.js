@@ -95,6 +95,13 @@
   // ---------- optional neighbours: names for the ids, never required ----------
   const names = (f, key) => { const v = get(f), list = v && Array.isArray(v[key]) ? v[key] : []; return Object.fromEntries(list.filter(x => x && idOk(x.id)).map(x => [x.id, L(bi(x.t))])); };
   const out = (page, id, title, label) => `<a class="r-chip" href="${keep(`${page}#${encodeURIComponent(id)}`)}"${title ? ` title="${esc(title)}"` : ""}>${label ? `${esc(label)} ` : ""}${esc(id)}</a>`;
+  // A part or a task is shown by its title, with the id in the tooltip; by its id alone while the title is not known.
+  const named = (page, id, title) => `<a class="r-chip${title ? " r-chip--n" : ""}" href="${keep(`${page}#${encodeURIComponent(id)}`)}"${title ? ` title="${esc(id)}"` : ""}>${esc(title || id)}</a>`;
+  // Task titles: the checked list when assets/tasks.js is loaded, else the raw file.
+  const taskNames = () => { let list = null; try { const H = window.HubTasks; list = H && typeof H.list === "function" ? H.list() : null; } catch (e) {}
+    return list && list.length ? Object.fromEntries(list.filter(t => t && idOk(t.id)).map(t => [t.id, L(bi(t.t))])) : names(() => TASKS, "tasks"); };
+  const partNames = () => { let list = null; try { const H = window.HubProject, d = H && typeof H.get === "function" ? H.get() : null; list = d && Array.isArray(d.parts) ? d.parts : null; } catch (e) {}
+    return list && list.length ? Object.fromEntries(list.filter(x => x && idOk(x.id)).map(x => [x.id, L(bi(x.t))])) : names(() => PROJECT, "parts"); };
 
   // ---------- state ----------
   const S = { q: "", out: "*", con: "", pro: "", cyc: "", hit: "" };
@@ -104,14 +111,14 @@
   const filtered = () => !!(S.q.trim() || S.out !== "*" || S.con || S.pro || S.cyc);
 
   function runRows(d) {
-    const P = names(() => LAB, "protocols"), K = names(() => TASKS, "tasks"), C = Object.fromEntries(d.constructs.map(c => [c.id, L(c.t)])), E = Object.fromEntries(d.cycles.map(c => [c.id, L(c.t)]));
+    const P = names(() => LAB, "protocols"), K = taskNames(), C = Object.fromEntries(d.constructs.map(c => [c.id, L(c.t)])), E = Object.fromEntries(d.cycles.map(c => [c.id, L(c.t)]));
     const list = shown(d);
     if (!list.length) return `<li class="r-none">${tx("沒有符合的實驗。", "No run matches.")} <button data-clear>${tx("清除篩選", "Clear filters")}</button></li>`;
     return list.map(r => `<li id="${esc(r.id)}" class="is-${r.out}${S.hit === r.id ? " is-hit" : ""}"><div class="r-a"><time datetime="${r.d}" class="tn">${md(r.d)}</time>${mark(r.out)}<code>${esc(r.id)}</code></div>
       <div class="r-b"><h3>${esc(L(r.t))}</h3>${has(r.aim) ? `<p class="r-aim">${esc(L(r.aim))}</p>` : ""}
         ${has(r.result) ? `<p class="r-res">${esc(L(r.result))}</p>` : r.out === "pending" ? "" : `<p class="r-miss">${tx("還沒寫結果", "No result written yet")}</p>`}
         ${has(r.next) ? `<p class="r-next"><b>${tx("下一步", "Next")}</b>${esc(L(r.next))}</p>` : ""}
-        <p class="r-m">${r.constructs.map(c => (C[c] != null ? `<a class="r-chip r-chip--c" href="#${esc(c)}" title="${esc(C[c])}">${esc(c)}</a>` : `<span class="r-chip">${esc(c)}</span>`)).join("")}${r.protocol ? out("lab.html", r.protocol, P[r.protocol], "Protocol") : ""}${r.task ? out("tasks.html", r.task, K[r.task], tx("任務", "Task")) : ""}${r.cycle ? (E[r.cycle] != null ? `<a class="r-chip r-chip--c" href="#${esc(r.cycle)}" title="${esc(E[r.cycle])}">${esc(r.cycle)}</a>` : `<span class="r-chip">${esc(r.cycle)}</span>`) : ""}${r.notebook ? `<a class="r-nb" href="${esc(r.notebook)}" target="_blank" rel="noopener">${tx("實驗紀錄", "Notebook")} ↗</a>` : ""}</p></div></li>`).join("");
+        <p class="r-m">${r.constructs.map(c => (C[c] != null ? `<a class="r-chip r-chip--c" href="#${esc(c)}" title="${esc(C[c])}">${esc(c)}</a>` : `<span class="r-chip">${esc(c)}</span>`)).join("")}${r.protocol ? out("lab.html", r.protocol, P[r.protocol], "Protocol") : ""}${r.task ? named("tasks.html", r.task, K[r.task]) : ""}${r.cycle ? (E[r.cycle] != null ? `<a class="r-chip r-chip--c" href="#${esc(r.cycle)}" title="${esc(E[r.cycle])}">${esc(r.cycle)}</a>` : `<span class="r-chip">${esc(r.cycle)}</span>`) : ""}${r.notebook ? `<a class="r-nb" href="${esc(r.notebook)}" target="_blank" rel="noopener">${tx("實驗紀錄", "Notebook")} ↗</a>` : ""}</p></div></li>`).join("");
   }
   const count = d => { const n = shown(d).length; return n === d.runs.length ? tx(`${n} 次`, `${n} ${n === 1 ? "run" : "runs"}`) : tx(`${n} / ${d.runs.length} 次`, `${n} of ${d.runs.length}`); };
   const sel = (key, cur, all, opts) => (opts.length > 1 ? `<select class="r-sel" data-sel="${key}" aria-label="${esc(all)}"><option value="">${esc(all)}</option>${opts.map(([v, l]) => `<option value="${esc(v)}"${cur === v ? " selected" : ""}>${esc(l)}</option>`).join("")}</select>` : "");
@@ -123,7 +130,7 @@
     if (!(d.constructs.length || d.runs.length || d.cycles.length)) return `<div class="wrap">${head}<p class="lede">${tx("還沒有實驗紀錄。", "No experiments recorded yet.")}</p>${sampleNote}</div></div>`;
 
     const sm = summary(NOW);
-    const P = names(() => LAB, "protocols"), O = names(() => LAB, "orders"), K = names(() => TASKS, "tasks"), A = names(() => PROJECT, "parts");
+    const P = names(() => LAB, "protocols"), O = names(() => LAB, "orders"), K = taskNames(), A = partNames();
     const nRuns = id => d.runs.filter(r => r.constructs.includes(id)).length;
 
     const strip = `<div class="r-stats">
@@ -138,7 +145,7 @@
           <ul>${cs.map(c => { const n = nRuns(c.id), sat = c.since ? Math.max(0, diff(c.since, NOW)) : null;
             return `<li id="${esc(c.id)}"><header><code>${esc(c.id)}</code>${sat != null ? `<span class="tn" title="${esc(tx(`${md(c.since)} 起`, `since ${md(c.since)}`))}">${days(sat)}</span>` : ""}</header>
               <h4>${esc(L(c.t))}</h4>${has(c.what) ? `<p>${esc(L(c.what))}</p>` : ""}${has(c.note) ? `<p class="r-note">${esc(L(c.note))}</p>` : ""}
-              <footer>${n ? `<button class="r-chip r-chip--c" data-con="${esc(c.id)}">${tx(`${n} 次實驗`, `${n} ${n === 1 ? "run" : "runs"}`)}</button>` : ""}${c.part ? out("project.html", c.part, A[c.part]) : ""}${c.order ? out("lab.html", c.order, O[c.order]) : ""}${c.tasks.map(t => out("tasks.html", t, K[t])).join("")}</footer></li>`; }).join("")}</ul></li>`; }).join("")}</ol>
+              <footer>${n ? `<button class="r-chip r-chip--c" data-con="${esc(c.id)}">${tx(`${n} 次實驗`, `${n} ${n === 1 ? "run" : "runs"}`)}</button>` : ""}${c.part ? named("project.html", c.part, A[c.part]) : ""}${c.order ? out("lab.html", c.order, O[c.order]) : ""}${c.tasks.map(t => named("tasks.html", t, K[t])).join("")}</footer></li>`; }).join("")}</ul></li>`; }).join("")}</ol>
       <p class="r-foot">${tx("右上角是停在這一步的天數。", "Top right: days spent in the current stage.")}</p></section>` : "";
 
     const cycles = d.cycles.length ? `<section class="r-sec" id="cycles">${h2(tx("設計、實作、測試、學習", "Design, build, test, learn"), `${d.cycles.length}`)}

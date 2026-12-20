@@ -1,0 +1,23 @@
+name: Check the site
+
+# Runs tools/check-all.js on every push and pull request to main: the data files against their own rules, the syntax of
+# every script, the files each page loads, and the privacy rules (no meeting links, no contact details, names only where allowed).
+# It only reports. A failure puts a red mark on the commit; the site is still published and nothing is pushed from here.
+# Run the same thing on your own computer before pushing:  node tools/check-all.js
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check everything
+        run: node tools/check-all.js --ci

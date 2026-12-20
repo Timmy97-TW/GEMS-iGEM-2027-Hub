@@ -190,7 +190,7 @@
     ["credits", "attributions.html", "貢獻與成長", "Growth"], ["links", "links.html", "連結", "Links"]
   ].map(([k, href, zh, en]) => ({ k, href, zh, en }));
   const MORE = [
-    ["start", "start.html", "從這裡開始", "Start here"], ["project", "project.html", "題目", "Project"], ["training", "training.html", "訓練", "Training"], ["lab", "lab.html", "Lab", "Lab"], ["runs", "runs.html", "實驗", "Experiments"], ["deliverables", "deliverables.html", "交付物", "Deliverables"],
+    ["start", "start.html", "從這裡開始", "Start here"], ["project", "project.html", "題目", "Project"], ["proposal", "proposal.html", "題目提案", "Proposal"], ["training", "training.html", "訓練", "Training"], ["lab", "lab.html", "Lab", "Lab"], ["runs", "runs.html", "實驗", "Experiments"], ["deliverables", "deliverables.html", "交付物", "Deliverables"],
     ["homework", "homework.html", "作業", "Homework"],
     ["team", "team.html", "團隊", "Team"], ["guide", "guide.html", "參考", "Reference"], ["write", "write.html", "更新", "Update"]
   ].map(([k, href, zh, en]) => ({ k, href, zh, en }));
@@ -320,12 +320,15 @@
   // ---- the dark tile: one number to watch ----
   const darkTile = (title, days, h3, sub, extra, foot) => tile(title, "", `<p class="next__n">${days === 0 ? `<b>${tx("今天", "Today")}</b>` : `<b class="tn">${days}</b><span>${tx("天後", plural(days, "day", "days"))}</span>`}</p>
     <h3>${esc(h3)}</h3><p class="next__d">${esc(sub)}</p>${extra || ""}${foot || ""}`, "tile--dark next o2");
+  // Until the hand-in day, the dark tile says the proposal is due and where to read what it asks (proposal.html).
+  const propLine = () => { const pp = sum("HubProposal"); if (!pp || pp.days == null || pp.days < 0) return "";
+    return `<p class="next__pass"><span>${pp.days === 0 ? tx("今天截止", "Due today") : tx(`${md(pp.due)} 前要交`, `To hand in by ${md(pp.due)}`)}</span><a href="proposal.html">${tx("題目提案：要交什麼、怎麼填", "Topic proposal: what to hand in and how")} →</a></p>`; };
   const nodeTile = () => { const next = nextNode(); if (!next) return "";
     return darkTile(tx("下一個里程碑", "Next milestone"), diff(TODAY, next.date), L(next.t), `${nodeWhen(next)} · ${L(lane(next))}`,
-      L(next.pass) ? `<p class="next__pass"><span>${tx("通過條件", "To pass")}</span>${esc(L(next.pass))}</p>` : "", more("roadmap.html#milestones", tx("全部里程碑", "All milestones"))); };
+      (L(next.pass) ? `<p class="next__pass"><span>${tx("通過條件", "To pass")}</span>${esc(L(next.pass))}</p>` : "") + (stage() === "topic" && safeCall(decideTile) ? "" : propLine()), more("roadmap.html#milestones", tx("全部里程碑", "All milestones"))); };
   const decideTile = () => { const pj = sum("HubProject"); if (!pj || pj.status === "set" || pj.days == null || pj.days < 0) return "";
     return darkTile(tx("題目", "Project"), pj.days, tx("定題", "The topic is fixed"), mdw(pj.decide),
-      pj.counts.candidates ? `<p class="next__pass"><span>${tx("候選題目", "Candidates")}</span>${tx(`還有 ${pj.counts.candidates} 個`, `${pj.counts.candidates} still in`)}</p>` : "", more("project.html", tx("題目", "Project"))); };
+      (pj.counts.candidates ? `<p class="next__pass"><span>${tx("候選題目", "Candidates")}</span>${tx(`還有 ${pj.counts.candidates} 個`, `${pj.counts.candidates} still in`)}</p>` : "") + propLine(), more("project.html", tx("題目", "Project"))); };
   const trainTile = () => { const tr = sum("HubTraining"); if (!tr || !tr.total) return "";
     const pick = [tr.next && Object.assign({ k: "day" }, tr.next), tr.nextAssess && Object.assign({ k: "assess" }, tr.nextAssess)].filter(Boolean).sort((a, b) => a.date.localeCompare(b.date))[0]; if (!pick) return "";
     const m = rows("HubTraining", "modules").find(x => x.id === pick.id) || {}, prep = (m.prep || []).filter(p => p && L(p.t)).slice(0, 4), lb = sum("HubLab");
@@ -682,7 +685,7 @@
 
   // ----- Attributions -----
   P.roadmap = []; P.research = [];   // rendered by assets/core.js into #core
-  P.project = []; P.tasks = []; P.weekly = []; P.training = []; P.lab = []; P.start = []; P.me = []; P.deliverables = []; P.runs = []; P.write = [];   // each rendered by its own script (assets/<page>.js) into <section id="page">
+  P.project = []; P.proposal = []; P.tasks = []; P.weekly = []; P.training = []; P.lab = []; P.start = []; P.me = []; P.deliverables = []; P.runs = []; P.write = [];   // each rendered by its own script (assets/<page>.js) into <section id="page">
   P.credits = [
     () => sec(`<h2 class="h2">${tx("交給 iGEM 的 Attributions", "The Attributions page for iGEM")}</h2>
       <p class="sub">${tx("iGEM 要每一隊寫清楚：哪些是隊員自己做的，哪些有人幫忙。上面的紀錄會在 wiki 凍結前整理成正式的 Attributions 頁，送出前每個人先確認自己那一行。", "iGEM asks every team to say what its members did and where they had help. Before the wiki freezes, the record above becomes the official Attributions page, and each member checks their own line before it ships.")}</p>
@@ -719,7 +722,7 @@
   const SITE_IDS = [
     ["K001", "任務", "Task", "tasks.html"], ["T0101", "Roadmap 任務", "Roadmap task", "roadmap.html"], ["N04", "里程碑", "Milestone", "roadmap.html#milestones"],
     ["D001", "交付物", "Deliverable", "deliverables.html"], ["HW01", "作業", "Homework", "homework.html"], ["RQ01", "研究問題", "Research question", "research.html"],
-    ["A1", "系統的組成", "Part of the system", "project.html"], ["U1", "還不知道的事", "Open question", "project.html"], ["H1", "目前的假設", "Assumption", "project.html"], ["C1", "候選題目", "Candidate topic", "project.html"],
+    ["A1", "系統的組成", "Part of the system", "project.html"], ["U1", "還不知道的事", "Open question", "project.html"], ["H1", "目前的假設", "Assumption", "project.html"], ["C1", "候選題目", "Candidate topic", "project.html"], ["R01", "Rubric 的列", "Rubric row", "proposal.html#rubric"],
     ["P01", "Protocol", "Protocol", "lab.html"], ["G01", "設備", "Equipment", "lab.html"], ["O01", "採購", "Order", "lab.html"],
     ["C01", "Construct", "Construct", "runs.html"], ["R001", "實驗", "Run", "runs.html"]];
   const G = [
@@ -748,7 +751,7 @@
   // One list of everything that has an address. Results come grouped by kind with a count; what is on the page
   // you are on comes first; Enter opens the first result. A kind's heading shows all of that kind.
   let INDEX = null;
-  const KIND = { page: ["頁面", "Pages"], task: ["任務", "Tasks"], date: ["日期", "Dates"], node: ["里程碑", "Milestones"], hw: ["作業", "Homework"], news: ["週報", "Weekly"], train: ["訓練", "Training"], proto: ["Protocol", "Protocols"], run: ["實驗", "Experiments"], deliv: ["交付物", "Deliverables"], proj: ["題目", "Project"], rtask: ["Roadmap", "Roadmap"],
+  const KIND = { page: ["頁面", "Pages"], task: ["任務", "Tasks"], date: ["日期", "Dates"], node: ["里程碑", "Milestones"], hw: ["作業", "Homework"], news: ["週報", "Weekly"], train: ["訓練", "Training"], proto: ["Protocol", "Protocols"], run: ["實驗", "Experiments"], deliv: ["交付物", "Deliverables"], proj: ["題目", "Project"], prop: ["題目提案", "Proposal"], rtask: ["Roadmap", "Roadmap"],
     link: ["連結", "Links"], member: ["隊員", "Members"], seat: ["席位", "Seats"], ask: ["問誰", "Who to ask"], id: ["ID", "IDs"], rec: ["Hub 分頁", "Hub tabs"], rule: ["規則", "Rules"] };
   const FILE = () => location.pathname.split("/").pop() || "index.html";
   function buildIndex() {
@@ -767,6 +770,12 @@
     if (PJ) { const rows = k => (Array.isArray(PJ[k]) ? PJ[k] : []).filter(x => x && typeof x.id === "string" && x.id && L(x.t));
       if (L(PJ.name) || L(PJ.line)) add("proj", L(PJ.name) || tx("題目", "Project"), L(PJ.line), "project.html", `${both(PJ.name)} ${both(PJ.line)} ${both(PJ.problem)} ${both(PJ.approach)}`);
       [["parts", "d"], ["unknowns", "how"], ["claims", "evidence"], ["candidates", ""]].forEach(([k, sub]) => rows(k).forEach(x => add("proj", `${x.id} · ${L(x.t)}`, sub ? L(x[sub]) : "", `project.html#${x.id}`, `${both(x.t)} ${sub ? both(x[sub]) : ""}`))); }
+    // The proposal needs only data/proposal.js, which every page loads: the written parts, the rubric rows and the directions.
+    const PP = obj(() => PROPOSAL, null);
+    if (PP) { const li = k => (Array.isArray(PP[k]) ? PP[k] : []).filter(x => x && typeof x.id === "string" && x.id);
+      li("sections").forEach(x => add("prop", L(x.t), L(x.d), `proposal.html#${x.id}`, `${x.id} ${both(x.t)} ${both(x.d)}`));
+      li("rows").forEach(x => { if (typeof x.t === "string") add("prop", [x.t, x.zh].filter(Boolean).join(" · "), L(x.ask), `proposal.html#${x.id}`, `${x.id} rubric ${both(x.ask)}`); });
+      li("directions").forEach(x => add("prop", L(x.t), L(x.note) || tx("題目方向", "Topic direction"), `proposal.html#${x.id}`, `${x.id} ${both(x.t)} ${both(x.note)}`)); }
     // read again here: on some pages data/roadmap.js comes after this file, and the index is built at the first search
     const rm = liveD(obj(() => ROADMAP, null));
     (rm && Array.isArray(rm.tasks) ? rm.tasks : []).forEach(t => { if (t && t.id && L(t.t)) add("rtask", `${t.id} · ${L(t.t)}`, isDate(t.s) && isDate(t.e) ? `${md(t.s)} – ${md(t.e)}` : "", `roadmap.html#${t.id}`, `${both(t.t)} ${t.n || ""}`); });

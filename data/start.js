@@ -62,6 +62,7 @@ const START = {
     { q: { zh: "下一堂課和截止日", en: "The next class and deadlines" }, to: "calendar.html" },
     { q: { zh: "有哪些任務、哪些還缺人", en: "Which tasks exist and which still need people" }, to: "tasks.html" },
     { q: { zh: "我們在做什麼題目", en: "What the team is building" }, to: "project.html" },
+    { q: { zh: "題目提案要交什麼、怎麼填", en: "What the topic proposal asks for and how to fill it in" }, to: "proposal.html" },
     { q: { zh: "整年的時程和里程碑", en: "The year’s timeline and milestones" }, to: "roadmap.html" },
     { q: { zh: "訓練有哪些單元、什麼時候考核", en: "The training modules and when each is assessed" }, to: "training.html" },
     { q: { zh: "進實驗室前要知道的事", en: "What to know before walking into the lab" }, to: "lab.html" },

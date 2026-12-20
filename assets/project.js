@@ -205,7 +205,7 @@
       ${d.candidates.length ? `<section class="p-sec">${h2(tx("候選題目", "Candidate topics"), tx(`${live} 個還在`, `${live} still in`))}
         <ul class="p-cands">${d.candidates.map(c => `<li id="${esc(c.id)}" class="is-${c.st}"><code>${esc(c.id)}</code><h3>${esc(L(c.t))}</h3><span class="p-st p-st--${c.st}">${esc(tx(...CST[c.st]))}</span></li>`).join("")}</ul></section>` : ""}
       ${decidedBlock()}
-      <p class="p-go"><a class="btn" href="${keep("research.html")}">${tx("研究看板", "Research board")}${nSrc ? `<span>${nSrc}</span>` : ""}</a><a class="btn btn--ghost" href="${keep("calendar.html")}">${tx("行事曆", "Calendar")}</a></p>
+      <p class="p-go"><a class="btn" href="${keep("research.html")}">${tx("研究看板", "Research board")}${nSrc ? `<span>${nSrc}</span>` : ""}</a><a class="btn btn--ghost" href="${keep("proposal.html")}">${tx("題目提案怎麼寫", "How to write the proposal")}</a><a class="btn btn--ghost" href="${keep("calendar.html")}">${tx("行事曆", "Calendar")}</a></p>
     </div>`;
   }
 

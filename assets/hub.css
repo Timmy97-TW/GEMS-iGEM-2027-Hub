@@ -141,6 +141,8 @@ html:lang(zh-Hant) .goals p { line-height: 1.55; }
 .next__d { font-size: 15px; color: rgba(255, 255, 255, .66); margin-top: 6px; }
 .next__pass { margin-top: 18px; font-size: 15px; line-height: 1.5; color: rgba(255, 255, 255, .9); }
 .next__pass span { display: block; font-size: 12.5px; color: rgba(255, 255, 255, .55); margin-bottom: 2px; }
+.next__pass a { color: var(--sky); }
+.next__pass a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .next .list { margin-top: 22px; padding-top: 16px; border-top: 1px solid rgba(255, 255, 255, .16); }
 .next .list > li { border-color: rgba(255, 255, 255, .14); padding: 11px 0; }
 .next .list > li:first-child { padding-top: 0; }
@@ -169,7 +171,7 @@ a.lk__main:hover b { color: var(--blue); }
 
 /* ---------- year ribbon ---------- */
 .rb { background: var(--tile); border-radius: var(--r); padding: 26px 30px 22px; overflow-x: auto; scrollbar-width: thin; }
-.rb__in { position: relative; height: 124px; }
+.rb__in { position: relative; height: 146px; }
 .rb__months span { position: absolute; top: 0; height: 100%; padding-left: 6px; font-size: 12px; color: var(--ink3); border-left: 1px solid rgba(0, 0, 0, .07); }
 .rb__bands { position: absolute; left: 0; right: 0; top: 28px; height: 24px; }
 .rb__band { position: absolute; top: 0; height: 100%; border-radius: 999px; background: #fff; color: var(--ink2); font-size: 11.5px; font-weight: 500; line-height: 24px; padding: 0 10px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
@@ -184,7 +186,8 @@ a.lk__main:hover b { color: var(--blue); }
 .rb__dot.is-next { box-shadow: 0 0 0 3px var(--tile), 0 0 0 5px var(--c); }
 .rb__dot.is-dim { opacity: .18; }
 .rb__today { position: absolute; top: 22px; bottom: 0; width: 1.5px; margin-left: -.75px; background: var(--ink); z-index: 3; pointer-events: none; }
-.rb__today span { position: absolute; top: -21px; left: 50%; transform: translateX(-50%); font-size: 11px; font-weight: 600; color: #fff; background: var(--ink); white-space: nowrap; padding: 1px 7px; border-radius: 999px; }
+/* the chip sits under the ribbon: at the top it covered whichever month name today falls in */
+.rb__today span { position: absolute; top: auto; bottom: 1px; left: 50%; transform: translateX(-50%); font-size: 11px; font-weight: 600; color: #fff; background: var(--ink); white-space: nowrap; padding: 1px 7px; border-radius: 999px; }
 .legend { display: flex; flex-wrap: wrap; gap: 6px 20px; margin-top: 14px; font-size: 13.5px; color: var(--ink2); }
 .legend i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--c); margin-right: 7px; vertical-align: 1px; }
 @media (max-width: 640px) { .rb { padding: 22px 20px 18px; border-radius: 24px; } }

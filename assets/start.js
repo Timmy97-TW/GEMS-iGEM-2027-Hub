@@ -95,7 +95,7 @@
   const md = d => tx(`${+d.slice(5, 7)}/${+d.slice(8, 10)}`, `${+d.slice(8, 10)} ${MON[+d.slice(5, 7) - 1]}`);
   const EXT = ' target="_blank" rel="noopener"';
   const CHECK = on => `<svg class="s-ck${on ? " is-on" : ""}" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.75"/>${on ? '<path d="m6.2 10.4 2.6 2.6 5-5.6"/>' : ""}</svg>`;
-  const PAGES = { weekly: ["週報", "Weekly"], calendar: ["行事曆", "Calendar"], tasks: ["任務", "Tasks"], project: ["題目", "Project"], roadmap: ["Roadmap", "Roadmap"], research: ["Research", "Research"],
+  const PAGES = { weekly: ["週報", "Weekly"], calendar: ["行事曆", "Calendar"], tasks: ["任務", "Tasks"], project: ["題目", "Project"], proposal: ["題目提案", "Proposal"], roadmap: ["Roadmap", "Roadmap"], research: ["Research", "Research"],
     attributions: ["貢獻與成長", "Growth"], homework: ["作業", "Homework"], links: ["連結", "Links"], team: ["團隊", "Team"], index: ["今天", "Today"], lab: ["Lab", "Lab"], training: ["訓練", "Training"] };
   const pageName = href => { const k = href.split(/[.?#]/)[0]; return PAGES[k] ? tx(...PAGES[k]) : k; };
 

@@ -48,7 +48,8 @@ const TK = optional("tasks.js", "TASKS"), taskIds = TK && Array.isArray(TK.tasks
 const train = (where, v) => { if (v == null || v === "") return; if (!isId(v)) err(where, `${JSON.stringify(v)} is not a module id (letters and digits, e.g. "safety")`); else if (trIds && !trIds.has(v)) warn(where, `"${v}" is not a module in data/training.js`); };
 const task = (where, v) => { if (!isId(v)) err(where, `${JSON.stringify(v)} is not a task id like "K001"`); else if (taskIds && !taskIds.has(v)) warn(where, `"${v}" is not a task in data/tasks.js`); };
 
-if (day("asof", P.asof, true) && P.asof > TODAY) warn("asof", `${P.asof} is in the future`);
+// asof is optional: the page shows the newest protocol `updated`, or no date at all
+if (day("asof", P.asof, false) && P.asof > TODAY) warn("asof", `${P.asof} is in the future`);
 
 const rules = list("rules", P.rules);
 rules.forEach((x, i) => { const w = `rules[${i}]`; if (!obj(w, x)) return; text(`${w}.t`, x.t, true); text(`${w}.why`, x.why, false); });

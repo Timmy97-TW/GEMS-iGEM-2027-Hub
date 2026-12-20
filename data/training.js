@@ -26,7 +26,7 @@
 //   needs   ["safety"]          optional: modules to pass first
 // TRAINING.log        how far the team is, one entry per day it was counted, newest first. The page reads the
 //                     newest entry (by its day); older ones are history. To update, add an entry on the line
-//                     after `log: [` (write.html writes it) instead of changing an old one.
+//                     at the top of the `log` list (write.html writes it) instead of changing an old one.
 //   { d: "2027-02-20", passed: { safety: 24, pipette: 11 } }        counts per module id
 //   With showNames true an entry may list names:  passed: { safety: ["Lucas Hsieh", "Rita"] }
 //   Then keep ONE entry and replace it each time: two dated lists of names would show the day someone passed.

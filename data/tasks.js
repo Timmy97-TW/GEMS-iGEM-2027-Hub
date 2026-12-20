@@ -3,7 +3,7 @@
 // This file is public and the students are minors: display names only, spelled exactly as in data/roster.js.
 //
 // ONE TASK PER LINE. A task is written on a single line, however long, so updating a task means replacing
-// one line: find its id, replace the whole line. New tasks go on the line after `tasks: [`. The forms on
+// one line: find its id, replace the whole line. New tasks go at the top of the `tasks` list. The forms on
 // write.html write the line for you.
 //
 // TASKS.asof   optional       "YYYY-MM-DD". The page shows "data as of" the newest `upd` among the tasks; write asof
@@ -12,7 +12,7 @@
 //                             the form (or sheet) where a student asks for a seat. When set, every task
 //                             with an open seat shows this link. Leave it out and no link is shown.
 // TASKS.tasks  one object per task:
-//   id      "K001"            K + 3 digits, never reused
+//   id      "K000"            K + 3 digits, never reused
 //   parent  "T0101"           optional: the roadmap task it belongs to (ROADMAP.tasks[].id in data/roadmap.js)
 //   part    "A1"              optional: the part of the system it builds (PROJECT.parts[].id in data/project.js)
 //   type    "wet"             type of work: all | wet | dry | hp | wiki   (a tag on the task, not a team)

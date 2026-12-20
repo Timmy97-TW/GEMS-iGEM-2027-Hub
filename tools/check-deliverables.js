@@ -44,8 +44,8 @@ const TK = optional("tasks.js", "TASKS"), taskIds = TK && Array.isArray(TK.tasks
 const ROSTER = optional("roster.js", "ROSTER"), names = (Array.isArray(ROSTER) ? ROSTER : []).map(r => r && s(r.n)).filter(Boolean);
 const heldNames = HOLDERS && typeof HOLDERS === "object" ? Object.values(HOLDERS).flat().filter(n => typeof n === "string").map(s) : [];
 
-// asof stays required here: nothing else in this file says when it was last looked at
-if (!isDay(P.asof)) err("asof", `${JSON.stringify(P.asof)} is not a date; use "YYYY-MM-DD" (the day you edited this file)`); else if (P.asof > TODAY) warn("asof", `${P.asof} is in the future`);
+// asof is optional: without it the page shows no "data as of" line
+if (P.asof == null || P.asof === "") {} else if (!isDay(P.asof)) err("asof", `${JSON.stringify(P.asof)} is not a date; use "YYYY-MM-DD", or leave asof out`); else if (P.asof > TODAY) warn("asof", `${P.asof} is in the future`);
 
 const groups = list("groups", P.groups), items = list("items", P.items);
 if (P.source != null) { if (obj("source", P.source)) { text("source.t", P.source.t, false); if (P.source.url != null && P.source.url !== "" && !isUrl(P.source.url)) err("source.url", `${JSON.stringify(P.source.url)} must be a full https:// URL`); } }

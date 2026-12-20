@@ -1,7 +1,7 @@
-// Homework. To set one, add an entry on the line after `const HOMEWORK = [` and push (write.html writes the entry).
+// Homework. To set one, add an entry at the top of the list below and push (write.html writes the entry).
 // Order does not matter: the page sorts by due date. Check it first with: node tools/check-homework.js
 // An entry needs id, t and due; without one of them the page leaves it out.
-//   { id: "HW05",                  never reuse an id: links and "handed in" ticks point at it
+//   { id: "HW00",                  never reuse an id: links and "handed in" ticks point at it
 //     t: { zh, en },               the title
 //     body: { zh, en },            what to do, in two or three sentences
 //     due: "YYYY-MM-DD",

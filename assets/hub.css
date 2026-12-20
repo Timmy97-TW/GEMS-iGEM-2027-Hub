@@ -630,6 +630,12 @@ details.past > summary + * { margin-top: 28px; }
 .h2row.h2--gap + * { margin-top: 0; }
 .grps > .grp:first-child { margin-top: 20px; }
 details.past--gap { margin: 56px 0 0; }
+.ids--site { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 40px; }
+.ids--site li { grid-template-columns: 64px minmax(0, 1fr); align-items: baseline; }
+.ids--site li > code { grid-row: auto; font-size: 14.5px; }
+.ids--site a:hover { color: var(--blue); }
+@media (max-width: 860px) { .ids--site { grid-template-columns: 1fr 1fr; gap: 0 24px; } }
+@media (max-width: 480px) { .ids--site { grid-template-columns: 1fr; } }
 .ids--tab li { grid-template-columns: minmax(0, 1fr); }
 .ids--tab li > * { grid-column: 1; }
 @media (max-width: 640px) { .h2--gap, details.past--gap { margin-top: 44px; } .gsec { padding-top: 44px; } .lg { margin-top: 36px; } }

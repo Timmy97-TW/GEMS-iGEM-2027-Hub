@@ -60,9 +60,7 @@ const CAL_REPEATS = [
 
 // ---- 3. CAL_SHIFTS: who is in the lab when. One entry per time slot, and per task or bench when the lab is shared.
 // A shift with neither task nor group is an all-team slot. It is named after its task, else its type of work.
-//   { id: "S-0720-0900",           optional: a label for finding this line again (the form on write.html writes one).
-//                                  The calendar does not read it: a shift is told apart by its date, start and task or group.
-//     date: "2027-07-20", start: "09:00", end: "12:00",
+//   { date: "2027-07-20", start: "09:00", end: "12:00",
 //     task: "K004",                optional: or "T0105"
 //     group: "wet",                optional
 //     seat: { zh: "Bench A", en: "Bench A" },   optional: a bench, a machine or a role

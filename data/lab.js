@@ -7,8 +7,8 @@
 // Lab shifts are not here: they are CAL_SHIFTS in data/calendar.js, and this page shows the next few.
 // Text is { zh: "…", en: "…" }, or one plain string when it reads the same in both languages. A list left empty hides its section.
 //
-// asof       the day this file was last edited, YYYY-MM-DD. Nothing else here says when the lists were last
-//            looked at, so keep it current (a protocol's `updated` is used when it is newer).
+// asof       optional, YYYY-MM-DD: the day the lists were last looked at. The page shows "data as of" this day,
+//            or the newest protocol `updated` when that is later; with neither, it shows no date.
 //
 // rules      the few rules that matter. Keep it short: five is plenty.
 //            { t: {zh,en}, why: {zh,en} }                      why = one sentence, optional

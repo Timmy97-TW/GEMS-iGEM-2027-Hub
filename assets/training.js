@@ -95,7 +95,8 @@
     let P = raw.passed == null ? {} : raw.passed, PW = "passed";
     if (raw.log != null && !Array.isArray(raw.log)) bad("TRAINING.log", ["is not a list", "不是清單"]);
     const log = arr(raw.log).map((e, i) => {
-      if (!e || typeof e !== "object" || !isDate(e.d)) { bad(`log[${i}]`, ["has no day (d: \"YYYY-MM-DD\"), so it is not read", "沒有日期（d: \"YYYY-MM-DD\"），這一筆沒有讀"], true); return null; }
+      if (!e || typeof e !== "object" || none(e.d)) { bad(`log[${i}]`, ["has no day (d: \"YYYY-MM-DD\"), so it is not read", "沒有日期（d: \"YYYY-MM-DD\"），這一筆沒有讀"], true); return null; }
+      if (!isDate(e.d)) { bad(`log[${i}]`, [`d ${show(e.d)} is not a real day (YYYY-MM-DD), so it is not read`, `d ${show(e.d)} 不是真的日期（YYYY-MM-DD），這一筆沒有讀`], true); return null; }
       if (!e.passed || typeof e.passed !== "object" || Array.isArray(e.passed)) { bad(`log[${i}] ${e.d}`, ["passed is not an object of module id → count or names, so it is not read", "passed 要寫成「模組編號: 人數或名單」，這一筆沒有讀"], true); return null; }
       return { d: e.d, passed: e.passed, i };
     }).filter(Boolean).sort((a, b) => b.d.localeCompare(a.d) || a.i - b.i);

@@ -8,7 +8,7 @@
 // PUBLIC, and the students are minors: an owner is a seat code, never a person's name. No contacts, no meeting links.
 // Text is { zh: "…", en: "…" }, or one plain string when it reads the same in both languages.
 //
-// asof     the day this file was last edited, YYYY-MM-DD.
+// asof     optional, YYYY-MM-DD: the day this file was last looked at. Left out, the page shows no "data as of" line.
 // source   where the official criteria are.   { t: {zh,en}, url: "https://…" }   Leave url "" until the pages are out.
 //
 // groups   what the items are grouped under, in the order shown.

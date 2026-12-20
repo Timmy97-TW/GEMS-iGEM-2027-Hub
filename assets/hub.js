@@ -24,7 +24,8 @@
 
   // ---------- dates (Taipei). ?now=YYYY-MM-DD previews another day. ----------
   const DAY = 864e5;
-  const isDate = v => typeof v === "string" && /^\d{4}-\d\d-\d\d$/.test(v) && !isNaN(Date.parse(v + "T00:00:00Z"));
+  // a real day: 2027-02-30 parses, and comes back as 3/2, so the date has to survive the round trip
+  const isDate = v => typeof v === "string" && /^\d{4}-\d\d-\d\d$/.test(v) && !isNaN(Date.parse(v + "T00:00:00Z")) && new Date(v + "T00:00:00Z").toISOString().slice(0, 10) === v;
   const TODAY = isDate((QS.get("now") || "").slice(0, 10)) ? QS.get("now").slice(0, 10) : new Date(Date.now() + 8 * 36e5).toISOString().slice(0, 10);
   const utc = d => new Date(d + "T00:00:00Z");
   const iso = x => x.toISOString().slice(0, 10);
@@ -214,7 +215,9 @@
     const p = NAV.concat(MORE).find(x => x.k === PAGE);
     document.title = !p || PAGE === "home" ? SITE() : `${L(p)} · ${SITE()}`;
   }
-  const problems = () => PROBLEMS.length ? `<div class="wrap"><p class="warn">${tx("有資料沒有載入：", "Some data did not load: ")}${PROBLEMS.map(p => `<code>${esc(p.path || "data/" + p.file)}</code> ${p.n ? tx(`略過 ${p.n} 筆格式不對的`, `${p.n} malformed ${p.n === 1 ? "entry" : "entries"} skipped`) : tx("讀不到", "could not be read")}`).join(tx("；", "; "))}${tx("。格式寫在每個檔案的開頭。", ". Each file starts with the shape of an entry.")}</p></div>` : "";
+  // A file that could not be read is named to everyone. Skipped rows are an editor's business: ?staff shows them.
+  const problems = () => { const lost = PROBLEMS.filter(p => !p.n), bad = STAFF ? PROBLEMS.filter(p => p.n) : [], name = p => `<code>${esc(p.path || "data/" + p.file)}</code>`;
+    return lost.length || bad.length ? `<div class="wrap"><p class="warn">${[lost.length ? tx("讀不到：", "Could not be read: ") + lost.map(name).join(tx("、", ", ")) : "", bad.length ? bad.map(p => `${name(p)} ${tx(`略過 ${p.n} 筆格式不對的`, `${p.n} malformed ${p.n === 1 ? "entry" : "entries"} skipped`)}`).join(tx("；", "; ")) : ""].filter(Boolean).join(tx("。", ". "))}${tx("。", ".")}</p></div>` : ""; };
 
   // ---------- year ribbon ----------
   function ribbon() {
@@ -263,7 +266,7 @@
   const track = (mon, showWeek) => {
     if (!PHASES.length || TODAY < KICK || TODAY > LAST) return "";
     const span = diff(KICK, LAST) || 1, x = d => Math.max(0, Math.min(100, (diff(KICK, d) / span) * 100));
-    const total = Math.max(1, Math.ceil((diff(W1, LAST) + 1) / 7)), where = phaseOn(TODAY) || L((shadeOn(TODAY) || {}).n);
+    const total = Math.max(1, Math.ceil((diff(W1, LAST) + 1) / 7)), where = phaseOn(TODAY) || stageName() || L((shadeOn(TODAY) || {}).n);
     return `<div class="pt" aria-hidden="true">${PHASES.map(b => { const fill = TODAY > b.e ? 100 : TODAY < b.s ? 0 : ((diff(b.s, TODAY) + 1) / (diff(b.s, b.e) + 1)) * 100;
       return `<i style="left:${x(b.s)}%;width:calc(${x(addDays(b.e, 1)) - x(b.s)}% - 3px)" title="${esc(L(b.n))}"><u style="width:${fill}%"></u></i>`; }).join("")}</div>
       <p class="pt__k"><b>${esc(where)}</b><span class="tn">${showWeek ? esc(weekLabel(mon)) + tx(" ／ ", " of ") : ""}${tx(`共 ${total} 週`, showWeek ? total : `${total} weeks`)}</span></p>`;
@@ -285,6 +288,10 @@
     if (crunch || (dv && dv.freeze && dv.freeze.days <= 70)) return "late";
     return "work";
   };
+
+  // Between two phases of data/season.js the bar still says where the team is, from the stage worked out above.
+  const STAGE_N = { topic: ["選題", "Choosing the topic"], fixed: ["題目已定", "Topic fixed"], training: ["訓練", "Training"] };
+  const stageName = () => { const n = STAGE_N[stage()]; return n ? tx(...n) : ""; };
 
   // The next six weeks from the merged list: a repeating event shows its next date only, and ticked homework and
   // lab shifts are left out. noHw: the homework tile is on the page, so homework is not listed twice.
@@ -483,7 +490,7 @@
     const dark = firstOf(plan.dark), lead = plan.lead.map(f => safeCall(f) || "").join("");
     const ag = over ? [] : agenda(plan.lead.includes(hwTile) && hwLiveList().length > 0);
     const agT = ag.length ? tile(tx("接下來", "Coming up"), more("calendar.html", tx("行事曆", "Calendar")), `<ul class="list ag">${ag.map(agRow).join("")}</ul>`, "o4") : "";
-    const newsT = news.length ? tile(tx("公告", "News"), more("weekly.html#pinned", tx("全部", "All")), `<ul class="list list--date">${news.map(a => `<li><time datetime="${a.d}">${esc(md(a.d))}</time><a href="${a.to ? esc(a.to) : `weekly.html#${a.week}`}">${esc(L(a.t))}</a></li>`).join("")}</ul>`, "o5") : "";
+    const newsT = news.length ? tile(tx("公告", "News"), more("weekly.html#all", tx("全部", "All")), `<ul class="list list--date">${news.map(a => `<li><time datetime="${a.d}">${esc(md(a.d))}</time><a href="${a.to ? esc(a.to) : `weekly.html#${a.week}`}">${esc(L(a.t))}</a></li>`).join("")}</ul>`, "o5") : "";
     // Two columns. On a phone they become one list: to do, the number to watch, what leads, coming up, news.
     // Drawn as two columns; balance() then moves each tile to the shorter one. On a phone it is one list in this order.
     const a = goals + lead, b = dark + agT + newsT, st = staffTile();
@@ -708,8 +715,17 @@
   const REF_RULES = () => sea("principles").filter(x => x.t && current(x.t, x.d));
   const REF_GATES = () => sea("gates").filter(x => x.t && current(x.t, x.rule));
   const REF_IDS = () => (Array.isArray(SEA.ids) ? SEA.ids : []).filter(r => Array.isArray(r) && r[0]);
+  // The ids this site's own pages use, each with the page that lists them. Written here because no data file holds them.
+  const SITE_IDS = [
+    ["K001", "任務", "Task", "tasks.html"], ["T0101", "Roadmap 任務", "Roadmap task", "roadmap.html"], ["N04", "里程碑", "Milestone", "roadmap.html#milestones"],
+    ["D001", "交付物", "Deliverable", "deliverables.html"], ["HW01", "作業", "Homework", "homework.html"], ["RQ01", "研究問題", "Research question", "research.html"],
+    ["A1", "系統的組成", "Part of the system", "project.html"], ["U1", "還不知道的事", "Open question", "project.html"], ["H1", "目前的假設", "Assumption", "project.html"], ["C1", "候選題目", "Candidate topic", "project.html"],
+    ["P01", "Protocol", "Protocol", "lab.html"], ["G01", "設備", "Equipment", "lab.html"], ["O01", "採購", "Order", "lab.html"],
+    ["C01", "Construct", "Construct", "runs.html"], ["R001", "實驗", "Run", "runs.html"]];
   const G = [
-    ["ids", ["ID", "IDs"], () => { const ids = REF_IDS(), ch = sea("chains").filter(c => Array.isArray(c.ids)); return ids.length ? `<h2 class="h2">ID<span class="tn">${ids.length}</span></h2>
+    ["site", ["本站的編號", "IDs on this site"], () => `<h2 class="h2">${tx("本站的編號", "IDs on this site")}<span class="tn">${SITE_IDS.length}</span></h2>
+      <ul class="ids ids--site">${SITE_IDS.map(([c, zh, en, href]) => `<li><code>${c}</code><h3><a href="${href}">${tx(zh, en)}</a></h3></li>`).join("")}</ul>`],
+    ["ids", ["Hub 試算表的 ID", "Hub Sheet IDs"], () => { const ids = REF_IDS(), ch = sea("chains").filter(c => Array.isArray(c.ids)); return ids.length ? `<h2 class="h2">${tx("Hub 試算表的 ID", "Hub Sheet IDs")}<span class="tn">${ids.length}</span></h2>
       ${ch.length ? `<div class="chains">${ch.map(c => `<p><b>${esc(L(c.name))}</b>${c.ids.map(x => `<code>${esc(x)}</code>`).join("<span>→</span>")}</p>`).join("")}</div>` : ""}
       <ul class="ids">${ids.map(r => `<li><code>${esc(r[0])}</code><h3>${esc(L(r[1]))}</h3>${r[3] ? `<p>${esc(r[3])}</p>` : ""}</li>`).join("")}</ul>` : ""; }],
     ["names", ["檔名", "File names"], () => { const parts = [["var(--blue)", "20270412", tx("日期", "Date"), tx("年月日八碼", "Eight digits")], ["var(--green)", "R0412", "ID", tx("屬於哪一筆紀錄", "The record it belongs to")], ["var(--violet)", "label", tx("標籤", "Label"), tx("幾個英文字，用連字號", "A few words, hyphenated")], ["var(--amber)", "v2", tx("版本", "Version"), tx("改了就加一，不寫 final", "Add one per change, never “final”")]];
@@ -732,7 +748,7 @@
   // One list of everything that has an address. Results come grouped by kind with a count; what is on the page
   // you are on comes first; Enter opens the first result. A kind's heading shows all of that kind.
   let INDEX = null;
-  const KIND = { page: ["頁面", "Pages"], task: ["任務", "Tasks"], date: ["日期", "Dates"], node: ["里程碑", "Milestones"], hw: ["作業", "Homework"], news: ["週報", "Weekly"], train: ["訓練", "Training"], proto: ["Protocol", "Protocols"], run: ["實驗", "Experiments"], deliv: ["交付物", "Deliverables"],
+  const KIND = { page: ["頁面", "Pages"], task: ["任務", "Tasks"], date: ["日期", "Dates"], node: ["里程碑", "Milestones"], hw: ["作業", "Homework"], news: ["週報", "Weekly"], train: ["訓練", "Training"], proto: ["Protocol", "Protocols"], run: ["實驗", "Experiments"], deliv: ["交付物", "Deliverables"], proj: ["題目", "Project"], rtask: ["Roadmap", "Roadmap"],
     link: ["連結", "Links"], member: ["隊員", "Members"], seat: ["席位", "Seats"], ask: ["問誰", "Who to ask"], id: ["ID", "IDs"], rec: ["Hub 分頁", "Hub tabs"], rule: ["規則", "Rules"] };
   const FILE = () => location.pathname.split("/").pop() || "index.html";
   function buildIndex() {
@@ -746,6 +762,14 @@
     if (WKs) { safeCall(() => WKs.notices(TODAY).forEach(a => add("news", L(a.t), `${md(a.d)}${L(a.body) ? " · " + L(a.body) : ""}`, `weekly.html#${a.week}`, `${both(a.t)} ${both(a.body)}`)));
       safeCall(() => WKs.posts().forEach(p => add("news", L(p.theme) || md(p.week), md(p.week), `weekly.html#${p.week}`, `${both(p.theme)} ${both(p.note)} ${p.decided.map(d => both(d.t)).join(" ")} ${p.next.map(n => both(n.t)).join(" ")} ${p.did.map(both).join(" ")}`))); }
     if (TKs) safeCall(() => TKs.list().forEach(t => add("task", `${t.id} · ${L(t.t)}`, [L(t.done), t.who.join("、")].filter(Boolean).join(" · "), `tasks.html#${t.id}`, `${both(t.t)} ${both(t.done)} ${t.who.join(" ")} ${t.type}`)));
+    // The project and the roadmap need only their data file on the page; project.js, where loaded, has already checked the entries.
+    const PJ = safeCall(() => ext("HubProject").get()) || obj(() => PROJECT, null);
+    if (PJ) { const rows = k => (Array.isArray(PJ[k]) ? PJ[k] : []).filter(x => x && typeof x.id === "string" && x.id && L(x.t));
+      if (L(PJ.name) || L(PJ.line)) add("proj", L(PJ.name) || tx("題目", "Project"), L(PJ.line), "project.html", `${both(PJ.name)} ${both(PJ.line)} ${both(PJ.problem)} ${both(PJ.approach)}`);
+      [["parts", "d"], ["unknowns", "how"], ["claims", "evidence"], ["candidates", ""]].forEach(([k, sub]) => rows(k).forEach(x => add("proj", `${x.id} · ${L(x.t)}`, sub ? L(x[sub]) : "", `project.html#${x.id}`, `${both(x.t)} ${sub ? both(x[sub]) : ""}`))); }
+    // read again here: on some pages data/roadmap.js comes after this file, and the index is built at the first search
+    const rm = liveD(obj(() => ROADMAP, null));
+    (rm && Array.isArray(rm.tasks) ? rm.tasks : []).forEach(t => { if (t && t.id && L(t.t)) add("rtask", `${t.id} · ${L(t.t)}`, isDate(t.s) && isDate(t.e) ? `${md(t.s)} – ${md(t.e)}` : "", `roadmap.html#${t.id}`, `${both(t.t)} ${t.n || ""}`); });
     // The pages below add themselves only where their own script is loaded; tasks and weekly posts load on every page.
     const each = (k, get, f) => { const H = ext(k); if (H) safeCall(() => get(H).forEach(x => { if (x && x.id) f(x); })); };
     each("HubTraining", H => H.modules(), m => add("train", L(m.t), L(m.goal), `training.html#${m.id}`, `${m.id} ${both(m.t)} ${both(m.goal)}`));
@@ -756,7 +780,8 @@
     ROLES.forEach(r => add("seat", `${L(r.name)} · ${r.code}`, L(r.own), `team.html#${r.code}`, `${both(r.name)} ${both(r.own)} ${(r.week || []).map(both).join(" ")}`));
     ROS.forEach(p => add("member", p.n, "", "team.html#roster"));
     ASKS.forEach(a => add("ask", L(a.q), L(a.a), "team.html#ask", `${both(a.q)} ${both(a.a)}`));
-    REF_IDS().forEach(r => add("id", `${r[0]} · ${L(r[1])}`, r[3] || "", "guide.html#ids", both(r[1])));
+    SITE_IDS.forEach(([c, zh, en, href]) => add("id", `${c} · ${tx(zh, en)}`, tx("本站的編號", "IDs on this site"), "guide.html#site", `${zh} ${en}`));
+    REF_IDS().forEach(r => add("id", `${r[0]} · ${L(r[1])}`, r[3] || tx("Hub 試算表", "Hub Sheet"), "guide.html#ids", both(r[1])));
     REF_TABS().forEach(h => add("rec", h.tab, L(h.why), "guide.html#tabs", both(h.why)));
     REF_RULES().forEach(p => add("rule", L(p.t), L(p.d), "guide.html#rules", `${both(p.t)} ${both(p.d)}`));
     REF_GATES().forEach(g => add("rule", L(g.t), L(g.rule), "guide.html#gates", `${both(g.t)} ${both(g.rule)}`));

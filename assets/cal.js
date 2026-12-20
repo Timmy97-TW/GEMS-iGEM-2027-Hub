@@ -10,7 +10,8 @@
 (function (root) {
   "use strict";
   const DAY = 864e5;
-  const isDate = v => typeof v === "string" && /^\d{4}-\d\d-\d\d$/.test(v) && !isNaN(Date.parse(v + "T00:00:00Z"));
+  // a real day: 2027-02-30 parses, and comes back as 3/2, so the date has to survive the round trip
+  const isDate = v => typeof v === "string" && /^\d{4}-\d\d-\d\d$/.test(v) && !isNaN(Date.parse(v + "T00:00:00Z")) && new Date(v + "T00:00:00Z").toISOString().slice(0, 10) === v;
   const isTime = v => typeof v === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(v);
   const isText = v => (typeof v === "string" && v.trim() !== "") || (!!v && typeof v === "object" && !!(v.zh || v.en));
   const isId = v => typeof v === "string" && /^[A-Za-z0-9_-]+$/.test(v);

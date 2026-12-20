@@ -228,15 +228,17 @@
     S.open = v.open === true;
     S.who = person(v.who);
   }
-  if (TYPE[QS.get("type")]) { S.type = QS.get("type"); S.view = "tasks"; }
-  if (QS.has("who")) { S.who = person(QS.get("who")); S.view = "tasks"; }
+  // A link that arrives with a filter in its address (type, st, parent, part) shows exactly that: the filters kept on this
+  // device, the person filter included, are set aside unless the address names a person too.
   const qId = k => { const v = QS.get(k) || ""; return /^[A-Za-z][\w-]{0,23}$/.test(v) ? v : ""; };
-  if (qId("parent") || qId("part")) { S.parent = qId("parent"); S.part = qId("part"); S.view = "tasks"; S.type = "*"; S.st = "*"; S.open = false; if (!QS.has("who")) S.who = ""; }
+  const qType = TYPE[QS.get("type")] ? QS.get("type") : "", qSt = ST[QS.get("st")] || QS.get("st") === "late" ? QS.get("st") : "";
+  if (qType || qSt || qId("parent") || qId("part")) Object.assign(S, { view: "tasks", type: qType || "*", st: qSt || "*", open: false, who: "", parent: qId("parent"), part: qId("part") });
+  if (QS.has("who")) { S.who = person(QS.get("who")); S.view = "tasks"; }
   // dropping the filter also drops it from the address, so a reload does not bring it back
   const dropQuery = (...ks) => { try { const u = new URL(location.href); if (!ks.some(k => u.searchParams.has(k))) return; ks.forEach(k => u.searchParams.delete(k)); history.replaceState(null, "", u); } catch (e) {} };
   const save = () => { if (!DEMO) try { localStorage.setItem(KEY, JSON.stringify({ view: S.view, type: S.type, st: S.st, open: S.open, who: S.who })); } catch (e) {} };
   const filtered = () => S.type !== "*" || S.st !== "*" || S.open || !!S.who || !!S.parent || !!S.part;
-  const clear = () => { S.type = "*"; S.st = "*"; S.open = false; S.who = ""; S.parent = ""; S.part = ""; dropQuery("parent", "part"); };
+  const clear = () => { S.type = "*"; S.st = "*"; S.open = false; S.who = ""; S.parent = ""; S.part = ""; dropQuery("parent", "part", "type", "st"); };
 
   const late = t => isLate(t, NOW);
   const match = t => (S.type === "*" || t.type === S.type) && (S.st === "*" || (S.st === "late" ? late(t) : t.st === S.st)) && (!S.open || t.open > 0) && (!S.who || t.who.includes(S.who)) && (!S.parent || t.parent === S.parent) && (!S.part || t.part === S.part);

@@ -15,9 +15,9 @@
 //             constructs (since); write asof only to show a later day than that.
 //
 // constructs  one per construct, plasmid or strain the team is making.
-//             { id: "C01", t: {zh,en}, what: {zh,en}, part: "A1", stage: "design", since: "YYYY-MM-DD",
+//             { id: "C00", t: {zh,en}, what: {zh,en}, part: "A1", stage: "design", since: "YYYY-MM-DD",
 //               order: "O01", tasks: ["K001"], note: {zh,en} }
-//             id     C + two digits, never reused: other pages link to runs.html#C01
+//             id     C + two digits, never reused: other pages link to runs.html#C00
 //             what   what it is for, one line
 //             part   optional: the part of the system it belongs to, an id in data/project.js (parts)
 //             stage  design | ordered | arrived | built | verified | tested
@@ -29,13 +29,13 @@
 //             note   optional: one line, what is holding it up
 //
 // runs        one per experiment run, any order (the page sorts newest first).
-//             { id: "R001", d: "YYYY-MM-DD", t: {zh,en}, aim: {zh,en}, protocol: "P01", constructs: ["C01"],
+//             { id: "R000", d: "YYYY-MM-DD", t: {zh,en}, aim: {zh,en}, protocol: "P01", constructs: <ids>,
 //               task: "K001", out: "worked", result: {zh,en}, next: {zh,en}, notebook: "https://…", cycle: "E1" }
-//             id         R + three digits, never reused: runs.html#R001
+//             id         R + three digits, never reused: runs.html#R000
 //             d          the day it was run (the first day, if it took several)
 //             aim        the question this run answers, one line
 //             protocol   optional: a protocol id in data/lab.js
-//             constructs optional: construct ids from the list above
+//             constructs optional: a list of construct ids from the list above, written ["C00", "C02"]
 //             task       optional: a task id from data/tasks.js
 //             out        worked | partly | failed | pending      pending = no result yet
 //             result     one sentence: what we learned. Needed for worked, partly and failed.

@@ -37,6 +37,7 @@
     arr(raw && raw.posts).forEach((p, i) => {
       if (!p || typeof p !== "object" || !isDay(p.week)) return say(p && typeof p === "object" && str(p.week) ? str(p.week) : `posts[${i}]`, "week", "週次不是 YYYY-MM-DD 的日期，這一篇沒有顯示。", "week is not a YYYY-MM-DD date; the post is not shown.");
       const week = sat(p.week);
+      if (week !== p.week) say(week, "week", `寫的是 ${p.week}，不是星期六；這一篇算在 ${week} 那一週。`, `is ${p.week}, which is not a Saturday; the post is filed under the week of ${week}.`);
       if (seen.has(week)) return say(week, "week", "這一週已經有一篇，後面這一篇沒有顯示。", "this week already has a post; the later one is not shown.");
       const rows = (key, f) => arr(p[key]).map((x, j) => { const at = `${key}[${j}]`, t = txt(inner(x, "t"));
         return t ? f(x && typeof x === "object" ? x : {}, t, at) : say(week, at, "沒有文字，這一列沒有顯示。", "has no text; the row is not shown."); }).filter(Boolean);

@@ -54,7 +54,7 @@ The first nine are in the nav; the rest are in the footer and linked from Today.
 
 | Page | Shows |
 |---|---|
-| `write.html` Update | The weekly routine with the state of each step, and forms for a weekly post, a task, a calendar entry, homework, the project, a run and training passes. Each form previews the real page, checks the entry with that page's own rules, and gives the text to paste. It runs in the browser and sends nothing |
+| `write.html` Update | The weekly routine with the state of each step, and forms for a weekly post or a week with no class, a task, a calendar entry, homework, the project, a run or a construct, and a training module or passes. Each form previews the real page, checks the entry with that page's own rules, and gives the text to paste. It runs in the browser and sends nothing |
 
 `week.html` and `announcements.html` forward to `weekly.html`; `milestones.html` forwards to `roadmap.html#milestones`. `attribution-board.html` is a self-contained demo of the board with invented names, marked `noindex`; no page links to it.
 
@@ -74,7 +74,8 @@ Everything a person edits is one entry in a file under `data/`. Each file starts
 
 | To do this | Edit | Form |
 |---|---|---|
-| Post the week | `data/weekly.js`: one entry at the top of `posts`; `week` is that Saturday. A Saturday with no class goes in `off` | Weekly |
+| Post the week | `data/weekly.js`: one entry at the top of `posts`; `week` is that Saturday | Weekly |
+| Mark a Saturday with no class | `data/weekly.js`: one line in `off`, so the week is not counted as a missing post | Weekly |
 | Post news | A `notice` in that week's post; `pin: true` keeps it in the pinned list | Weekly |
 | Add a task | `data/tasks.js`: one line after `tasks: [`, with a new `K###` id. Names in `who` are spelled as in `data/roster.js` | Task |
 | Update a task (status, who holds it, due date) | `data/tasks.js`: find the line with its id and replace the whole line | Task |
@@ -85,12 +86,13 @@ Everything a person edits is one entry in a file under `data/`. Each file starts
 | Confirm something provisional | Remove `tentative: true` from its entry in `data/calendar.js` | |
 | Set homework | `data/homework.js`: a new `id`, a title `t`, a `due` date | Homework |
 | List candidate topics, fix the topic, record how the definition changed | `data/project.js`. The form writes the whole object; replace everything from `const PROJECT = {` | Project |
-| Log a run | `data/runs.js`: one entry after `runs: [`. Failed runs are logged too | Run |
-| Add or move a construct, add a cycle | `constructs` and `cycles` in `data/runs.js` | |
-| Record training passes | `data/training.js`: one dated entry after `log: [`, newest first. Counts (`{ safety: 24 }`) while `showNames` is `false` | Training passes |
-| Add a training module | `modules` in `data/training.js` | |
-| Add a rule, a checklist step, a protocol, equipment or an order | `rules`, `before`, `protocols`, `gear`, `orders` in `data/lab.js`, and set `asof` | |
-| Add or update a deliverable | `groups` and `items` in `data/deliverables.js`, and set `asof`. Copy criteria from this year's official iGEM page named in `source`, never from memory or an earlier year | |
+| Log a run | `data/runs.js`: one entry at the top of `runs`. Failed runs are logged too | Experiment |
+| Add a construct, or move one to its next stage | `constructs` in `data/runs.js`: a new line, or the construct's line replaced | Experiment |
+| Add a design-build-test-learn cycle | `cycles` in `data/runs.js` | |
+| Record training passes | `data/training.js`: one dated entry at the top of `log`. Counts (`{ safety: 24 }`) while `showNames` is `false` | Training |
+| Add a training module | `data/training.js`: one entry at the end of `modules` (the page follows the order of the file) | Training |
+| Add a rule, a checklist step, a protocol, equipment or an order | `rules`, `before`, `protocols`, `gear`, `orders` in `data/lab.js` | |
+| Add or update a deliverable | `groups` and `items` in `data/deliverables.js`. Copy criteria from this year's official iGEM page named in `source`, never from memory or an earlier year | |
 | Change the Start here page | `data/start.js`, and set `asof`. Keep each step's `id`: readers' ticks are stored under it | |
 | Add a link, or open one that says "not open yet" | `data/links.js`: add a line, or fill in its `url` | |
 | Change who to ask | `ASK` in `data/team.js` | |
@@ -102,7 +104,9 @@ Everything a person edits is one entry in a file under `data/`. Each file starts
 
 Each data file with a page of its own has a check script named after it (`node tools/check-tasks.js`, `check-weekly`, `check-project`, `check-training`, `check-lab`, `check-deliverables`, `check-runs`, `check-start`, `check-homework`, `check-board-data`). `check-all.js` runs all of them.
 
-"Data as of" on Tasks, Project, Training and Experiments is the newest date found in the entries (`upd` on a task, `d` in a log or run), so there is no second line to edit; `asof` in those files is optional and only moves the date later. Lab, Deliverables and Start here have nothing else dated, so their `asof` is required.
+"Data as of" on Tasks, Project, Training and Experiments is the newest date found in the entries (`upd` on a task, `d` in a log or run), so there is no second line to edit; `asof` in those files is optional and only moves the date later. It is optional in Lab and Deliverables too: Lab falls back to the newest protocol `updated`, and without either the page shows no date. Start here has nothing else dated, so its `asof` is required.
+
+Each form says where the text goes and on which line of the file ("`posts: [` is on line 31"). The words it names occur once in the file.
 
 A date is entered once, in the file that owns it. Today, Mine and Calendar read one merged list that `assets/cal.js` builds from the milestones and breaks in `data/season.js`, the homework in `data/homework.js`, and `data/calendar.js`.
 

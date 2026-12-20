@@ -1,11 +1,12 @@
 // Project page (project.html): the one place that says what the team is building. Read by assets/project.js.
 // Edited by hand. After every edit run:  node tools/check-project.js
 // PUBLIC and the students are minors: no student names, schools, contacts or meeting links. Unpublished strategy stays out until the PI says so.
-// Every text is bilingual: { zh: "…", en: "…" }. A field left empty ("" or []) hides its section on the page.
+// Text is { zh: "…", en: "…" }, or one plain string when it reads the same in both languages. A field left empty ("" or []) hides its section on the page.
 //
 // status     "choosing" until the topic is fixed, then "set". While "choosing" the page shows the countdown, the funnel and `candidates` only.
 // decide     the day the topic is fixed, YYYY-MM-DD.
-// asof       the day this file was last edited, YYYY-MM-DD.
+// asof       optional, YYYY-MM-DD. The page shows "data as of" the newest day in `log` (or `decide`, once the topic is set);
+//            write asof only to show a later day than that. The form on write.html writes it for you.
 // name       project name.
 // line       one sentence: what we are building, and for whom.
 // problem    2–3 sentences: the problem.
@@ -30,10 +31,20 @@ const PROJECT = {
   line: { zh: "", en: "" },
   problem: { zh: "", en: "" },
   approach: { zh: "", en: "" },
-  parts: [],
-  unknowns: [],
-  claims: [],
-  scope: { yes: [], no: [] },
-  candidates: [],
-  log: []
+  parts: [
+  ],
+  unknowns: [
+  ],
+  claims: [
+  ],
+  scope: {
+    yes: [
+    ],
+    no: [
+    ]
+  },
+  candidates: [
+  ],
+  log: [
+  ]
 };

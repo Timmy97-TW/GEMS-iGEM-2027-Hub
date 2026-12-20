@@ -21,8 +21,10 @@ const filled = o => !!o && (typeof o === "string" ? !!s(o) : !!(s(o.zh) || s(o.e
 const isId = v => typeof v === "string" && /^[A-Za-z][\w-]*$/.test(v);
 const isUrl = v => typeof v === "string" && /^https:\/\/[^\s<>"']+$/i.test(v.trim());
 function text(where, o, need) {
-  if (o == null || (typeof o === "object" && !Array.isArray(o) && !filled(o))) { if (need) err(where, "is empty; write { zh: \"…\", en: \"…\" }"); return false; }
-  if (typeof o !== "object" || Array.isArray(o)) { err(where, "must be { zh: \"…\", en: \"…\" }, not " + (Array.isArray(o) ? "a list" : typeof o)); return false; }
+  if (o == null || o === "" || (typeof o === "object" && !Array.isArray(o) && !filled(o))) { if (need) err(where, "is empty; write { zh: \"…\", en: \"…\" } or one plain string"); return false; }
+  // one plain string is shown in both languages
+  if (typeof o === "string") { if (!s(o)) { if (need) err(where, "is empty"); return false; } if (/["“”]/.test(o)) warn(where, "uses \"…\" or “…”; Chinese text on the hub uses 「」"); return true; }
+  if (typeof o !== "object" || Array.isArray(o)) { err(where, "must be { zh: \"…\", en: \"…\" } or a plain string, not " + (Array.isArray(o) ? "a list" : typeof o)); return false; }
   ["zh", "en"].forEach(k => { if (!s(o[k])) err(`${where}.${k}`, `is missing (the ${k === "zh" ? "Chinese" : "English"} text)`); });
   if (/["“”]/.test(s(o.zh))) warn(`${where}.zh`, "uses \"…\" or “…”; Chinese text on the hub uses 「」");
   return true;
@@ -48,7 +50,8 @@ function ref(where, v, set, what, example) {
   else if (set && !set.has(v)) err(where, `"${v}" is not ${what} in its data file`);
 }
 
-if (!isDay(P.asof)) err("asof", `${JSON.stringify(P.asof)} is not a date; use "YYYY-MM-DD" (the day you edited this file)`); else if (P.asof > TODAY) warn("asof", `${P.asof} is in the future`);
+// asof is optional: the page shows the newest day among the runs and constructs unless asof is later
+if (P.asof == null || P.asof === "") {} else if (!isDay(P.asof)) err("asof", `${JSON.stringify(P.asof)} is not a date; use "YYYY-MM-DD", or leave asof out`); else if (P.asof > TODAY) warn("asof", `${P.asof} is in the future`);
 
 const STAGES = ["design", "ordered", "arrived", "built", "verified", "tested"];
 const cons = list("constructs", P.constructs), runs = list("runs", P.runs), cycles = list("cycles", P.cycles);

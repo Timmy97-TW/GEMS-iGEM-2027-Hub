@@ -1,7 +1,7 @@
 // Project page (project.html). Renders into <section id="page">, outside hub.js's #main.
 // Data: data/project.js (PROJECT, hand-edited). Optional, all read defensively: SEASON (funnel steps), RESEARCH (question titles),
 // TASKS (data/tasks.js, counts per work type), WEEKLY (data/weekly.js, latest decisions). No requests.
-// Also exposes window.HubProject = { get(), summary(today) } so other pages (Today) can show a Project card without this page's DOM.
+// Also exposes window.HubProject = { get(), summary(today), problems() } so other pages (Today) can show a Project card without this page's DOM.
 // project.html?demo shows a made-up topic (SAMPLE below) so the filled-in layout can be previewed; ?demo=choosing shows sample candidates.
 (() => {
   "use strict";
@@ -29,23 +29,48 @@
   const has = o => !!(o && (o.zh || o.en));
   const arr = v => (Array.isArray(v) ? v.filter(x => x && typeof x === "object") : []);
   const idOk = v => typeof v === "string" && /^[A-Za-z][\w-]*$/.test(v);
+  const url = v => (typeof v === "string" && /^https:\/\/[^\s<>"']+$/i.test(v.trim()) ? v.trim() : "");
+  // What clean() left out and why, for problems(): { id, field, why: { zh, en } }. Students never see it.
+  const kit = P => {
+    const say = (id, field, zh, en) => { P.push({ id: String(id), field, why: { zh, en } }); return null; };
+    const given = v => v != null && v !== "";
+    return { say,
+      day: (id, f, v) => (isDay(v) ? v : (given(v) && say(id, f, "不是 YYYY-MM-DD 的日期，沒有顯示。", "is not a YYYY-MM-DD date; it is not shown."), "")),
+      ref: (id, f, v) => (idOk(v) ? v : (given(v) && say(id, f, "不是編號，沒有顯示。", "is not an id; it is not shown."), "")),
+      web: (id, f, v) => (url(v) ? url(v) : (given(v) && say(id, f, "不是 https:// 開頭的網址，沒有顯示。", "is not an https:// address; it is not shown."), "")),
+      one: (id, f, v, map, d) => (map[v] ? v : (given(v) && say(id, f, `不是可用的值，改用 ${d}。`, `is not an allowed value; ${d} is used.`), d)),
+      refs: (id, f, v) => (Array.isArray(v) ? v : []).filter((x, i) => idOk(x) || say(id, `${f}[${i}]`, "不是編號，沒有顯示。", "is not an id; it is not shown.")) };
+  };
+  // rows with an id and a title; a row without either, or with an id already used, is left out
+  const rowsWith = (K, seen) => (key, list, f) => (Array.isArray(list) ? list : []).map((x, i) => {
+    const at = `${key}[${i}]`;
+    if (!x || typeof x !== "object") return K.say(at, "", "不是物件，沒有顯示。", "is not an object; it is not shown.");
+    if (!idOk(x.id)) return K.say(at, "id", "編號要用英文字母開頭，只能有英數字、- 和 _；這一筆沒有顯示。", "the id must start with a letter and hold only letters, digits, - and _; the row is not shown.");
+    if (seen.has(x.id)) return K.say(x.id, "id", "編號重複，後面這一筆沒有顯示。", "the id is used twice; the later row is not shown.");
+    const t = bi(x.t); if (!has(t)) return K.say(x.id, "t", "沒有標題，這一筆沒有顯示。", "has no title; the row is not shown.");
+    const more = f(x); if (!more) return null;
+    seen.add(x.id); return { id: x.id, t, ...more }; }).filter(Boolean);
+  const newest = (...days) => days.filter(isDay).sort().pop() || "";
   function clean(raw, demo) {
     const r = raw && typeof raw === "object" ? raw : {};
-    const seen = new Set();
-    const items = (list, f) => arr(list).map(x => { const t = bi(x.t); if (!idOk(x.id) || seen.has(x.id) || !has(t)) return null; seen.add(x.id); return { id: x.id, t, ...f(x) }; }).filter(Boolean);
+    const P = [], K = kit(P), items = rowsWith(K, new Set());
     const sc = r.scope && typeof r.scope === "object" ? r.scope : {};
-    const lines = v => (Array.isArray(v) ? v.map(bi).filter(has) : []);
+    const lines = (key, v) => (Array.isArray(v) ? v : []).map((x, i) => { const t = bi(x); return has(t) ? t : K.say(`scope.${key}[${i}]`, "", "沒有文字，沒有顯示。", "has no text; it is not shown."); }).filter(Boolean);
+    if (r.status != null && r.status !== "set" && r.status !== "choosing") K.say("status", "", "只能是 choosing 或 set，現在當成 choosing。", "must be choosing or set; choosing is used.");
+    const decide = K.day("decide", "", r.decide), status = r.status === "set" ? "set" : "choosing";
+    const log = (Array.isArray(r.log) ? r.log : []).map((x, i) => { const o = x && typeof x === "object" ? x : {}, d = K.day(`log[${i}]`, "d", o.d), t = bi(o.t);
+      if (!d || !has(t)) return K.say(`log[${i}]`, d ? "t" : "d", "要有日期和文字，這一筆沒有顯示。", "needs a day and a text; the entry is not shown."); return { d, t }; }).filter(Boolean).sort((a, b) => b.d.localeCompare(a.d));
     return {
-      status: r.status === "set" ? "set" : "choosing",
-      decide: isDay(r.decide) ? r.decide : "", asof: isDay(r.asof) ? r.asof : "",
+      status, decide,
+      // the day shown as "data as of": the newest day in the log (or the decision day once the topic is set), unless asof is later
+      asof: newest(K.day("asof", "", r.asof), log.length ? log[0].d : "", status === "set" ? decide : ""),
       name: bi(r.name), line: bi(r.line), problem: bi(r.problem), approach: bi(r.approach),
-      parts: items(r.parts, x => ({ type: TYPE[x.type] ? x.type : "all", d: bi(x.d) })),
-      unknowns: items(r.unknowns, x => ({ how: bi(x.how), st: UST[x.st] ? x.st : "open" })),
-      claims: items(r.claims, x => ({ evidence: bi(x.evidence), rq: idOk(x.rq) ? x.rq : "" })),
-      scope: { yes: lines(sc.yes), no: lines(sc.no) },
-      candidates: items(r.candidates, x => ({ st: CST[x.st] ? x.st : "in" })),
-      log: arr(r.log).map(x => ({ d: isDay(x.d) ? x.d : "", t: bi(x.t) })).filter(x => x.d && has(x.t)).sort((a, b) => b.d.localeCompare(a.d)),
-      demo: !!demo
+      parts: items("parts", r.parts, x => ({ type: K.one(x.id, "type", x.type, TYPE, "all"), d: bi(x.d) })),
+      unknowns: items("unknowns", r.unknowns, x => ({ how: bi(x.how), st: K.one(x.id, "st", x.st, UST, "open") })),
+      claims: items("claims", r.claims, x => ({ evidence: bi(x.evidence), rq: K.ref(x.id, "rq", x.rq) })),
+      scope: { yes: lines("yes", sc.yes), no: lines("no", sc.no) },
+      candidates: items("candidates", r.candidates, x => ({ st: K.one(x.id, "st", x.st, CST, "in") })),
+      log, problems: P, demo: !!demo
     };
   }
 
@@ -106,7 +131,8 @@
       demo: d.demo, href: "project.html"
     };
   }
-  window.HubProject = { get: data, summary };
+  // problems(): what data/project.js holds that the page left out or changed, as [ { id, field, why: { zh, en } } ]
+  window.HubProject = { get: data, summary, problems: () => data().problems.slice() };
   if (!ON_PAGE) return;
 
   // ---------- language: the hub's saved choice ----------
@@ -220,7 +246,12 @@
     root.querySelectorAll(".is-hit").forEach(x => x.classList.remove("is-hit")); t.classList.add("is-hit"); hit = id; t.scrollIntoView({ block: "center" }); };
   let hit = "";
   const mark = () => { const t = hit && document.getElementById(hit); if (t && root.contains(t)) t.classList.add("is-hit"); };
-  const render = () => { try { const d = data(); root.innerHTML = d.status === "set" ? project(d) : choosing(d, today()); }
+  // Instructors only (index.html?staff stores gems27.staff on this device): what the page left out of the data file, and why.
+  const staffNote = (list, demo) => { let on = false; try { on = localStorage.getItem("gems27.staff") === "1"; } catch (e) {}
+    const w = root.querySelector(".wrap"); if (!on || demo || !w || !list.length) return;
+    w.insertAdjacentHTML("beforeend", `<details class="staff-note" id="problems"><summary>${tx(`${list.length} 筆資料有問題`, `${list.length} data problem${list.length === 1 ? "" : "s"}`)}</summary><ul>${list.map(p => `<li><b>${esc([p.id, p.field].filter(Boolean).join(" · "))}</b>${esc(L(p.why))}</li>`).join("")}</ul></details>`); };
+  const render = () => { draw(); staffNote(get(() => data().problems) || [], !!demoMode()); };
+  const draw = () => { try { const d = data(); root.innerHTML = d.status === "set" ? project(d) : choosing(d, today()); }
     catch (e) { root.innerHTML = `<div class="wrap"><div class="p-hero"><h1 class="h1">${tx("題目", "Project")}</h1><p class="lede">${tx("資料讀不到。", "The data could not be read.")}</p></div></div>`; } };
   document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-lang]"); if (b && (b.dataset.lang === "zh" || b.dataset.lang === "en")) { lang = b.dataset.lang; render(); mark(); } });
   addEventListener("hashchange", jump);

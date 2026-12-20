@@ -38,7 +38,8 @@
     if (!raw || typeof raw !== "object" || !Array.isArray(raw.tasks)) { bad("TASKS", "is missing, or TASKS.tasks is not a list", true); out.broken = true; return out; }
     if (!out.people.length) bad("ROSTER", "data/roster.js did not load or lists nobody, so no name can be shown");
 
-    if (isDate(raw.asof)) out.asof = raw.asof; else bad("TASKS.asof", `${show(raw.asof)} is not a YYYY-MM-DD date`);
+    // asof is optional: the day shown is the newest `upd` among the tasks, unless asof is later
+    if (isDate(raw.asof)) out.asof = raw.asof; else if (!none(raw.asof)) bad("TASKS.asof", `${show(raw.asof)} is not a YYYY-MM-DD date`);
     if (raw.claim != null) {
       if (raw.claim && typeof raw.claim === "object" && /^https?:\/\//i.test(raw.claim.url || "")) out.claim = { url: raw.claim.url, label: isText(raw.claim.label) ? raw.claim.label : null };
       else bad("TASKS.claim", "needs a url that starts with https://");
@@ -89,8 +90,11 @@
         else bad(at, `part ${show(x.part)} is not an id`);
       }
       const st = x.st || "todo";
+      let upd = "";
+      if (!none(x.upd)) { if (isDate(x.upd)) upd = x.upd; else bad(at, `upd ${show(x.upd)} is not a YYYY-MM-DD date`); }
+      if (upd && (!out.asof || upd > out.asof)) out.asof = upd;
       out.tasks.push({ id: x.id, parent, part, type: x.type, t: x.t, done: isText(x.done) ? x.done : "", seats, who, lead, s: x.s || "", due: x.due || "", st,
-        needs: arr(x.needs).slice(), train, link, open: st === "done" ? 0 : seats - who.length, _at: at });
+        needs: arr(x.needs).slice(), train, link, upd, open: st === "done" ? 0 : seats - who.length, _at: at });
     });
     // needs can only point at a row that was kept
     out.tasks.forEach(t => {
@@ -136,7 +140,8 @@
     people: () => data().people.slice(),
     claim: () => data().claim,
     asof: () => data().asof,
-    problems: () => data().problems.slice(),
+    // Each problem: { where, msg, skip, warn } and, in the shape every page helper uses, { id, field, why: { zh, en } } (why is the same English sentence in both).
+    problems: () => data().problems.map(p => Object.assign({ id: (/\bK\d{3}\b/.exec(p.where) || [p.where])[0], field: "", why: { zh: p.msg, en: p.msg } }, p)),
     broken: () => !!data().broken,
     // The sample set behind ?demo, also used to test tools/check-tasks.js. Placeholder people only.
     demo
@@ -339,7 +344,12 @@
   }
 
   // ---------- page ----------
-  function render() {
+  // Instructors only (index.html?staff stores gems27.staff on this device): what the page left out of the data file, and why.
+  const staffNote = (list, demo) => { let on = false; try { on = localStorage.getItem("gems27.staff") === "1"; } catch (e) {}
+    const w = el.querySelector(".wrap"); if (!on || demo || !w || !list.length) return;
+    w.insertAdjacentHTML("beforeend", `<details class="staff-note" id="problems"><summary>${tx(`${list.length} 筆資料有問題`, `${list.length} data problem${list.length === 1 ? "" : "s"}`)}</summary><ul>${list.map(p => `<li><b>${esc([p.id, p.field].filter(Boolean).join(" · "))}</b>${esc(L(p.why))}</li>`).join("")}</ul></details>`); };
+  function render() { draw(); staffNote(D.problems.filter(p => !p.warn).map(p => ({ id: p.where, field: "", why: p.msg })), DEMO); }
+  function draw() {
     const fk = document.activeElement && el.contains(document.activeElement) ? document.activeElement.dataset.fk : "";
     const title = `<h1 class="h1">${tx("任務", "Tasks")}</h1>`;
     const errs = D.problems.filter(p => !p.warn);

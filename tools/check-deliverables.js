@@ -23,8 +23,10 @@ const isId = v => typeof v === "string" && /^[A-Za-z][\w-]*$/.test(v);
 const isUrl = v => typeof v === "string" && /^https:\/\/[^\s<>"']+$/i.test(v.trim());
 const isLocal = v => typeof v === "string" && /^[\w-]+\.html([?#][^\s<>"']*)?$/.test(v.trim());
 function text(where, o, need) {
-  if (o == null || (typeof o === "object" && !Array.isArray(o) && !filled(o))) { if (need) err(where, "is empty; write { zh: \"…\", en: \"…\" }"); return false; }
-  if (typeof o !== "object" || Array.isArray(o)) { err(where, "must be { zh: \"…\", en: \"…\" }, not " + (Array.isArray(o) ? "a list" : typeof o)); return false; }
+  if (o == null || o === "" || (typeof o === "object" && !Array.isArray(o) && !filled(o))) { if (need) err(where, "is empty; write { zh: \"…\", en: \"…\" } or one plain string"); return false; }
+  // one plain string is shown in both languages
+  if (typeof o === "string") { if (!s(o)) { if (need) err(where, "is empty"); return false; } if (/["“”]/.test(o)) warn(where, "uses \"…\" or “…”; Chinese text on the hub uses 「」"); return true; }
+  if (typeof o !== "object" || Array.isArray(o)) { err(where, "must be { zh: \"…\", en: \"…\" } or a plain string, not " + (Array.isArray(o) ? "a list" : typeof o)); return false; }
   ["zh", "en"].forEach(k => { if (!s(o[k])) err(`${where}.${k}`, `is missing (the ${k === "zh" ? "Chinese" : "English"} text)`); });
   if (/["“”]/.test(s(o.zh))) warn(`${where}.zh`, "uses \"…\" or “…”; Chinese text on the hub uses 「」");
   return true;
@@ -42,6 +44,7 @@ const TK = optional("tasks.js", "TASKS"), taskIds = TK && Array.isArray(TK.tasks
 const ROSTER = optional("roster.js", "ROSTER"), names = (Array.isArray(ROSTER) ? ROSTER : []).map(r => r && s(r.n)).filter(Boolean);
 const heldNames = HOLDERS && typeof HOLDERS === "object" ? Object.values(HOLDERS).flat().filter(n => typeof n === "string").map(s) : [];
 
+// asof stays required here: nothing else in this file says when it was last looked at
 if (!isDay(P.asof)) err("asof", `${JSON.stringify(P.asof)} is not a date; use "YYYY-MM-DD" (the day you edited this file)`); else if (P.asof > TODAY) warn("asof", `${P.asof} is in the future`);
 
 const groups = list("groups", P.groups), items = list("items", P.items);

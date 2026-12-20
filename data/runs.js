@@ -9,9 +9,10 @@
 // PUBLIC, and the students are minors: this is a team record, so no person's name anywhere (who did what is on the
 // Growth board). No contacts, no meeting links. Before the topic is published, keep names here as neutral as the
 // instructor asks.
-// Every text is bilingual: { zh: "…", en: "…" }.
+// Text is { zh: "…", en: "…" }, or one plain string when it reads the same in both languages.
 //
-// asof        the day this file was last edited, YYYY-MM-DD.
+// asof        optional, YYYY-MM-DD. The page shows "data as of" the newest day among the runs (d) and the
+//             constructs (since); write asof only to show a later day than that.
 //
 // constructs  one per construct, plasmid or strain the team is making.
 //             { id: "C01", t: {zh,en}, what: {zh,en}, part: "A1", stage: "design", since: "YYYY-MM-DD",
@@ -50,7 +51,10 @@
 // To see a filled-in page with made-up content, open runs.html?demo (the sample lives in assets/runs.js, not here).
 const RUNS = {
   asof: "2026-12-19",
-  constructs: [],
-  runs: [],
-  cycles: []
+  constructs: [
+  ],
+  runs: [
+  ],
+  cycles: [
+  ]
 };

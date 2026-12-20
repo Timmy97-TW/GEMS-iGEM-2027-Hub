@@ -35,7 +35,8 @@
     out.people = names.length;
     const LINK = Object.fromEntries(arr(links).filter(l => l && isStr(l.id)).map(l => [l.id, l]));
     if (!raw || typeof raw !== "object" || !Array.isArray(raw.modules)) { bad("TRAINING", "is missing, or TRAINING.modules is not a list", true); out.broken = true; return out; }
-    if (isDate(raw.asof)) out.asof = raw.asof; else bad("TRAINING.asof", `${show(raw.asof)} is not a YYYY-MM-DD date`);
+    // asof is optional: the day shown is the newest day in the log, unless asof is later
+    if (isDate(raw.asof)) out.asof = raw.asof; else if (!none(raw.asof)) bad("TRAINING.asof", `${show(raw.asof)} is not a YYYY-MM-DD date`);
     if (raw.showNames === true) out.showNames = true; else if (raw.showNames !== false) bad("TRAINING.showNames", `${show(raw.showNames)} is not true or false; names stay hidden`);
     if (out.showNames) out.names = names;
     if (!names.length) bad("ROSTER", "data/roster.js did not load or lists nobody, so nobody can be counted");
@@ -86,10 +87,26 @@
     });
 
     // passes: a count, or a list of names. Names are kept only while showNames is true.
-    const P = raw.passed == null ? {} : raw.passed;
+    // They are read from the newest entry of `log` (by its day; the first one when two share a day). Older entries are history.
+    // Without a log, the old `passed` is read.
+    let P = raw.passed == null ? {} : raw.passed, PW = "passed";
+    if (raw.log != null && !Array.isArray(raw.log)) bad("TRAINING.log", "is not a list");
+    const log = arr(raw.log).map((e, i) => {
+      if (!e || typeof e !== "object" || !isDate(e.d)) { bad(`log[${i}]`, "has no day (d: \"YYYY-MM-DD\"), so it is not read", true); return null; }
+      if (!e.passed || typeof e.passed !== "object" || Array.isArray(e.passed)) { bad(`log[${i}] ${e.d}`, "passed is not an object of module id → count or names, so it is not read", true); return null; }
+      return { d: e.d, passed: e.passed, i };
+    }).filter(Boolean).sort((a, b) => b.d.localeCompare(a.d) || a.i - b.i);
+    if (log.length) {
+      P = log[0].passed; PW = `log ${log[0].d} passed`;
+      if (!out.asof || log[0].d > out.asof) out.asof = log[0].d;
+      // names beside a date, twice, show the day someone passed: the file is public, so that is an error
+      log.slice(1).forEach(e => { if (Object.values(e.passed).some(Array.isArray)) bad(`log ${e.d}`, "an older entry lists names: two dated lists show the day someone passed. Keep one entry with names (replace it each time), or write counts"); });
+      if (raw.passed && typeof raw.passed === "object" && Object.keys(raw.passed).length) bad("TRAINING.passed", "is not read: log has entries", false, true);
+    }
+    out.log = log.map(e => e.d);
     if (typeof P !== "object" || Array.isArray(P)) bad("TRAINING.passed", "is not an object of module id → count or names");
     else Object.keys(P).forEach(id => {
-      const m = out.modules.find(z => z.id === id), v = P[id], at = `passed.${id}`;
+      const m = out.modules.find(z => z.id === id), v = P[id], at = `${PW}.${id}`;
       if (!m) return bad(at, "is not a module in this list");
       if (Number.isInteger(v) && v >= 0) {
         if (v > names.length) bad(at, `${v} passes for a roster of ${names.length}`);
@@ -141,7 +158,10 @@
     },
     showNames: () => data().showNames,
     asof: () => data().asof,
-    problems: () => data().problems.slice(),
+    // Each problem: { where, msg, skip, warn } and, in the shape every page helper uses, { id, field, why: { zh, en } } (why is the same English sentence in both).
+    problems: () => data().problems.map(p => Object.assign({ id: p.where, field: "", why: { zh: p.msg, en: p.msg } }, p)),
+    // the days the passes were counted, newest first
+    log: () => (data().log || []).slice(),
     broken: () => !!data().broken,
     demo
   };
@@ -260,7 +280,12 @@
   }
 
   // ---------- page ----------
-  function render() {
+  // Instructors only (index.html?staff stores gems27.staff on this device): what the page left out of the data file, and why.
+  const staffNote = (list, demo) => { let on = false; try { on = localStorage.getItem("gems27.staff") === "1"; } catch (e) {}
+    const w = el.querySelector(".wrap"); if (!on || demo || !w || !list.length) return;
+    w.insertAdjacentHTML("beforeend", `<details class="staff-note" id="problems"><summary>${tx(`${list.length} 筆資料有問題`, `${list.length} data problem${list.length === 1 ? "" : "s"}`)}</summary><ul>${list.map(p => `<li><b>${esc([p.id, p.field].filter(Boolean).join(" · "))}</b>${esc(L(p.why))}</li>`).join("")}</ul></details>`); };
+  function render() { draw(); staffNote(D.problems.filter(p => !p.warn).map(p => ({ id: p.where, field: "", why: p.msg })), DEMO); }
+  function draw() {
     const title = `<h1 class="h1">${tx("訓練", "Training")}</h1>`;
     const shown = D.problems.filter(p => !p.warn);
     const note = shown.length ? `<p class="tr-note">${tx(`data/training.js 有 ${shown.length} 處格式問題，其中 ${shown.filter(p => p.skip).length} 個模組沒有顯示。`, `data/training.js has ${shown.length} format problem${shown.length === 1 ? "" : "s"}; ${shown.filter(p => p.skip).length} module(s) are not shown.`)}</p>` : "";

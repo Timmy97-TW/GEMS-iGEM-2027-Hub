@@ -54,4 +54,4 @@ if (errors.length) {
   errors.forEach(p => console.error(`  ${p.where}: ${p.msg}${p.skip ? "  [not shown]" : ""}`));
   process.exit(1);
 }
-console.log(`${rel(FILE)}: OK. ${out.modules.length} module${out.modules.length === 1 ? "" : "s"}, ${out.modules.reduce((n, m) => n + m.n, 0)} passes recorded for ${out.people} people, names ${out.showNames ? "SHOWN" : "hidden"}, as of ${out.asof}.`);
+console.log(`${rel(FILE)}: OK. ${out.modules.length} module${out.modules.length === 1 ? "" : "s"}, ${out.modules.reduce((n, m) => n + m.n, 0)} passes recorded for ${out.people} people, names ${out.showNames ? "SHOWN" : "hidden"}${out.asof ? `, as of ${out.asof}` : ""}.`);

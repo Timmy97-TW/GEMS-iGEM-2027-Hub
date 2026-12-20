@@ -155,3 +155,9 @@
 
 /* hub.js flashes a hash target with a 3 px blue ring; here the target keeps a steady 2 px black outline instead */
 #page .flash, #page.flash { animation: none; }
+
+/* instructors only (gems27.staff on this device): what the data file got wrong */
+#page .staff-note { margin-top: 40px; font-size: 14px; line-height: 1.5; color: var(--ink2); }
+#page .staff-note summary { cursor: pointer; width: fit-content; min-height: 32px; display: flex; align-items: center; }
+#page .staff-note ul { margin-top: 8px; display: grid; gap: 6px; }
+#page .staff-note b { color: var(--ink); font-weight: 600; margin-right: 8px; font-family: var(--mono); font-size: 13px; }

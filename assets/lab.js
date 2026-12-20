@@ -30,19 +30,43 @@
   const arr = v => (Array.isArray(v) ? v.filter(x => x && typeof x === "object") : []);
   const idOk = v => typeof v === "string" && /^[A-Za-z][\w-]*$/.test(v);
   const url = v => (typeof v === "string" && /^https:\/\/[^\s<>"']+$/i.test(v.trim()) ? v.trim() : "");
+  // What clean() left out and why, for problems(): { id, field, why: { zh, en } }. Students never see it.
+  const kit = P => {
+    const say = (id, field, zh, en) => { P.push({ id: String(id), field, why: { zh, en } }); return null; };
+    const given = v => v != null && v !== "";
+    return { say,
+      day: (id, f, v) => (isDay(v) ? v : (given(v) && say(id, f, "不是 YYYY-MM-DD 的日期，沒有顯示。", "is not a YYYY-MM-DD date; it is not shown."), "")),
+      ref: (id, f, v) => (idOk(v) ? v : (given(v) && say(id, f, "不是編號，沒有顯示。", "is not an id; it is not shown."), "")),
+      web: (id, f, v) => (url(v) ? url(v) : (given(v) && say(id, f, "不是 https:// 開頭的網址，沒有顯示。", "is not an https:// address; it is not shown."), "")),
+      one: (id, f, v, map, d) => (map[v] ? v : (given(v) && say(id, f, `不是可用的值，改用 ${d}。`, `is not an allowed value; ${d} is used.`), d)),
+      refs: (id, f, v) => (Array.isArray(v) ? v : []).filter((x, i) => idOk(x) || say(id, `${f}[${i}]`, "不是編號，沒有顯示。", "is not an id; it is not shown.")) };
+  };
+  // rows with an id and a title; a row without either, or with an id already used, is left out
+  const rowsWith = (K, seen) => (key, list, f) => (Array.isArray(list) ? list : []).map((x, i) => {
+    const at = `${key}[${i}]`;
+    if (!x || typeof x !== "object") return K.say(at, "", "不是物件，沒有顯示。", "is not an object; it is not shown.");
+    if (!idOk(x.id)) return K.say(at, "id", "編號要用英文字母開頭，只能有英數字、- 和 _；這一筆沒有顯示。", "the id must start with a letter and hold only letters, digits, - and _; the row is not shown.");
+    if (seen.has(x.id)) return K.say(x.id, "id", "編號重複，後面這一筆沒有顯示。", "the id is used twice; the later row is not shown.");
+    const t = bi(x.t); if (!has(t)) return K.say(x.id, "t", "沒有標題，這一筆沒有顯示。", "has no title; the row is not shown.");
+    const more = f(x); if (!more) return null;
+    seen.add(x.id); return { id: x.id, t, ...more }; }).filter(Boolean);
+  const newest = (...days) => days.filter(isDay).sort().pop() || "";
   function clean(raw, demo) {
     const r = raw && typeof raw === "object" ? raw : {};
-    const seen = new Set();
-    const items = (list, f) => arr(list).map(x => { const t = bi(x.t); if (!idOk(x.id) || seen.has(x.id) || !has(t)) return null; seen.add(x.id); return { id: x.id, t, ...f(x) }; }).filter(Boolean);
+    const P = [], K = kit(P), items = rowsWith(K, new Set());
+    const plain = (key, list, f) => (Array.isArray(list) ? list : []).map((x, i) => { const o = x && typeof x === "object" ? x : {}, t = bi(o.t);
+      return has(t) ? { t, ...f(o, `${key}[${i}]`) } : K.say(`${key}[${i}]`, "t", "沒有文字，這一列沒有顯示。", "has no text; the row is not shown."); }).filter(Boolean);
+    const protocols = items("protocols", r.protocols, x => ({ type: K.one(x.id, "type", x.type, TYPE, "all"), use: bi(x.use), v: typeof x.v === "number" ? String(x.v) : str(x.v).slice(0, 12), updated: K.day(x.id, "updated", x.updated),
+      checked: x.checked === true, time: bi(x.time), link: K.web(x.id, "link", x.link), train: K.ref(x.id, "train", x.train), tasks: K.refs(x.id, "tasks", x.tasks) }));
     return {
-      asof: isDay(r.asof) ? r.asof : "",
-      rules: arr(r.rules).map(x => ({ t: bi(x.t), why: bi(x.why) })).filter(x => has(x.t)),
-      before: arr(r.before).map(x => ({ t: bi(x.t), link: url(x.link) || (idOk(x.link) ? x.link : ""), train: idOk(x.train) ? x.train : "" })).filter(x => has(x.t)),
-      protocols: items(r.protocols, x => ({ type: TYPE[x.type] ? x.type : "all", use: bi(x.use), v: typeof x.v === "number" ? String(x.v) : str(x.v).slice(0, 12), updated: isDay(x.updated) ? x.updated : "",
-        checked: x.checked === true, time: bi(x.time), link: url(x.link), train: idOk(x.train) ? x.train : "", tasks: (Array.isArray(x.tasks) ? x.tasks : []).filter(idOk) })),
-      gear: items(r.gear, x => ({ where: bi(x.where), book: bi(x.book), note: bi(x.note) })),
-      orders: items(r.orders, x => ({ st: STAGE[x.st] ? x.st : "asked", need: isDay(x.need) ? x.need : "", eta: isDay(x.eta) ? x.eta : "", for: idOk(x.for) ? x.for : "" })),
-      demo: !!demo
+      // asof, or a protocol's `updated` when that is later
+      asof: newest(K.day("asof", "", r.asof), ...protocols.map(p => p.updated)),
+      rules: plain("rules", r.rules, x => ({ why: bi(x.why) })),
+      before: plain("before", r.before, (x, at) => ({ link: url(x.link) || K.ref(at, "link", x.link), train: K.ref(at, "train", x.train) })),
+      protocols,
+      gear: items("gear", r.gear, x => ({ where: bi(x.where), book: bi(x.book), note: bi(x.note) })),
+      orders: items("orders", r.orders, x => ({ st: K.one(x.id, "st", x.st, STAGE, "asked"), need: K.day(x.id, "need", x.need), eta: K.day(x.id, "eta", x.eta), for: K.ref(x.id, "for", x.for) })),
+      problems: P, demo: !!demo
     };
   }
 
@@ -100,7 +124,8 @@
       orders, waiting: d.orders.length - orders.arrived, late: d.orders.filter(o => orderLate(o, now)).length,
       empty: !(d.rules.length || d.before.length || d.protocols.length || d.gear.length || d.orders.length), demo: d.demo, href: "lab.html" };
   }
-  window.HubLab = { protocols: () => data().protocols, summary };
+  // problems(): what data/lab.js holds that the page left out or changed, as [ { id, field, why: { zh, en } } ]
+  window.HubLab = { protocols: () => data().protocols, summary, problems: () => data().problems.slice() };
   if (!ON_PAGE) return;
 
   // ---------- language: the hub's saved choice ----------
@@ -210,7 +235,12 @@
 
   // ---------- render and events ----------
   let D = null;
-  const render = () => { try { D = data(); root.innerHTML = page(D, today()); }
+  // Instructors only (index.html?staff stores gems27.staff on this device): what the page left out of the data file, and why.
+  const staffNote = (list, demo) => { let on = false; try { on = localStorage.getItem("gems27.staff") === "1"; } catch (e) {}
+    const w = root.querySelector(".wrap"); if (!on || demo || !w || !list.length) return;
+    w.insertAdjacentHTML("beforeend", `<details class="staff-note" id="problems"><summary>${tx(`${list.length} 筆資料有問題`, `${list.length} data problem${list.length === 1 ? "" : "s"}`)}</summary><ul>${list.map(p => `<li><b>${esc([p.id, p.field].filter(Boolean).join(" · "))}</b>${esc(L(p.why))}</li>`).join("")}</ul></details>`); };
+  const render = () => { draw(); staffNote(D ? D.problems : [], DEMO); };
+  const draw = () => { try { D = data(); root.innerHTML = page(D, today()); }
     catch (e) { D = null; root.innerHTML = `<div class="wrap"><div class="l-hero"><h1 class="h1">Lab</h1><p class="lede">${tx("資料讀不到。", "The data could not be read.")}</p></div></div>`; } };
   const relist = () => { const l = root.querySelector("[data-list]"), c = root.querySelector("[data-count]"); if (l && D) l.innerHTML = protoRows(D); if (c && D) c.textContent = count(D); };
   const jump = () => { let id = ""; try { id = decodeURIComponent(location.hash.slice(1)); } catch (e) {} if (!id || !D) return;

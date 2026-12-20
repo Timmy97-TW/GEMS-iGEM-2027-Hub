@@ -1,0 +1,48 @@
+/* Projector mode (assets/present.js). Everything here is under html.present except the one button in the nav,
+   so a page that is not being projected looks exactly as before.
+   The body is zoomed by --pz so the page is laid out 853 px wide whatever the projector (1280 → 1.5×, 1920 → 2.25×).
+   Sizes below are written before the zoom: 12 px here is 18 px on a 1280 projector. */
+
+/* ---------- off: the button in the nav ---------- */
+.ptog { display: none; width: 34px; height: 34px; border-radius: 50%; place-items: center; color: var(--ink2); background: rgba(0, 0, 0, .05); flex: none; transition: background .2s, color .2s; }
+.ptog:hover { background: rgba(0, 0, 0, .09); color: var(--ink); }
+@media (min-width: 900px) { .ptog { display: inline-grid; } }
+
+/* ---------- on ---------- */
+html.present { --nav-h: 44px; --ink2: #3A3A3C; --ink3: #48484A; --ink4: #8E8E93; --line: rgba(0, 0, 0, .24); --tile: #EFEFF3; --tile2: #DCDCE2;
+  scroll-padding-top: calc((var(--nav-h) + 20px) * var(--pz, 1)); }
+html.present body { zoom: var(--pz, 1); }
+html.present #nav, html.present #foot, html.present .skip { display: none; }
+
+/* The slim bar that stands in for the nav. */
+.pbar { position: sticky; top: 0; z-index: 60; background: #fff; box-shadow: 0 1px 0 var(--line); }
+.pbar__in { height: var(--nav-h); padding: 0 16px; display: flex; align-items: center; gap: 12px; }
+.pbar__t { font-size: 15px; font-weight: 600; color: var(--ink); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-right: auto; }
+.pbar__b { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border-radius: 999px; background: rgba(0, 0, 0, .07); color: var(--ink); font-size: 12.5px; font-weight: 500; white-space: nowrap; flex: none; }
+.pbar__b:hover, .pbar__b[aria-expanded="true"] { background: rgba(0, 0, 0, .14); }
+.pbar__b svg { width: 14px; height: 14px; }
+.pbar__b kbd { font-size: 12px; padding: 0 5px; border-radius: 5px; background: #fff; color: var(--ink2); }
+.pbar__lang { display: flex; background: rgba(0, 0, 0, .07); border-radius: 999px; padding: 2px; flex: none; }
+.pbar__lang button { font-size: 12.5px; font-weight: 500; height: 26px; min-width: 34px; padding: 0 9px; border-radius: 999px; color: var(--ink2); text-align: center; }
+.pbar__lang button[aria-pressed="true"] { background: #fff; color: var(--ink); box-shadow: 0 1px 3px rgba(0, 0, 0, .18); }
+.pbar__menu { display: flex; flex-wrap: wrap; gap: 6px; padding: 4px 16px 14px; }
+.pbar__menu[hidden] { display: none; }
+.pbar__menu a { font-size: 14px; padding: 7px 14px; border-radius: 999px; background: var(--tile); color: var(--ink); white-space: nowrap; }
+.pbar__menu a:hover { background: var(--tile2); }
+.pbar__menu a[aria-current="page"] { background: var(--ink); color: #fff; font-weight: 600; }
+
+/* The pointer and the focus ring have to be found from the back of the room. */
+html.present, html.present body { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Cpath d='M6 3v29l8-7 5 12 5-2-5-12h11z' fill='%231D1D1F' stroke='%23fff' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E") 6 3, auto; }
+html.present :is(a[href], button, select, summary, label, [role="button"], [data-go], input[type="checkbox"], input[type="radio"]) { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Cpath d='M6 3v29l8-7 5 12 5-2-5-12h11z' fill='%230167EF' stroke='%23fff' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E") 6 3, pointer; }
+html.present :is(input:not([type="checkbox"], [type="radio"]), textarea) { cursor: text; }
+html.present :focus-visible { outline: 3px solid #0052C2; outline-offset: 3px; }
+
+/* The page title gives up height so the content starts on the first screen. */
+html.present :is(#page, #core, #board, #main) .h1 { font-size: 40px; }
+html.present :is(#page, #core, #board) [class$="-hero"] { padding-top: 28px; }
+
+/* The Roadmap's hover card is placed by script in screen pixels, so it is taken back out of the zoom. */
+html.present #core .tip { zoom: calc(1 / var(--pz, 1)); font-size: 18px; max-width: 440px; padding: 14px 18px; }
+html.present #core .tip b { font-size: 20px; }
+
+@media print { html.present body { zoom: 1; } .pbar, .ptog { display: none !important; } }

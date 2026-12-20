@@ -6,7 +6,7 @@
 // Dates are not written here twice: an iGEM deadline is a milestone in data/season.js, so write its id ("N31") in `due`.
 //
 // PUBLIC, and the students are minors: an owner is a seat code, never a person's name. No contacts, no meeting links.
-// Every text is bilingual: { zh: "…", en: "…" }.
+// Text is { zh: "…", en: "…" }, or one plain string when it reads the same in both languages.
 //
 // asof     the day this file was last edited, YYYY-MM-DD.
 // source   where the official criteria are.   { t: {zh,en}, url: "https://…" }   Leave url "" until the pages are out.
@@ -35,6 +35,8 @@
 const DELIVERABLES = {
   asof: "2026-12-19",
   source: { t: { zh: "", en: "" }, url: "" },
-  groups: [],
-  items: []
+  groups: [
+  ],
+  items: [
+  ]
 };

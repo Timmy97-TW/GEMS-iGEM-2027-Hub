@@ -5,9 +5,10 @@
 //   a person's name (student, instructor or outside), a street address or a room at a school, a meeting link,
 //   a price, a vendor account or an order number. A place is a short label: "GEMS Lab", "4°C 冰箱 B".
 // Lab shifts are not here: they are CAL_SHIFTS in data/calendar.js, and this page shows the next few.
-// Every text is bilingual: { zh: "…", en: "…" }. A list left empty hides its section.
+// Text is { zh: "…", en: "…" }, or one plain string when it reads the same in both languages. A list left empty hides its section.
 //
-// asof       the day this file was last edited, YYYY-MM-DD.
+// asof       the day this file was last edited, YYYY-MM-DD. Nothing else here says when the lists were last
+//            looked at, so keep it current (a protocol's `updated` is used when it is newer).
 //
 // rules      the few rules that matter. Keep it short: five is plenty.
 //            { t: {zh,en}, why: {zh,en} }                      why = one sentence, optional
@@ -48,9 +49,14 @@
 // To see a filled-in page with made-up content, open lab.html?demo (the sample lives in assets/lab.js, not here).
 const LAB = {
   asof: "2026-12-19",
-  rules: [],
-  before: [],
-  protocols: [],
-  gear: [],
-  orders: []
+  rules: [
+  ],
+  before: [
+  ],
+  protocols: [
+  ],
+  gear: [
+  ],
+  orders: [
+  ]
 };

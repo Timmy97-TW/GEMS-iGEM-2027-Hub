@@ -28,45 +28,56 @@
   const dest = u => web(u) || (/^[\w-]+\.html([?#][\w\-=&.%@:]*)?$/.test(str(u)) ? str(u) : "");
   const inner = (o, k) => (o && typeof o === "object" && k in o ? o[k] : o);
 
+  // problems: what the file holds that the page left out, and why: [ { id (the post's Saturday), field, why: { zh, en } } ]. Students never see it.
   const build = raw => {
     const roster = new Set(arr(get(() => ROSTER)).map(r => r && r.n).filter(Boolean));
-    const seen = new Set(), out = [];
-    for (const p of arr(raw && raw.posts)) {
-      if (!p || typeof p !== "object" || !isDay(p.week)) continue;
+    const seen = new Set(), out = [], problems = [];
+    const say = (id, field, zh, en) => { problems.push({ id: String(id), field, why: { zh, en } }); return null; };
+    const given = v => v != null && v !== "";
+    arr(raw && raw.posts).forEach((p, i) => {
+      if (!p || typeof p !== "object" || !isDay(p.week)) return say(p && typeof p === "object" && str(p.week) ? str(p.week) : `posts[${i}]`, "week", "週次不是 YYYY-MM-DD 的日期，這一篇沒有顯示。", "week is not a YYYY-MM-DD date; the post is not shown.");
       const week = sat(p.week);
-      if (seen.has(week)) continue;
+      if (seen.has(week)) return say(week, "week", "這一週已經有一篇，後面這一篇沒有顯示。", "this week already has a post; the later one is not shown.");
+      const rows = (key, f) => arr(p[key]).map((x, j) => { const at = `${key}[${j}]`, t = txt(inner(x, "t"));
+        return t ? f(x && typeof x === "object" ? x : {}, t, at) : say(week, at, "沒有文字，這一列沒有顯示。", "has no text; the row is not shown."); }).filter(Boolean);
+      const lost = (v, kept, field, zh, en) => { if (given(v) && !kept) say(week, field, zh, en); return kept; };
+      const day = (v, field) => lost(v, isDay(v) ? v : "", field, "不是 YYYY-MM-DD 的日期，沒有顯示。", "is not a YYYY-MM-DD date; it is not shown.");
       const post = {
-        week, from: add(week, -6), until: isDay(p.until) && sat(p.until) > week ? sat(p.until) : week,
+        week, from: add(week, -6), until: isDay(p.until) && sat(p.until) > week ? sat(p.until) : (lost(p.until, "", "until", "要是這一週之後的星期六，沒有採用。", "must be a later Saturday; it is not used."), week),
         theme: txt(p.theme), note: txt(p.note),
-        did: arr(p.did).map(txt).filter(Boolean),
-        decided: arr(p.decided).map(d => { const t = txt(inner(d, "t")); return t ? { t, why: txt(d && d.why) } : null; }).filter(Boolean),
-        next: arr(p.next).map(n => { const t = txt(inner(n, "t")); if (!t) return null;
-          return { t, owner: typeof n.owner === "string" ? n.owner.trim() : txt(n.owner) || "", due: isDay(n.due) ? n.due : "",
-            task: /^[A-Za-z][\w-]{1,15}$/.test(str(n.task)) ? str(n.task) : "", link: /^[\w-]{1,40}$/.test(str(n.link)) ? str(n.link) : "", done: n.done === true }; }).filter(Boolean),
-        notice: arr(p.notice).map(n => { const t = txt(inner(n, "t")); if (!t) return null;
-          return { tag: TAGS.includes(n.tag) ? n.tag : "", t, body: txt(n.body), to: dest(n.to), pin: n.pin === true, d: isDay(n.d) ? n.d : week }; }).filter(Boolean),
-        slides: web(p.slides), by: p.by === "staff" || roster.has(p.by) ? p.by : ""
+        did: rows("did", (x, t) => t),
+        decided: rows("decided", (d, t) => ({ t, why: txt(d.why) })),
+        next: rows("next", (n, t, at) => ({ t, owner: typeof n.owner === "string" ? n.owner.trim() : txt(n.owner) || "", due: day(n.due, `${at}.due`),
+          task: lost(n.task, /^[A-Za-z][\w-]{1,15}$/.test(str(n.task)) ? str(n.task) : "", `${at}.task`, "不是任務編號，沒有顯示。", "is not a task id; it is not shown."),
+          link: lost(n.link, /^[\w-]{1,40}$/.test(str(n.link)) ? str(n.link) : "", `${at}.link`, "要寫 data/links.js 裡的編號，沒有顯示。", "must be an id in data/links.js; it is not shown."), done: n.done === true })),
+        notice: rows("notice", (n, t, at) => ({ tag: lost(n.tag, TAGS.includes(n.tag) ? n.tag : "", `${at}.tag`, "只能是 team、schedule、homework、system、igem，沒有顯示。", "must be team, schedule, homework, system or igem; it is not shown."), t, body: txt(n.body),
+          to: lost(n.to, dest(n.to), `${at}.to`, "要是站內頁面或 https:// 網址，而且不能是會議連結；沒有顯示。", "must be a page of this hub or an https:// address, never a meeting link; it is not shown."), pin: n.pin === true, d: day(n.d, `${at}.d`) || week })),
+        slides: lost(p.slides, web(p.slides), "slides", "要用 https:// 開頭，而且不能是會議連結；沒有顯示。", "must start with https:// and must not be a meeting link; it is not shown."),
+        by: lost(p.by, p.by === "staff" || roster.has(p.by) ? p.by : "", "by", "要是 \"staff\" 或 data/roster.js 裡的名字；沒有顯示。", "must be \"staff\" or a name in data/roster.js; it is not shown.")
       };
-      if (!post.theme && !post.note && !post.did.length && !post.decided.length && !post.next.length && !post.notice.length) continue;   // nothing to show
+      if (!post.theme && !post.note && !post.did.length && !post.decided.length && !post.next.length && !post.notice.length) return say(week, "", "沒有任何內容，這一篇沒有顯示。", "holds nothing to show; the post is not shown.");
       seen.add(week);
       out.push(post);
-    }
+    });
     out.sort((a, b) => b.week.localeCompare(a.week));
     // Weeks with no class: not a gap, and never a reason to call the newest post old.
     const off = new Map();
-    for (const o of arr(raw && raw.off)) { const w = isDay(o) ? o : o && isDay(o.week) ? o.week : ""; if (w && !off.has(sat(w))) off.set(sat(w), { week: sat(w), t: txt(o && o.t) }); }
-    return { posts: out, off: [...off.values()].sort((a, b) => b.week.localeCompare(a.week)) };
+    arr(raw && raw.off).forEach((o, i) => { const w = isDay(o) ? o : o && isDay(o.week) ? o.week : "";
+      if (!w) return say(`off[${i}]`, "week", "不是 YYYY-MM-DD 的日期，沒有採用。", "is not a YYYY-MM-DD date; it is not used.");
+      if (!off.has(sat(w))) off.set(sat(w), { week: sat(w), t: txt(o && o.t) }); });
+    return { posts: out, off: [...off.values()].sort((a, b) => b.week.localeCompare(a.week)), problems };
   };
 
   // The post to read on a given day: the one whose week holds that day, else the newest one already written.
   // A post is written after Saturday class, so the newest one is up to date until the Saturday after it has passed.
-  const api = ({ posts, off }) => {
+  const api = ({ posts, off, problems }) => {
     const day = d => (isDay(d) ? d : todayISO());
     const isOff = w => off.some(o => o.week === w);
     // A task that the Tasks board marks done ticks every item that points at it.
     const taskDone = id => { const H = get(() => window.HubTasks), t = id && H && typeof H.list === "function" ? get(() => H.list().find(x => x.id === id)) : null; return !!t && t.st === "done"; };
     return {
       posts: () => posts,
+      problems: () => problems.slice(),
       latest: () => posts[0] || null,
       current: d => { d = day(d); return posts.find(p => d >= p.from && d <= p.until) || posts.find(p => p.week <= d) || posts[0] || null; },
       stale: d => { const l = posts[0]; if (!l) return null;
@@ -223,7 +234,12 @@
 
   // ---------- render ----------
   const ymd = d => tx(`${d.slice(0, 4)}/${md(d)}`, `${md(d)} ${d.slice(0, 4)}`);
-  const render = () => {
+  // Instructors only (index.html?staff stores gems27.staff on this device): what the page left out of the data file, and why.
+  const staffNote = (list, demo) => { let on = false; try { on = localStorage.getItem("gems27.staff") === "1"; } catch (e) {}
+    const w = root.querySelector(".wrap"); if (!on || demo || !w || !list.length) return;
+    w.insertAdjacentHTML("beforeend", `<details class="staff-note" id="problems"><summary>${tx(`${list.length} 筆資料有問題`, `${list.length} data problem${list.length === 1 ? "" : "s"}`)}</summary><ul>${list.map(p => `<li><b>${esc([p.id, p.field].filter(Boolean).join(" · "))}</b>${esc(L(p.why))}</li>`).join("")}</ul></details>`); };
+  const render = () => { draw(); staffNote(W.problems(), DEMO); };
+  const draw = () => {
     const posts = W.posts(), cur = W.current(TODAY);
     if (!cur) { root.innerHTML = `<div class="wrap"><header class="w-hero"><p class="eyebrow">${tx("週報", "Weekly")}</p><p class="lede">${tx("還沒有週報。", "No weekly post yet.")}</p></header></div>`; return; }
     const stale = W.stale(TODAY), rest = posts.filter(p => p !== cur), decs = W.decisions(), pins = W.notices(TODAY).filter(n => n.pin);

@@ -26,7 +26,8 @@
 const WEEKLY = {
   // Saturdays with no class: { week: "2027-02-06", t: { zh: "農曆新年停課", en: "No class: Lunar New Year" } }.
   // They show as "no class" on the season strip and are never counted as a missing post. t is optional.
-  off: [],
+  off: [
+  ],
   posts: [
     { week: "2026-12-05",
       theme: { zh: "每週一張閱讀卡", en: "One reading card a week" },
@@ -55,7 +56,7 @@ const WEEKLY = {
         { d: "2026-11-05", tag: "team", pin: true,
           t: { zh: "2027 專案中心上線。請把這一頁加入書籤。", en: "The 2027 Project Hub is live. Bookmark this page." },
           body: { zh: "這週要做什麼、下一個里程碑、作業、該問誰和所有連結，都從這裡找。", en: "What to do this week, the next milestone, homework, who to ask and every link start here." },
-          to: "guide.html" },
+          to: "start.html" },
         { d: "2026-11-05", tag: "schedule",
           t: { zh: "11/29（日）線上起跑。", en: "The season opens online on Sunday 29 Nov." },
           body: { zh: "當天加入 Discord，參加第一次線上會，並在會議結束前交出第一張閱讀卡。會議時間確定後會在這裡公告。", en: "That day you join Discord, attend the first online meeting and hand in your first reading card before it ends. The meeting time will be posted here once it is set." },

@@ -35,22 +35,33 @@
     return web(l.url) ? { kind: "web", href: web(l.url), label: txt(l.t) } : { kind: "closed", href: "", label: txt(l.t) };
   };
 
+  // problems: what the file holds that the page left out, and why: [ { id, field, why: { zh, en } } ]. Students never see it.
   const build = raw => {
-    const o = raw && typeof raw === "object" ? raw : {}, seen = new Set();
-    const steps = arr(o.steps).map(s => {
-      const t = txt(s && s.t), id = str(s && s.id);
-      if (!t || !/^[A-Za-z0-9_-]{1,20}$/.test(id) || seen.has(id)) return null;
+    const o = raw && typeof raw === "object" ? raw : {}, seen = new Set(), problems = [];
+    const say = (id, field, zh, en) => { problems.push({ id: String(id), field, why: { zh, en } }); return null; };
+    const given = v => v != null && v !== "";
+    const NOTEXT = ["沒有文字，這一列沒有顯示。", "has no text; the row is not shown."];
+    const steps = arr(o.steps).map((s, i) => {
+      const t = txt(s && s.t), id = str(s && s.id), at = id || `steps[${i}]`;
+      if (!/^[A-Za-z0-9_-]{1,20}$/.test(id)) return say(`steps[${i}]`, "id", "編號要是 1 到 20 個英數字、- 或 _；這一步沒有顯示。", "the id must be 1 to 20 letters, digits, - or _; the step is not shown.");
+      if (seen.has(id)) return say(id, "id", "編號重複，後面這一步沒有顯示。", "the id is used twice; the later step is not shown.");
+      if (!t) return say(at, "t", ...NOTEXT);
       seen.add(id);
-      return { id, t, d: txt(s.d), link: resolve(s.link) };
+      const link = resolve(s.link);
+      if (given(s.link) && !link.kind) say(id, "link", "不是 data/links.js 的編號、站內頁面或 https:// 網址（會議連結不行）；沒有顯示。", "is not an id in data/links.js, a page of this hub or an https:// address (never a meeting link); it is not shown.");
+      return { id, t, d: txt(s.d), link };
     }).filter(Boolean);
-    const pair = (a, b) => x => { const q = txt(x && x[a]); return q ? { [a]: q, [b]: b === "to" ? page(x.to) : txt(x[b]) } : null; };
+    const rows = (key, f) => arr(o[key]).map((x, i) => f(x && typeof x === "object" ? x : {}, `${key}[${i}]`)).filter(Boolean);
+    const to = (x, at, need) => { const p = page(x.to); if (!p && (need || given(x.to))) say(at, "to", need ? "to 要是站內頁面（例如 tasks.html）；這一列沒有顯示。" : "to 要是站內頁面（例如 tasks.html）；沒有顯示。", need ? "to must be a page of this hub (tasks.html); the row is not shown." : "to must be a page of this hub (tasks.html); it is not shown."); return p; };
+    const asof = isDay(o.asof) ? o.asof : "";
+    if (given(o.asof) && !asof) say("asof", "", "不是 YYYY-MM-DD 的日期，沒有顯示。", "is not a YYYY-MM-DD date; it is not shown.");
     return {
-      asof: isDay(o.asof) ? o.asof : "",
+      asof, problems,
       steps,
-      plan: arr(o.plan).map(x => { const t = txt(x && x.t); return t ? { t, d: isDay(x.d) ? x.d : "", when: txt(x.when) } : null; }).filter(Boolean),
-      rhythm: arr(o.rhythm).map(x => { const t = txt(x && x.t); return t ? { t, d: txt(x.d), to: page(x.to) } : null; }).filter(Boolean),
-      where: arr(o.where).map(pair("q", "to")).filter(x => x && x.to),
-      ask: arr(o.ask).map(pair("q", "a")).filter(x => x && x.a)
+      plan: rows("plan", (x, at) => { const t = txt(x.t); if (!t) return say(at, "t", ...NOTEXT); if (given(x.d) && !isDay(x.d)) say(at, "d", "不是 YYYY-MM-DD 的日期，沒有顯示。", "is not a YYYY-MM-DD date; it is not shown."); return { t, d: isDay(x.d) ? x.d : "", when: txt(x.when) }; }),
+      rhythm: rows("rhythm", (x, at) => { const t = txt(x.t); return t ? { t, d: txt(x.d), to: to(x, at, false) } : say(at, "t", ...NOTEXT); }),
+      where: rows("where", (x, at) => { const q = txt(x.q); if (!q) return say(at, "q", ...NOTEXT); const p = to(x, at, true); return p ? { q, to: p } : null; }),
+      ask: rows("ask", (x, at) => { const q = txt(x.q), a = txt(x.a); return q && a ? { q, a } : say(at, q ? "a" : "q", ...NOTEXT); })
     };
   };
 
@@ -64,7 +75,7 @@
     const have = new Set(readTicks()), ids = D.steps.filter(s => have.has(s.id)).map(s => s.id);
     return { done: ids.length, total: D.steps.length, ids, next: D.steps.find(s => !have.has(s.id)) || null };
   };
-  window.HubStart = { steps: () => D.steps, progress, plan: () => D.plan, rhythm: () => D.rhythm, where: () => D.where, ask: () => D.ask, asof: () => D.asof };
+  window.HubStart = { steps: () => D.steps, progress, plan: () => D.plan, rhythm: () => D.rhythm, where: () => D.where, ask: () => D.ask, asof: () => D.asof, problems: () => D.problems.slice() };
 
   // ================= the page =================
   if (typeof document === "undefined") return;
@@ -110,7 +121,12 @@
     if (k.kind === "closed") return `<span class="s-go is-closed">${esc(k.label ? L(k.label) : "")}${tx("（尚未開放）", " (not open yet)")}</span>`;
     return "";
   };
-  const render = () => {
+  // Instructors only (index.html?staff stores gems27.staff on this device): what the page left out of the data file, and why.
+  const staffNote = (list, demo) => { let on = false; try { on = localStorage.getItem("gems27.staff") === "1"; } catch (e) {}
+    const w = root.querySelector(".wrap"); if (!on || demo || !w || !list.length) return;
+    w.insertAdjacentHTML("beforeend", `<details class="staff-note" id="problems"><summary>${tx(`${list.length} 筆資料有問題`, `${list.length} data problem${list.length === 1 ? "" : "s"}`)}</summary><ul>${list.map(p => `<li><b>${esc([p.id, p.field].filter(Boolean).join(" · "))}</b>${esc(L(p.why))}</li>`).join("")}</ul></details>`); };
+  const render = () => { draw(); staffNote(D.problems, false); };
+  const draw = () => {
     const P = progress(), have = new Set(P.ids), cur = here(), nextP = phases.find(p => p.s > TODAY), nextPlan = D.plan.find(p => p.d && p.d >= TODAY);
     const lede = [cur ? tx(`現在是 ${L(cur.n)}，到 ${md(cur.e)}。`, `Now: ${L(cur.n)}, until ${md(cur.e)}.`) : nextP ? tx(`下一個階段是 ${L(nextP.n)}，${md(nextP.s)} 開始。`, `Next phase: ${L(nextP.n)}, from ${md(nextP.s)}.`) : "",
       nextPlan ? tx(`接下來：${md(nextPlan.d)} ${L(nextPlan.t)}。`, `Coming up: ${md(nextPlan.d)}, ${L(nextPlan.t).replace(/^./, c => c.toLowerCase())}.`) : ""].filter(Boolean).join(tx("", " "));

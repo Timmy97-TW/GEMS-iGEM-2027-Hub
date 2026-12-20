@@ -17,8 +17,10 @@ const s = v => (typeof v === "string" ? v.trim() : "");
 const filled = o => !!o && (typeof o === "string" ? !!s(o) : !!(s(o.zh) || s(o.en)));
 // A bilingual text: when filled, both languages are needed. need = true makes the field itself required.
 function text(where, o, need) {
-  if (o == null || (typeof o === "object" && !Array.isArray(o) && !filled(o))) { if (need) err(where, "is empty; write { zh: \"…\", en: \"…\" }"); return false; }
-  if (typeof o !== "object" || Array.isArray(o)) { err(where, "must be { zh: \"…\", en: \"…\" }, not " + (Array.isArray(o) ? "a list" : typeof o)); return false; }
+  if (o == null || o === "" || (typeof o === "object" && !Array.isArray(o) && !filled(o))) { if (need) err(where, "is empty; write { zh: \"…\", en: \"…\" } or one plain string"); return false; }
+  // one plain string is shown in both languages
+  if (typeof o === "string") { if (!s(o)) { if (need) err(where, "is empty"); return false; } if (/["“”]/.test(o)) warn(where, "uses \"…\" or “…”; Chinese text on the hub uses 「」"); return true; }
+  if (typeof o !== "object" || Array.isArray(o)) { err(where, "must be { zh: \"…\", en: \"…\" } or a plain string, not " + (Array.isArray(o) ? "a list" : typeof o)); return false; }
   ["zh", "en"].forEach(k => { if (!s(o[k])) err(`${where}.${k}`, `is missing (the ${k === "zh" ? "Chinese" : "English"} text)`); });
   if (/["“”]/.test(s(o.zh))) warn(`${where}.zh`, "uses \"…\" or “…”; Chinese text on the hub uses 「」");
   return true;
@@ -36,7 +38,9 @@ const obj = (where, x) => { if (!x || typeof x !== "object" || Array.isArray(x))
 // top level
 oneOf("status", P.status, ["choosing", "set"]);
 if (!isDay(P.decide)) err("decide", `${JSON.stringify(P.decide)} is not a date; use "YYYY-MM-DD"`);
-if (!isDay(P.asof)) err("asof", `${JSON.stringify(P.asof)} is not a date; use "YYYY-MM-DD" (the day you edited this file)`);
+// asof is optional: the page shows the newest day in the log (or the decision day) unless asof is later
+if (P.asof == null || P.asof === "") {}
+else if (!isDay(P.asof)) err("asof", `${JSON.stringify(P.asof)} is not a date; use "YYYY-MM-DD", or leave asof out`);
 else if (P.asof > new Date(Date.now() + 8 * 36e5).toISOString().slice(0, 10)) warn("asof", `${P.asof} is in the future`);
 const set = P.status === "set";
 ["name", "line"].forEach(k => text(k, P[k], set));

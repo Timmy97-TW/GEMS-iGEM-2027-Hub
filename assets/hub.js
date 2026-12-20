@@ -111,6 +111,9 @@
   ].map(([id, c, zh, en]) => ({ id, c, zh, en }));
   const group = id => GROUPS.find(g => g.id === id) || { id, c: "var(--ink3)", zh: id || "其他", en: id || "Other" };
   const gName = id => (id === "all" || !id ? tx("全隊", "Team") : L(group(id)));
+  // The kind of work as a short chip, the same words as on Tasks: 全隊, Wet, Dry, HP, Wiki.
+  const TYPE = { all: ["全隊", "Team"], wet: ["Wet", "Wet"], dry: ["Dry", "Dry"], hp: ["HP", "HP"], wiki: ["Wiki", "Wiki"] };
+  const typeChip = id => `<i class="chip">${esc(TYPE[id || "all"] ? tx(...TYPE[id || "all"]) : gName(id))}</i>`;
   const driveNote = name => { const f = sea("drive").find(x => x.name === name); return f ? L(f.holds) : ""; };
   const linkD = l => L(l.d) || driveNote(L(l.t));
 
@@ -188,7 +191,7 @@
   const MORE = [
     ["start", "start.html", "從這裡開始", "Start here"], ["project", "project.html", "題目", "Project"], ["training", "training.html", "訓練", "Training"], ["lab", "lab.html", "Lab", "Lab"], ["runs", "runs.html", "實驗", "Experiments"], ["deliverables", "deliverables.html", "交付物", "Deliverables"],
     ["homework", "homework.html", "作業", "Homework"],
-    ["team", "team.html", "團隊", "Team"], ["guide", "guide.html", "指南", "Guide"], ["write", "write.html", "更新", "Update"]
+    ["team", "team.html", "團隊", "Team"], ["guide", "guide.html", "參考", "Reference"], ["write", "write.html", "更新", "Update"]
   ].map(([k, href, zh, en]) => ({ k, href, zh, en }));
   const SITE = () => tx("GEMS 2027 專案中心", "GEMS 2027 Project Hub");
   function shell() {
@@ -235,13 +238,13 @@
   // ---------- shared lists ----------
   const linkRow = (l, full) => {
     const d = full ? linkD(l) : "", a = !l.url ? tx("尚未開放", "Not open yet") : l.access === "team" ? tx("團隊帳號", "Team account") : full ? "" : tx("公開", "Public");
-    const main = `<b>${esc(L(l.t))}${l.url ? " ↗" : ""}</b>${d ? `<small>${esc(d)}</small>` : ""}${a ? `<em>${esc(a)}</em>` : ""}`;
+    const main = `<b>${esc(L(l.t))}${l.url ? " ↗" : ""}</b>${d ? `<small>${esc(d)}</small>` : ""}${a ? `<em${l.url && l.access === "team" ? ` title="${tx("用已加入團隊 Drive 的 Google 帳號開", "Opens with the Google account added to the team Drive")}"` : ""}>${esc(a)}</em>` : ""}`;
     return `<li class="lk${l.url ? "" : " is-soon"}"${full ? ` id="${esc(l.id)}"` : ""}>${ic(l.kind)}${l.url ? `<a class="lk__main" href="${esc(l.url)}"${EXT}>${main}</a>` : `<span class="lk__main">${main}</span>`}
       ${full ? `<button data-pin="${esc(l.id)}" aria-pressed="${isPinned(l)}" title="${tx("放到今天頁", "Show on Today")}" aria-label="${tx("放到今天頁", "Show on Today")}">${ic("star")}</button>` : ""}</li>`;
   };
 
   // ================= pages: each is a list of sections, and a section that throws does not take the page down =================
-  const S = { lg: "all", q: "", dl: "all" };
+  const S = { lg: "all", q: "" };
   const seg = (key, opts) => `<div class="seg">${opts.map(([v, label, c]) => `<button data-set="${key}:${esc(v)}" aria-pressed="${S[key] === v}"${c ? ` style="--c:${c}"` : ""}>${c ? "<i></i>" : ""}${esc(label)}</button>`).join("")}</div>`;
   const P = {};
 
@@ -478,6 +481,7 @@
     const agT = ag.length ? tile(tx("接下來", "Coming up"), more("calendar.html", tx("行事曆", "Calendar")), `<ul class="list ag">${ag.map(agRow).join("")}</ul>`, "o4") : "";
     const newsT = news.length ? tile(tx("公告", "News"), more("weekly.html#pinned", tx("全部", "All")), `<ul class="list list--date">${news.map(a => `<li><time datetime="${a.d}">${esc(md(a.d))}</time><a href="${a.to ? esc(a.to) : `weekly.html#${a.week}`}">${esc(L(a.t))}</a></li>`).join("")}</ul>`, "o5") : "";
     // Two columns. On a phone they become one list: to do, the number to watch, what leads, coming up, news.
+    // Drawn as two columns; balance() then moves each tile to the shorter one. On a phone it is one list in this order.
     const a = goals + lead, b = dark + agT + newsT, st = staffTile();
     if (!a && !b && !st) return "";
     return sec(`${st}${a && b ? `<div class="cols cols--t"><div>${a}</div><div>${b}</div></div>` : `<div class="cols cols--1"><div>${a || b}</div></div>`}`, "sec--first");
@@ -629,40 +633,41 @@
   const hwItem = h => { const live = hwLive(h), soon = isDate(h.assigned) && h.assigned > TODAY, how = h.submit && L(h.submit.how), to = h.submit && h.submit.link ? linkTo(h.submit.link) : "";
     return `<article class="hw tile${live ? "" : " is-closed"}${hwDone[h.id] ? " is-ticked" : ""}" id="${esc(h.id)}">
       <div class="hw__date"><b class="tn">${utc(h.due).getUTCDate()}</b><span>${esc(monthShort(h.due))}</span><small>${esc(wd(h.due))}</small></div>
-      <div class="hw__body"><p class="hw__k">${[live ? leftText(h.due) : tx("已截止", "Closed"), soon ? tx(`${md(h.assigned)} 發布`, `set on ${md(h.assigned)}`) : "", h.optional ? tx("選做", "Optional") : "", gName(h.group)].filter(Boolean).map(x => `<span>${esc(x)}</span>`).join("")}</p>
+      <div class="hw__body"><p class="hw__k">${typeChip(h.group)}${[live ? dueText(h.due) : tx("已截止", "Closed"), soon ? tx(`${md(h.assigned)} 發布`, `Set ${md(h.assigned)}`) : "", h.optional ? tx("選做", "Optional") : ""].filter(Boolean).map(x => `<span>${esc(x)}</span>`).join("")}</p>
         <h3>${esc(L(h.t))}</h3>${L(h.body) ? `<p>${esc(L(h.body))}</p>` : ""}
         ${how || to || h.review ? `<dl>${how || to ? `<dt>${tx("交到哪裡", "Hand in")}</dt><dd>${esc(how)} ${to}</dd>` : ""}${h.review ? `<dt>${tx("誰會看", "Read by")}</dt><dd>${whoHTML(h.review)}</dd>` : ""}</dl>` : ""}
         <label class="hw__done"><input type="checkbox" data-hw="${esc(h.id)}"${hwDone[h.id] ? " checked" : ""}>${tx("我交了", "Handed in")}</label></div></article>`; };
-  P.homework = [() => { const live = HW.filter(hwLive).length; return head([live ? `${live} ${tx("份還沒截止", "not yet due")}` : tx("目前沒有作業", "Nothing set right now")], tx("作業", "Homework"), tx("每份作業寫清楚：做什麼、哪一天截止、交到哪裡、誰會看。", "Each assignment says what to do, when it is due, where it goes and who reads it.")); },
+  P.homework = [() => { const live = HW.filter(hwLive).length; return head([live ? tx(`${live} 份還沒截止`, `${live} not yet due`) : ""], tx("作業", "Homework"), ""); },
     () => {
       const all = HW.slice().sort((a, b) => a.due.localeCompare(b.due)), live = all.filter(hwLive), closed = all.filter(h => !hwLive(h)).reverse();
-      return sec(`<div class="hws">${live.length ? live.map(hwItem).join("") : empty(tx("目前沒有要交的作業。", "Nothing is due right now."))}</div>
-        ${closed.length ? `<details class="past" id="past"><summary>${tx(`已截止的 ${closed.length} 份`, `${closed.length} closed`)}</summary><div class="hws">${closed.map(hwItem).join("")}</div></details>` : ""}
-        <p class="note">${tx("「我交了」只記在這台裝置，給你自己看。誰交了、成績和評語不會出現在這個公開網站。", "“Handed in” is remembered on this device only, for your own use. Who has handed in, grades and comments never appear on this public site.")}</p>`, "sec--first");
+      return sec(`<div class="hws">${live.length ? live.map(hwItem).join("") : empty(tx("目前沒有作業。", "Nothing is due."))}</div>
+        ${closed.length ? `<details class="past" id="past"><summary>${tx(`已截止 ${closed.length} 份`, `${closed.length} closed`)}</summary><div class="hws">${closed.map(hwItem).join("")}</div></details>` : ""}
+        ${all.length ? `<p class="note">${tx("「我交了」只記在這台裝置。", "“Handed in” is kept on this device only.")}</p>` : ""}`, "sec--first");
     }];
 
-  // ----- News -----
-  // ----- Owners -----
+  // ----- Team -----
   const hit = (q, ...parts) => { const hay = parts.map(both).join(" ").toLowerCase(); return q.toLowerCase().split(/\s+/).filter(Boolean).every(w => hay.includes(w)); };
   const seatRow = r => { const names = Array.isArray(HOLD[r.code]) ? HOLD[r.code] : [], week = (r.week || []).filter(Boolean), bk = typeof r.backup === "string" && ROLE[r.backup] && r.backup !== r.code ? r.backup : "";
     const top = `<h4>${esc(L(r.name))}<code>${esc(r.code)}</code></h4>${L(r.own) ? `<p>${esc(L(r.own))}</p>` : ""}<small>${[names.length ? names.join("、") : tx("尚未指派", "Not yet named"), L(r.when)].filter(Boolean).map(esc).join(" · ")}</small>`;
     return week.length || bk ? `<details class="sc" id="${esc(r.code)}"><summary>${top}${ic("right")}</summary><div class="sc__b">
         ${week.length ? `<h5>${tx("每週", "Each week")}</h5><ul>${week.map(w => `<li>${esc(L(w))}</li>`).join("")}</ul>` : ""}${bk ? `<h5>${tx("不在時找", "Backup")}</h5><p>${whoHTML(bk)}</p>` : ""}</div></details>`
       : `<div class="sc" id="${esc(r.code)}"><div class="sc__s">${top}</div></div>`; };
+  // Seats are listed once someone holds one; until then they stay folded, so the page does not read as if groups existed.
   const teamList = () => {
     const q = S.q.trim(), ask = ASKS.filter(a => !q || hit(q, a.q, a.a));
     const rs = ROLES.filter(r => !q || hit(q, r.code, r.name, r.own, ...(r.week || []), (Array.isArray(HOLD[r.code]) ? HOLD[r.code] : []).join(" ")));
     const gs = [...new Set([...GROUPS.map(g => g.id), ...rs.map(r => r.group)])].filter(id => rs.some(r => r.group === id)).map(group);
-    const ros = ROS.filter(p => !q || hit(q, p.n));
+    const ros = ROS.filter(p => !q || hit(q, p.n)), held = ROLES.filter(r => Array.isArray(HOLD[r.code]) && HOLD[r.code].length).length;
     const roster = ros.length ? `<h2 class="h2${ask.length ? " h2--gap" : ""}" id="roster">${tx("隊員", "Members")}<span class="tn">${ros.length}</span></h2>
       <ul class="ros">${ros.map(p => `<li>${esc(p.n)}</li>`).join("")}</ul>` : "";
-    return `${ask.length ? `<h2 class="h2">${tx("遇到這件事，問誰", "Who to ask")}</h2><ul class="ask">${ask.map(a => `<li><h3>${esc(L(a.q))}</h3><p>${esc(L(a.a))}</p></li>`).join("")}</ul>` : ""}${roster}
-      ${gs.length ? `<h2 class="h2 h2--gap">${tx("每個席位", "Every seat")}</h2><p class="sub">${tx("席位在分組公布後才有名字。點開看它每週做什麼。細節在", "Seats get names once groups are announced. Open one to see its weekly work. Detail is on the")} <a href="${SYS}people.html"${EXT}>${tx("系統網站的角色頁", "System site’s roles page")} ↗</a>${tx("。", ".")}</p>
-        ${gs.map(g => `<section class="grp"><h3><i style="--c:${g.c}"></i>${esc(L(g))}</h3><div class="seats">${rs.filter(r => r.group === g.id).map(seatRow).join("")}</div></section>`).join("")}` : ""}
-      ${!ask.length && !gs.length && !ros.length ? empty(q ? tx("找不到。換個詞，或按 / 搜尋整個網站。", "Nothing found. Try another word, or press / to search the whole site.") : tx("席位還沒同步過來。", "Seats have not synced yet.")) : ""}`;
+    const seats = gs.map(g => `<section class="grp"><h3><i style="--c:${g.c}"></i>${esc(L(g))}</h3><div class="seats">${rs.filter(r => r.group === g.id).map(seatRow).join("")}</div></section>`).join("");
+    return `${ask.length ? `<h2 class="h2" id="ask">${tx("問誰", "Who to ask")}</h2><ul class="ask">${ask.map(a => `<li><h3>${esc(L(a.q))}</h3><p>${esc(L(a.a))}</p></li>`).join("")}</ul>` : ""}${roster}
+      ${!gs.length ? "" : held || q ? `<div class="h2row h2--gap" id="seats"><h2 class="h2">${tx("席位", "Seats")}<span class="tn">${q ? rs.length : `${held} / ${ROLES.length}`}</span></h2>${more(SYS + "people.html", tx("系統網站", "System site"), 1)}</div><div class="grps">${seats}</div>`
+        : `<details class="past past--gap" id="seats"><summary>${tx(`${ROLES.length} 個席位，都還沒有人`, `${ROLES.length} seats, none held yet`)}</summary><div class="grps">${seats}</div></details>`}
+      ${!ask.length && !gs.length && !ros.length ? empty(q ? tx("找不到。", "Nothing found.") : tx("尚未開放", "Not open yet")) : ""}`;
   };
-  P.team = [() => head([ROS.length ? `${ROS.length} ${tx("位隊員", "members")}` : "", ROLES.length ? `${ROLES.length} ${tx("種席位", ROLES.length === 1 ? "seat" : "seats")}` : ""], tx("團隊", "Team"), tx("該問誰、隊員名單、每個席位負責什麼。", "Who to ask, who is on the team and what each seat owns.")),
-    () => sec(`<div class="bar"><input class="q" type="search" data-q value="${esc(S.q)}" placeholder="${tx("搜尋：名字、wiki、安全", "Search: a name, wiki, safety")}" autocomplete="off"></div><div id="list">${teamList()}</div>`, "sec--first")];
+  P.team = [() => head([ROS.length ? tx(`${ROS.length} 位隊員`, `${ROS.length} members`) : ""], tx("團隊", "Team"), ""),
+    () => sec(`<div class="bar"><input class="q" type="search" data-q value="${esc(S.q)}" placeholder="${tx("搜尋", "Search")}" aria-label="${tx("搜尋", "Search")}" autocomplete="off"></div><div id="list">${teamList()}</div>`, "sec--first")];
 
   // ----- Attributions -----
   P.roadmap = []; P.research = [];   // rendered by assets/core.js into #core
@@ -683,62 +688,59 @@
     const gs = S.lg === "pins" ? [{ id: "pins", name: { zh: "我的常用", en: "My quick links" } }] : [...LGROUPS, ...rest];
     return gs.map(g => { const ls = LNK.filter(l => ok(l) && (g.id === "pins" || l.g === g.id || (!g.id && !known.includes(l.g))));
       return ls.length ? `<section class="lg" id="g-${esc(g.id)}"><div class="lg__h"><h2>${esc(L(g.name))}</h2>${g.note ? `<p>${esc(L(g.note))}</p>` : ""}</div><ul class="lks">${ls.map(l => linkRow(l, 1)).join("")}</ul></section>` : ""; }).join("")
-      || empty(tx("找不到。換個詞，或按 / 搜尋整個網站。", "Nothing found. Try another word, or press / to search the whole site."));
+      || empty(tx("找不到。", "Nothing found."));
   };
-  P.links = [() => { const soon = LNK.filter(l => !l.url).length; return head([`${LNK.length} ${tx("個連結", "links")}`, soon ? `${soon} ${tx("個尚未開放", "not open yet")}` : ""], tx("連結", "Links"), tx("Drive、試算表、範本、網站和 iGEM 官方頁面，都在這一頁。", "The Drive, workbooks, templates, sites and official iGEM pages, all on this page.")); },
-    () => sec(`<div class="bar"><input class="q" type="search" data-q value="${esc(S.q)}" placeholder="${tx("搜尋連結", "Search links")}" autocomplete="off">${seg("lg", [["all", tx("全部", "All")], ["pins", tx("常用", "Starred")], ...LGROUPS.map(g => [g.id, L(g.name)])])}</div>
-      <p class="note">${tx("標「團隊帳號」的連結，要用已加入團隊 Drive 的 Google 帳號開。", "Links marked Team account open only with the Google account that was added to the team Drive.")}</p>
+  P.links = [() => { const soon = LNK.filter(l => !l.url).length; return head([tx(`${LNK.length} 個連結`, `${LNK.length} links`), soon ? tx(`${soon} 個尚未開放`, `${soon} not open yet`) : ""], tx("連結", "Links"), ""); },
+    () => sec(`<div class="bar"><input class="q" type="search" data-q value="${esc(S.q)}" placeholder="${tx("搜尋", "Search")}" aria-label="${tx("搜尋", "Search")}" autocomplete="off">${seg("lg", [["all", tx("全部", "All")], ["pins", tx("常用", "Starred")], ...LGROUPS.map(g => [g.id, L(g.name)])])}</div>
       <div id="list">${linkList()}</div>`, "sec--first")];
 
-  // ----- Guide: built from what the System site publishes; an empty part is left out -----
-  const DLNAME = { all: ["全隊", "All-team"], wet: ["Wet lab", "Wet lab"], dry: ["Dry lab", "Dry lab"], hp: ["HP", "HP"], wiki: ["Wiki 與交付物", "Wiki & deliverables"], adv: ["Advisor", "Advisors"], ops: ["老師", "Instructors"] };
-  const DOCS = sea("docs").filter(x => x.n && !["igem", "gate"].includes(x.lane));
-  const docRows = () => DOCS.filter(x => (S.dl === "all" || x.lane === S.dl) && (!S.q || hit(S.q, x.n, x.who, x.reads, x.loc))).map(x => `<li><h3>${esc(L(x.n))}</h3><p>${[L(x.who) && `${tx("誰寫", "Written by")}${CO()}${L(x.who)}`, L(x.reads) && `${tx("誰讀", "Read by")}${CO()}${L(x.reads)}`].filter(Boolean).map(esc).join(" · ")}</p>${x.loc ? `<code>${esc(x.loc)}</code>` : ""}</li>`).join("") || `<li>${empty(tx("沒有符合的紀錄。", "No record matches."))}</li>`;
+  // ----- Reference (guide.html): what no other page holds. IDs, file names, the Hub Sheet tabs, the gates and the rules,
+  // all from what the System site publishes (data/season.js). The weekly routine, the record list and the tool list
+  // are not drawn: Start here, Weekly and Links say those now. A synced line that still describes the earlier
+  // workflow (rows in a Hub Tasks tab, the gallery, a rotating secretary) is left out until the source is fixed.
+  const OLDFLOW = /Hub Tasks|Tasks[、,]|gallery|書記|secretar|組別週會/i;
+  const current = (...parts) => !OLDFLOW.test(parts.map(both).join(" "));
+  const REF_TABS = () => sea("hubTabs").filter(h => h.tab && h.tab !== "Tasks" && current(h.why));
+  const REF_RULES = () => sea("principles").filter(x => x.t && current(x.t, x.d));
+  const REF_GATES = () => sea("gates").filter(x => x.t && current(x.t, x.rule));
+  const REF_IDS = () => (Array.isArray(SEA.ids) ? SEA.ids : []).filter(r => Array.isArray(r) && r[0]);
   const G = [
-    ["weekly", ["每週", "Every week"], () => { const ch = sea("chores").filter(c => c.t), rt = sea("rituals").filter(r => r.t); return ch.length || rt.length ? `<h2 class="h2">${tx("每週要做的事", "What you do every week")}</h2>
-      <div class="grid">${ch.length ? tile(tx("每個人", "Everyone"), "", `<ul class="list">${ch.map(c => `<li><h3>${esc(L(c.t))}</h3><small>${[L(c.who), c.min ? `${c.min} ${tx("分鐘", "min")}` : ""].filter(Boolean).map(esc).join(" · ")}</small></li>`).join("")}</ul>`, rt.length ? "c7" : "c12") : ""}
-      ${rt.length ? tile(tx("固定節奏", "The fixed rhythm"), "", `<ul class="list">${rt.map(r => `<li><h3>${esc(L(r.t))}</h3></li>`).join("")}</ul>`, ch.length ? "c5" : "c12") : ""}</div>
-      <p class="note">${tx("這一週的目標和日期在", "This week’s goals and dates are on")} <a href="weekly.html">${tx("週報", "Weekly")}</a>${tx("。", ".")}</p>` : ""; }],
-    ["gates", ["關卡", "Gates"], () => { const g = sea("gates").filter(x => x.t); return g.length ? `<h2 class="h2">${tx("關卡", "Gates")}</h2><p class="sub">${tx("這幾件事沒過，東西就不能往下走。", "Until these clear, the work does not move on.")}</p>
-      <ol class="rules">${g.map(x => `<li><h3>${esc(L(x.t))}</h3><p>${esc(L(x.rule))}</p>${L(x.who) ? `<small>${esc(L(x.who))}</small>` : ""}</li>`).join("")}</ol>` : ""; }],
-    ["rules", ["規則", "Rules"], () => { const p = sea("principles").filter(x => x.t); return p.length ? `<div class="h2row"><h2 class="h2">${tx("規則", "Rules")}</h2>${more(SYS + "system.html", tx("完整說明", "In full"), 1)}</div>
-      <ol class="rules">${p.map(x => `<li><h3>${esc(L(x.t))}</h3><p>${esc(L(x.d))}</p></li>`).join("")}</ol>` : ""; }],
-    ["ids", ["ID", "IDs"], () => { const ids = (Array.isArray(SEA.ids) ? SEA.ids : []).filter(Array.isArray), ch = sea("chains").filter(c => Array.isArray(c.ids)); return ids.length ? `<h2 class="h2">${tx("ID 速查", "ID cheat sheet")}</h2><p class="sub">${tx("一件事只有一個 ID，其他地方都用 ID 引用。ID 由表自動產生，不用自己編。", "One thing, one ID; everywhere else cites it. The sheet assigns the ID, so nobody invents one.")}</p>
+    ["ids", ["ID", "IDs"], () => { const ids = REF_IDS(), ch = sea("chains").filter(c => Array.isArray(c.ids)); return ids.length ? `<h2 class="h2">ID<span class="tn">${ids.length}</span></h2>
       ${ch.length ? `<div class="chains">${ch.map(c => `<p><b>${esc(L(c.name))}</b>${c.ids.map(x => `<code>${esc(x)}</code>`).join("<span>→</span>")}</p>`).join("")}</div>` : ""}
-      <ul class="ids">${ids.map(r => `<li><code>${esc(r[0])}</code><h3>${esc(L(r[1]))}</h3><p>${[L(r[2]) && `${tx("誰建", "Created by")}${CO()}${L(r[2])}`, r[3] && `${tx("在", "In")} ${r[3]}`].filter(Boolean).map(esc).join(" · ")}</p></li>`).join("")}</ul>` : ""; }],
-    ["names", ["檔名", "File names"], () => { const parts = [["var(--blue)", "20270412", tx("日期", "Date"), tx("年月日八碼，排序才會對。", "Eight digits, so files sort in order.")], ["var(--green)", "R0412", "ID", tx("這份檔案屬於哪一筆紀錄。", "The record this file belongs to.")], ["var(--violet)", "label", tx("標籤", "Label"), tx("幾個英文字說明內容，用連字號。", "A few words on what it is, joined by hyphens.")], ["var(--amber)", "v2", tx("版本", "Version"), tx("改了就加一，不寫 final。", "Add one when it changes. Never “final”.")]];
-      return `<div class="h2row"><h2 class="h2">${tx("檔名怎麼取", "How to name a file")}</h2><span class="more">${linkTo("file-rules", tx("完整的 File Rules", "The full File Rules"))}</span></div>
+      <ul class="ids">${ids.map(r => `<li><code>${esc(r[0])}</code><h3>${esc(L(r[1]))}</h3>${r[3] ? `<p>${esc(r[3])}</p>` : ""}</li>`).join("")}</ul>` : ""; }],
+    ["names", ["檔名", "File names"], () => { const parts = [["var(--blue)", "20270412", tx("日期", "Date"), tx("年月日八碼", "Eight digits")], ["var(--green)", "R0412", "ID", tx("屬於哪一筆紀錄", "The record it belongs to")], ["var(--violet)", "label", tx("標籤", "Label"), tx("幾個英文字，用連字號", "A few words, hyphenated")], ["var(--amber)", "v2", tx("版本", "Version"), tx("改了就加一，不寫 final", "Add one per change, never “final”")]];
+      return `<div class="h2row"><h2 class="h2">${tx("檔名", "File names")}</h2><span class="more">${linkTo("file-rules", "File Rules")}</span></div>
       <div class="tile"><p class="name__ex">${parts.map(([c, ex]) => `<i style="--c:${c}">${ex}</i>`).join("<u>_</u>")}</p><div class="name__k">${parts.map(([c, , k, d]) => `<p><b><i style="--c:${c}"></i>${esc(k)}</b>${esc(d)}</p>`).join("")}</div></div>`; }],
-    ["where", ["放哪裡", "Where it goes"], () => { const lanes = [...new Set(DOCS.map(x => x.lane))].filter(Boolean); return DOCS.length ? `<div class="h2row"><h2 class="h2">${tx("每樣東西放哪裡", "Where everything goes")}</h2>${more("links.html#g-drive", tx("Drive 資料夾", "Drive folders"))}</div><p class="sub">${tx("每種紀錄：誰寫、誰讀、放在哪。", "Every kind of record: who writes it, who reads it and where it lives.")}</p>
-      <details class="past" id="records"><summary>${tx(`展開 ${DOCS.length} 種紀錄`, `Show all ${DOCS.length} kinds of record`)}</summary>
-      <div class="bar"><input class="q" type="search" data-q value="${esc(S.q)}" placeholder="${tx("搜尋：Topic Card、SOP、會議", "Search: Topic Card, SOP, minutes")}" autocomplete="off">${lanes.length > 1 ? seg("dl", [["all", tx("全部", "All")], ...lanes.map(k => [k, DLNAME[k] ? tx(...DLNAME[k]) : k])]) : ""}</div>
-      <ul class="list list--cols" id="list">${docRows()}</ul></details>` : ""; }],
-    ["tabs", ["Hub 分頁", "Hub tabs"], () => { const t = sea("hubTabs").filter(h => h.tab); return t.length ? `<div class="h2row"><h2 class="h2">${tx("Hub 試算表的分頁", "The Hub Sheet tabs")}</h2><span class="more">${linkTo("hubsheet", tx("打開 Hub 試算表", "Open the Hub Sheet"))}</span></div><p class="sub">${tx("每張分頁都有一個每週會讀它、靠它做決定的人。", "Each tab has someone who reads it every week to decide something.")}</p>
-      <ul class="list list--cols">${t.map(h => `<li><h3>${esc(h.tab)}</h3><p>${esc(L(h.why))}</p><small>${[L(h.reader), L(h.when)].filter(Boolean).map(esc).join(" · ")}</small></li>`).join("")}</ul>` : ""; }],
-    ["tools", ["工具", "Tools"], () => { const l = sea("layers").filter(x => x.tool); return l.length ? `<h2 class="h2">${tx("什麼東西放在哪個工具", "Which tool holds what")}</h2>
-      <ul class="list list--cols">${l.map(x => `<li><h3>${esc(L(x.tool))}</h3><small>${esc(L(x.name))}</small><p><b>${tx("放", "Yes")}</b> ${esc(L(x.put))}</p><p><b>${tx("不放", "No")}</b> ${esc(L(x.not))}</p></li>`).join("")}</ul>` : ""; }]
+    ["tabs", ["Hub 分頁", "Hub tabs"], () => { const t = REF_TABS(); return t.length ? `<div class="h2row"><h2 class="h2">${tx("Hub 試算表的分頁", "Hub Sheet tabs")}<span class="tn">${t.length}</span></h2><span class="more">${linkTo("hubsheet", tx("Hub 試算表", "Hub Sheet"))}</span></div>
+      <ul class="ids ids--tab">${t.map(h => `<li><h3>${esc(h.tab)}</h3><p>${esc(L(h.why))}</p></li>`).join("")}</ul>` : ""; }],
+    ["gates", ["關卡", "Gates"], () => { const g = REF_GATES(); return g.length ? `<h2 class="h2">${tx("關卡", "Gates")}<span class="tn">${g.length}</span></h2>
+      <ol class="rules">${g.map(x => `<li><h3>${esc(L(x.t))}</h3><p>${esc(L(x.rule))}</p></li>`).join("")}</ol>` : ""; }],
+    ["rules", ["規則", "Rules"], () => { const p = REF_RULES(); return p.length ? `<div class="h2row"><h2 class="h2">${tx("規則", "Rules")}<span class="tn">${p.length}</span></h2>${more(SYS + "system.html", tx("系統網站", "System site"), 1)}</div>
+      <ol class="rules">${p.map(x => `<li><h3>${esc(L(x.t))}</h3><p>${esc(L(x.d))}</p></li>`).join("")}</ol>` : ""; }]
   ];
   P.guide = [() => {
     const parts = G.map(([id, name, fn]) => ({ id, name, html: safe(fn, "guide#" + id) })).filter(p => p.html);
-    const sh = linkTo("start-here");
-    return head([tx("新人先讀這一頁", "New here? Read this first")], tx("指南", "Guide"), tx("每週要做什麼、哪些事不能跳過、每樣東西放哪裡。", "What to do each week, what cannot be skipped and where everything goes."),
-      sh ? `<p class="note">${tx("想要一頁印得出來的版本，看 Drive 裡的", "For a one-page version you can print, see")} ${sh}${tx("。", " in the Drive.")}</p>` : "")
-      + (parts.length ? `<div class="subnav"><div>${parts.map(p => `<a href="#${p.id}">${esc(tx(...p.name))}</a>`).join("")}</div></div>${parts.map(p => `<section class="gsec" id="${p.id}"><div class="wrap">${p.html}</div></section>`).join("")}` : sec(empty(tx("指南的內容還沒同步過來。", "The guide has not synced yet."))));
+    return head([], tx("參考", "Reference"), "")
+      + (parts.length ? `<div class="subnav"><div>${parts.map(p => `<a href="#${p.id}">${esc(tx(...p.name))}</a>`).join("")}</div></div>${parts.map(p => `<section class="gsec" id="${p.id}"><div class="wrap">${p.html}</div></section>`).join("")}` : sec(empty(tx("尚未開放", "Not open yet"))));
   }];
 
   // ================= search =================
+  // One list of everything that has an address. Results come grouped by kind with a count; what is on the page
+  // you are on comes first; Enter opens the first result. A kind's heading shows all of that kind.
   let INDEX = null;
-  const KIND = { page: ["頁面", "Page"], node: ["里程碑", "Milestone"], hw: ["作業", "Homework"], news: ["公告", "News"], link: ["連結", "Link"], member: ["隊員", "Member"], task: ["任務", "Task"], train: ["訓練", "Training"], proto: ["Protocol", "Protocol"], deliv: ["交付物", "Deliverable"], run: ["實驗", "Experiment"], seat: ["席位", "Seat"], ask: ["問誰", "Who to ask"], id: ["ID", "ID"], date: ["日期", "Date"], rec: ["紀錄", "Record"], rule: ["規則", "Rule"] };
+  const KIND = { page: ["頁面", "Pages"], task: ["任務", "Tasks"], date: ["日期", "Dates"], node: ["里程碑", "Milestones"], hw: ["作業", "Homework"], news: ["週報", "Weekly"], train: ["訓練", "Training"], proto: ["Protocol", "Protocols"], run: ["實驗", "Experiments"], deliv: ["交付物", "Deliverables"],
+    link: ["連結", "Links"], member: ["隊員", "Members"], seat: ["席位", "Seats"], ask: ["問誰", "Who to ask"], id: ["ID", "IDs"], rec: ["Hub 分頁", "Hub tabs"], rule: ["規則", "Rules"] };
+  const FILE = () => location.pathname.split("/").pop() || "index.html";
   function buildIndex() {
-    const E = [], add = (k, t, s, href, hay, ext, id) => E.push({ k, t, s, href, ext, id, hay: `${t} ${s} ${hay || ""}`.toLowerCase() });
-    NAV.concat(MORE).forEach(p => add("page", L(p), "", p.href, `${p.zh} ${p.en}`));
+    const E = [], add = (k, t, s, href, hay, ext, id) => { if (t) E.push({ k, t, s, href, ext, id, hay: `${t} ${s} ${hay || ""}`.toLowerCase() }); };
+    NAV.concat(MORE).forEach(p => add("page", L(p), "", p.href, `${p.zh} ${p.en}${p.k === "guide" ? " 指南 guide" : ""}`));
     NODES.forEach(n => add("node", L(n.t), `${nodeWhen(n)}${L(n.pass) ? " · " + L(n.pass) : ""}`, `roadmap.html#${n.n}`, `${n.n} ${both(n.t)} ${both(n.pass)} ${both(n.owner)} ${both(n.dl)}`));
-    HW.forEach(h => add("hw", L(h.t), tx(`${mdw(h.due)} 截止`, `Due ${mdw(h.due)}`), `homework.html#${h.id}`, `${both(h.t)} ${both(h.body)}`));
+    HW.forEach(h => add("hw", L(h.t), dueText(h.due, true), `homework.html#${h.id}`, `${both(h.t)} ${both(h.body)}`));
     const pick = {}; EV.forEach(e => { if (e.src === "cal") pick[e.key] = e; else if (e.src === "rep" && (!pick[e.series] || pick[e.series].d < TODAY)) pick[e.series] = e; });
     Object.values(pick).forEach(e => add("date", evT(e), `${mdw(e.d)} · ${evMeta(e)}`, evHref(e), `${both(e.t)} ${both(e.where)} ${both(e.note)} ${e.task} ${both(e.taskT)}`));
     const WKs = ext("HubWeekly"), TKs = ext("HubTasks");
     if (WKs) { safeCall(() => WKs.notices(TODAY).forEach(a => add("news", L(a.t), `${md(a.d)}${L(a.body) ? " · " + L(a.body) : ""}`, `weekly.html#${a.week}`, `${both(a.t)} ${both(a.body)}`)));
-      safeCall(() => WKs.posts().forEach(p => add("news", L(p.theme) || md(p.week), `${tx("週報", "Weekly")} · ${md(p.week)}`, `weekly.html#${p.week}`, `${both(p.theme)} ${both(p.note)} ${p.decided.map(d => both(d.t)).join(" ")} ${p.next.map(n => both(n.t)).join(" ")} ${p.did.map(both).join(" ")}`))); }
+      safeCall(() => WKs.posts().forEach(p => add("news", L(p.theme) || md(p.week), md(p.week), `weekly.html#${p.week}`, `${both(p.theme)} ${both(p.note)} ${p.decided.map(d => both(d.t)).join(" ")} ${p.next.map(n => both(n.t)).join(" ")} ${p.did.map(both).join(" ")}`))); }
     if (TKs) safeCall(() => TKs.list().forEach(t => add("task", `${t.id} · ${L(t.t)}`, [L(t.done), t.who.join("、")].filter(Boolean).join(" · "), `tasks.html#${t.id}`, `${both(t.t)} ${both(t.done)} ${t.who.join(" ")} ${t.type}`)));
     // The pages below add themselves only where their own script is loaded; tasks and weekly posts load on every page.
     const each = (k, get, f) => { const H = ext(k); if (H) safeCall(() => get(H).forEach(x => { if (x && x.id) f(x); })); };
@@ -749,45 +751,54 @@
     LNK.forEach(l => add("link", L(l.t), linkD(l) || (l.url ? l.url.replace(/^https?:\/\//, "") : ""), l.url || `links.html#${l.id}`, `${both(l.t)} ${both(l.d)} ${l.id} ${l.kind}`, !!l.url, l.id));
     ROLES.forEach(r => add("seat", `${L(r.name)} · ${r.code}`, L(r.own), `team.html#${r.code}`, `${both(r.name)} ${both(r.own)} ${(r.week || []).map(both).join(" ")}`));
     ROS.forEach(p => add("member", p.n, "", "team.html#roster"));
-    ASKS.forEach(a => add("ask", L(a.q), L(a.a), "team.html", `${both(a.q)} ${both(a.a)}`));
-    (Array.isArray(SEA.ids) ? SEA.ids : []).filter(Array.isArray).forEach(r => add("id", `${r[0]} · ${L(r[1])}`, `${tx("在", "In")} ${r[3] || ""}`, "guide.html#ids", `${both(r[1])} ${both(r[2])}`));
-    sea("hubTabs").filter(h => h.tab).forEach(h => add("rec", `Hub · ${h.tab}`, `${L(h.reader)} · ${L(h.why)}`, "guide.html#tabs", `${both(h.reader)} ${both(h.why)}`));
-    DOCS.forEach(x => add("rec", L(x.n), x.loc || L(x.who), "guide.html#records", `${both(x.n)} ${both(x.who)} ${both(x.reads)}`));
-    sea("principles").filter(p => p.t).forEach(p => add("rule", L(p.t), L(p.d), "guide.html#rules", `${both(p.t)} ${both(p.d)}`));
-    sea("gates").filter(g => g.t).forEach(g => add("rule", L(g.t), L(g.rule), "guide.html#gates", `${both(g.t)} ${both(g.rule)}`));
+    ASKS.forEach(a => add("ask", L(a.q), L(a.a), "team.html#ask", `${both(a.q)} ${both(a.a)}`));
+    REF_IDS().forEach(r => add("id", `${r[0]} · ${L(r[1])}`, r[3] || "", "guide.html#ids", both(r[1])));
+    REF_TABS().forEach(h => add("rec", h.tab, L(h.why), "guide.html#tabs", both(h.why)));
+    REF_RULES().forEach(p => add("rule", L(p.t), L(p.d), "guide.html#rules", `${both(p.t)} ${both(p.d)}`));
+    REF_GATES().forEach(g => add("rule", L(g.t), L(g.rule), "guide.html#gates", `${both(g.t)} ${both(g.rule)}`));
     return E;
   }
-  const pal = { q: "", f: "all", i: 0, res: [] };
+  const PAL_N = 5;   // rows a kind shows before its heading is asked for the rest
+  const pal = { q: "", f: "", i: 0, res: [] };
   function palSearch() {
     INDEX = INDEX || buildIndex();
-    const ws = pal.q.toLowerCase().split(/\s+/).filter(Boolean);
-    let res;
+    const ws = pal.q.toLowerCase().split(/\s+/).filter(Boolean), here = FILE(), on = e => !e.ext && e.href.split("#")[0] === here;
+    let hits;
     if (!ws.length) {
       const up = NODES.filter(n => n.date >= TODAY).slice(0, 3).map(n => `roadmap.html#${n.n}`);
-      res = INDEX.filter(e => pal.f === "all" ? e.k === "page" || up.includes(e.href) || (e.k === "link" && isPinned(LINK[e.id])) : e.k === pal.f);
+      hits = INDEX.filter(e => pal.f ? e.k === pal.f : e.k === "page" || up.includes(e.href) || (e.k === "link" && isPinned(LINK[e.id]))).map(e => ({ e, sc: 0 }));
     } else {
-      res = INDEX.map(e => { let sc = 0; const t = e.t.toLowerCase();
+      hits = INDEX.map(e => { let sc = on(e) ? 100 : 0; const t = e.t.toLowerCase();
         for (const w of ws) { if (!e.hay.includes(w)) return null; sc += t.startsWith(w) ? 4 : t.includes(w) ? 3 : 1; }
-        return { e, sc }; }).filter(x => x && (pal.f === "all" || x.e.k === pal.f)).sort((a, b) => b.sc - a.sc).map(x => x.e);
+        return { e, sc }; }).filter(Boolean);
     }
-    pal.res = res.slice(0, 60); pal.i = Math.min(pal.i, Math.max(0, pal.res.length - 1));
-    $("#pal-list").innerHTML = pal.res.length ? pal.res.map((e, i) => `<a class="pal__r${i === pal.i ? " is-on" : ""}" href="${esc(e.href)}"${e.ext ? EXT : ""} data-i="${i}"><div><b>${esc(e.t)}</b>${e.s ? `<small>${esc(e.s)}</small>` : ""}</div><em>${esc(tx(...KIND[e.k]))}${e.ext ? " ↗" : ""}</em></a>`).join("")
-      : `<p class="pal__none">${tx("找不到。換個詞試試，中英文都可以。", "Nothing found. Try another word, in Chinese or English.")}</p>`;
-    const kinds = Object.keys(KIND).filter(k => k !== "page" && INDEX.some(e => e.k === k));
-    $("#pal-filters").innerHTML = [["all", tx("全部", "All")], ...kinds.map(k => [k, tx(...KIND[k])])].map(([k, t]) => `<button data-pf="${k}" aria-pressed="${pal.f === k}">${esc(t)}</button>`).join("");
+    // Groups: the kind with the best hit first (a hit on this page outranks any other); the index order breaks ties.
+    const by = {}; hits.forEach(h => { (by[h.e.k] = by[h.e.k] || []).push(h); });
+    const order = Object.keys(KIND).filter(k => by[k]).map(k => { by[k].sort((a, b) => b.sc - a.sc); return k; });
+    if (ws.length) order.sort((a, b) => by[b][0].sc - by[a][0].sc);
+    if (pal.f && !by[pal.f]) pal.f = "";
+    const show = pal.f ? [pal.f] : order;
+    pal.res = []; let html = "";
+    show.forEach(k => { const all = by[k], rows = pal.f ? all.slice(0, 80) : all.slice(0, PAL_N), rest = all.length - rows.length;
+      html += `<div class="pal__g"><h3>${esc(tx(...KIND[k]))}<span class="tn">${all.length}</span></h3>${pal.f ? `<button data-pf="">${tx("全部結果", "All results")}</button>` : rest > 0 ? `<button data-pf="${k}">${tx(`再 ${rest} 筆`, `${rest} more`)}</button>` : ""}</div>`
+        + rows.map(({ e }) => { const i = pal.res.push(e) - 1; return `<a class="pal__r${i === pal.i ? " is-on" : ""}" href="${esc(e.href)}"${e.ext ? EXT : ""} data-i="${i}"><div><b>${esc(e.t)}</b>${e.s ? `<small>${esc(e.s)}</small>` : ""}</div>${e.ext ? "<em>↗</em>" : on(e) ? `<em>${tx("這一頁", "This page")}</em>` : ""}</a>`; }).join(""); });
+    pal.i = Math.min(pal.i, Math.max(0, pal.res.length - 1));
+    $("#pal-list").innerHTML = html || `<p class="pal__none">${tx("找不到。", "Nothing found.")}</p>`;
+    $$("#pal-list .pal__r").forEach((r, i) => r.classList.toggle("is-on", i === pal.i));
+    $("#pal-count").textContent = ws.length && hits.length ? tx(`${hits.length} 筆`, `${hits.length} ${hits.length === 1 ? "result" : "results"}`) : "";
     carry($("#pal-list"));
-    const on = $(".pal__r.is-on"); if (on) on.scrollIntoView({ block: "nearest" });
+    const cur = $(".pal__r.is-on"); if (cur && pal.i) cur.scrollIntoView({ block: "nearest" }); else $("#pal-list").scrollTop = 0;
   }
   function palOpen(q) {
     let el = $("#pal");
     if (!el) { el = document.createElement("div"); el.id = "pal"; el.className = "pal"; document.body.appendChild(el); }
-    el.innerHTML = `<div class="pal__box" role="dialog" aria-modal="true" aria-label="${tx("搜尋", "Search")}"><div class="pal__in">${ic("search")}<input id="pal-q" type="search" autocomplete="off" spellcheck="false" placeholder="${tx("搜尋任務、里程碑、作業、連結、席位", "Search tasks, milestones, homework, links, seats")}"><button data-palx aria-label="${tx("關閉", "Close")}">${tx("關閉", "Close")}</button></div>
-      <div class="pal__filters" id="pal-filters"></div><div class="pal__list" id="pal-list"></div></div>`;
-    el.classList.add("is-open"); pal.q = q || ""; pal.i = 0; pal.f = "all";
+    el.innerHTML = `<div class="pal__box" role="dialog" aria-modal="true" aria-label="${tx("搜尋", "Search")}"><div class="pal__in">${ic("search")}<input id="pal-q" type="search" autocomplete="off" spellcheck="false" placeholder="${tx("搜尋", "Search")}" aria-label="${tx("搜尋", "Search")}"><span class="pal__n tn" id="pal-count" aria-live="polite"></span><button data-palx aria-label="${tx("關閉", "Close")}">${tx("關閉", "Close")}</button></div>
+      <div class="pal__list" id="pal-list"></div></div>`;
+    el.classList.add("is-open"); pal.q = q || ""; pal.i = 0; pal.f = "";
     const inp = $("#pal-q"); inp.value = pal.q; inp.focus(); palSearch();
   }
   const palClose = () => { const el = $("#pal"); if (el && el.classList.contains("is-open")) { el.classList.remove("is-open"); const b = $("[data-find]"); if (b) b.focus(); } };
-  const palGo = e => { if (!e) return; palClose(); if (e.ext) window.open(e.href, "_blank", "noopener"); else if (e.href.split("#")[0] === (location.pathname.split("/").pop() || "index.html")) { location.hash = e.href.split("#")[1] || ""; gotoHash(); } else location.href = keep(e.href); };
+  const palGo = e => { if (!e) return; palClose(); if (e.ext) window.open(e.href, "_blank", "noopener"); else if (e.href.split("#")[0] === FILE()) { location.hash = e.href.split("#")[1] || ""; gotoHash(); } else location.href = keep(e.href); };
 
   // ================= render and events =================
   function safe(fn, name) {
@@ -800,8 +811,29 @@
     carry($("#nav")); carry($("#main")); carry($("#foot"));
     const cur = $(".nav__links [aria-current]"); if (cur) cur.parentElement.scrollLeft = cur.offsetLeft - (cur.parentElement.clientWidth - cur.offsetWidth) / 2;
     if (S.ev && $("#sheet.is-open")) sheetOpen(S.ev, 1);
+    if (PAGE === "home") balance();
     $$(".rb").forEach(el => { const t = $(".rb__today", el); if (t) el.scrollLeft = t.offsetLeft - el.clientWidth / 2; });
   }
+  // Today's two columns. 本週要做的 opens the left one and the number to watch the right one; the other tiles are split
+  // so the two columns end as level as they can, each column keeping the reading order. It runs before the first paint, so nothing moves
+  // on screen. On a phone the columns are one list and --o is the order.
+  function balance() {
+    const box = $(".cols--t"); if (!box) return;
+    const a = box.children[0], b = box.children[1], tiles = $$(".tile", box);
+    if (!tiles[0].style.getPropertyValue("--o")) tiles.map((t, i) => [+(/\bo(\d)\b/.exec(t.className) || [0, 9])[1], i, t]).sort((x, y) => x[0] - y[0] || x[1] - y[1]).forEach((x, i) => x[2].style.setProperty("--o", i + 1));
+    if (!b || matchMedia("(max-width: 900px)").matches) return;
+    tiles.sort((x, y) => x.style.getPropertyValue("--o") - y.style.getPropertyValue("--o")).forEach(t => t.remove());
+    // Each free tile is measured in both columns (they differ in width); with at most six of them every split is tried.
+    const fixed = t => (t.classList.contains("o1") ? a : t.classList.contains("o2") ? b : null), free = tiles.filter(t => !fixed(t)).slice(0, 6), GAP = 20;
+    tiles.forEach(t => { const c = fixed(t); if (c) c.appendChild(t); });
+    const ha = a.children.length ? a.offsetHeight + GAP : 0, hb = b.children.length ? b.offsetHeight + GAP : 0;
+    const h = free.map(t => [a, b].map(c => { c.appendChild(t); const v = t.offsetHeight + GAP; t.remove(); return v; }));
+    let best = 0, gap = Infinity;
+    for (let m = 0; m < 1 << free.length; m++) { let x = ha, y = hb; free.forEach((t, i) => { if (m >> i & 1) y += h[i][1]; else x += h[i][0]; }); if (Math.abs(x - y) < gap) { gap = Math.abs(x - y); best = m; } }
+    tiles.forEach(t => { const i = free.indexOf(t); if (!fixed(t)) (i >= 0 && best >> i & 1 ? b : a).appendChild(t); });
+  }
+  let balT = 0;
+  if (PAGE === "home") addEventListener("resize", () => { clearTimeout(balT); balT = setTimeout(balance, 120); });
   function gotoHash() {
     let h = ""; try { h = decodeURIComponent(location.hash.slice(1)); } catch (e) {}
     if (!h) return;
@@ -813,13 +845,14 @@
       return;
     }
     if ((PAGE === "team" || PAGE === "links") && (S.q || S.lg !== "all")) { S.q = ""; S.lg = "all"; render(); }
+    if (PAGE === "guide" && ({ weekly: 1, where: 1, records: 1, tools: 1 })[h]) return;   // parts of the old Guide that are gone
     const el = document.getElementById(h); if (!el) return;
     for (let d = el.closest("details"); d; d = d.parentElement && d.parentElement.closest("details")) d.open = true;
     el.scrollIntoView({ block: el.classList.contains("gsec") || el.tagName === "DETAILS" ? "start" : "center" });
     $$(".flash").forEach(x => x.classList.remove("flash"));
     if (!el.classList.contains("gsec")) el.classList.add("flash");
   }
-  const repaintList = () => { const el = $("#list"); if (el) el.innerHTML = PAGE === "team" ? teamList() : PAGE === "links" ? linkList() : docRows(); };
+  const repaintList = () => { const el = $("#list"); if (el) { el.innerHTML = PAGE === "team" ? teamList() : linkList(); carry(el); } };
 
   document.addEventListener("click", e => {
     const el = e.target.closest("[data-lang],[data-find],[data-set],[data-staffx],[data-pin],[data-pf],[data-palx],[data-ev],[data-evx],[data-day],[data-cgo],[data-ck],[data-cmore],[data-ics],[data-copy],.pal__r,.pal,.sheet");
@@ -829,7 +862,7 @@
       if (QS.has("lang")) { QS.set("lang", lang); const q = new URLSearchParams(location.search); q.set("lang", lang); try { history.replaceState(null, "", location.pathname + "?" + q + location.hash); } catch (x) {} }
       render(); }
     else if ("find" in d) palOpen();
-    else if (d.set) { const [k, v] = d.set.split(":"); S[k] = v; if (k === "dl" || k === "lg") { repaintList(); $$(`[data-set^="${k}:"]`).forEach(b => b.setAttribute("aria-pressed", b.dataset.set === d.set)); } else { if (k === "cv" || k === "cg") { CF.g = S.cg; saveCF(); if (k === "cg") calFocus(false); } render(); } }
+    else if (d.set) { const [k, v] = d.set.split(":"); S[k] = v; if (k === "lg") { repaintList(); $$(`[data-set^="${k}:"]`).forEach(b => b.setAttribute("aria-pressed", b.dataset.set === d.set)); } else { if (k === "cv" || k === "cg") { CF.g = S.cg; saveCF(); if (k === "cg") calFocus(false); } render(); } }
     else if (d.ev) sheetOpen(d.ev);
     else if ("evx" in d || (el.classList.contains("sheet") && e.target === el)) sheetClose();
     else if (d.day) { S.sel = d.day; if (S.cv === "week" || d.day.slice(0, 7) !== S.cd.slice(0, 7)) S.cd = d.day; render(); const b = $(`[data-day="${d.day}"]`); if (b) b.focus({ preventScroll: true }); }
@@ -848,7 +881,7 @@
     else if (d.copy) copyText(d.copy, el);
     else if ("staffx" in d) { STAFF = false; store.set("gems27.staff", ""); render(); }
     else if (d.pin) { const p = pins(), l = LINK[d.pin]; if (!l) return; p[l.id] = !isPinned(l); store.set("gems27.pins", JSON.stringify(p)); if (S.lg === "pins") repaintList(); else el.setAttribute("aria-pressed", p[l.id]); }
-    else if (d.pf) { pal.f = d.pf; pal.i = 0; palSearch(); }
+    else if ("pf" in d) { pal.f = d.pf; pal.i = 0; palSearch(); const i = $("#pal-q"); if (i) i.focus(); }
     else if ("palx" in d) palClose();
     else if (el.classList.contains("pal__r")) { e.preventDefault(); palGo(pal.res[+d.i]); }
     else if (e.target === el) palClose();
@@ -859,7 +892,7 @@
     else if (d.hw) { hwDone[d.hw] = e.target.checked; store.set("gems27.hw", JSON.stringify(hwDone)); e.target.closest(".hw").classList.toggle("is-ticked", e.target.checked); }
   });
   document.addEventListener("input", e => {
-    if (e.target.id === "pal-q") { pal.q = e.target.value; pal.i = 0; palSearch(); }
+    if (e.target.id === "pal-q") { pal.q = e.target.value; pal.i = 0; pal.f = ""; palSearch(); }
     else if ("q" in e.target.dataset) { S.q = e.target.value; repaintList(); }
   });
   document.addEventListener("keydown", e => {

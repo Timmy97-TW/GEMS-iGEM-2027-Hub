@@ -46,4 +46,4 @@ if (errors.length) {
   process.exit(1);
 }
 const open = out.tasks.reduce((n, t) => n + t.open, 0), held = new Set(out.tasks.filter(t => t.st !== "done").flatMap(t => t.who));
-console.log(`${rel(FILE)}: OK. ${out.tasks.length} task${out.tasks.length === 1 ? "" : "s"}, ${open} open seat${open === 1 ? "" : "s"}, ${out.people.length - held.size} of ${out.people.length} people hold nothing, as of ${out.asof}.`);
+console.log(`${rel(FILE)}: OK. ${out.tasks.length} task${out.tasks.length === 1 ? "" : "s"}, ${open} open seat${open === 1 ? "" : "s"}, ${out.people.length - held.size} of ${out.people.length} people hold nothing${out.asof ? `, as of ${out.asof}` : ""}.`);

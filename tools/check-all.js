@@ -4,7 +4,7 @@
 //   2. node --check on every .js under assets/, data/ and tools/
 //   3. calendar.ics and calendar.en.ics are what tools/build-ics.js would write now (built in a temporary folder and compared)
 //   4. every *.html references only files that exist
-//   5. an asset has the same ?v= number in every page
+//   5. an asset has the same ?v= number in every page, and every page with the nav loads projector mode (assets/present.*)
 //   6. no meeting or invite link (Meet, Zoom, Teams, Discord, LINE) in data/ or in a page
 //   7. nothing in data/ that looks like an email address, a phone number or a street address
 //   8. no roster name in a data file whose header forbids names
@@ -87,6 +87,9 @@ guard("pages reference files that exist", () => {
   const mixed = Object.entries(versions).filter(([, vs]) => Object.keys(vs).length > 1)
     .map(([f, vs]) => `${f}: ${Object.entries(vs).map(([v, from]) => `v=${v} in ${from.length > 3 ? `${from.length} pages` : from.join(", ")}`).join("; ")}`);
   report("one ?v= number per asset", mixed, `${Object.keys(versions).length} assets`);
+  // Projector mode is one script and one stylesheet in every page that has the shared nav.
+  const noPresent = pages.filter(pg => { const h = read(pg); return /assets\/hub\.js/.test(h) && !(/assets\/present\.js/.test(h) && /assets\/present\.css/.test(h)); });
+  report("every page with the nav loads projector mode", noPresent.map(pg => `${pg}: add assets/present.css and assets/present.js to its <head>`), `${pages.filter(pg => /assets\/hub\.js/.test(read(pg))).length} pages`);
 });
 
 // 6. Meeting and invite links. A place to meet is a word in a note ("連結在 Discord"), never an address.

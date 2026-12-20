@@ -1,7 +1,7 @@
 // Experiments page (runs.html). Renders into <section id="page">, outside hub.js's #main.
 // Data: data/runs.js (RUNS, hand-edited). Optional, all read defensively: PROJECT (part names), LAB (protocol and order names),
 // TASKS (task titles). No requests. A team record: no person's name is ever shown here.
-// Also exposes window.HubRuns = { constructs(), runs(), summary(today) } for other pages (Today card, search).
+// Also exposes window.HubRuns = { constructs(), runs(), summary(today), problems() } for other pages (Today card, search).
 // runs.html?demo shows made-up content (the sample below) so the filled-in layout can be previewed.
 (() => {
   "use strict";
@@ -29,15 +29,38 @@
   const idOk = v => typeof v === "string" && /^[A-Za-z][\w-]*$/.test(v);
   const idList = v => (Array.isArray(v) ? v.filter(idOk) : []);
   const url = v => (typeof v === "string" && /^https:\/\/[^\s<>"']+$/i.test(v.trim()) ? v.trim() : "");
+  // What clean() left out and why, for problems(): { id, field, why: { zh, en } }. Students never see it.
+  const kit = P => {
+    const say = (id, field, zh, en) => { P.push({ id: String(id), field, why: { zh, en } }); return null; };
+    const given = v => v != null && v !== "";
+    return { say,
+      day: (id, f, v) => (isDay(v) ? v : (given(v) && say(id, f, "不是 YYYY-MM-DD 的日期，沒有顯示。", "is not a YYYY-MM-DD date; it is not shown."), "")),
+      ref: (id, f, v) => (idOk(v) ? v : (given(v) && say(id, f, "不是編號，沒有顯示。", "is not an id; it is not shown."), "")),
+      web: (id, f, v) => (url(v) ? url(v) : (given(v) && say(id, f, "不是 https:// 開頭的網址，沒有顯示。", "is not an https:// address; it is not shown."), "")),
+      one: (id, f, v, map, d) => (map[v] ? v : (given(v) && say(id, f, `不是可用的值，改用 ${d}。`, `is not an allowed value; ${d} is used.`), d)),
+      refs: (id, f, v) => (Array.isArray(v) ? v : []).filter((x, i) => idOk(x) || say(id, `${f}[${i}]`, "不是編號，沒有顯示。", "is not an id; it is not shown.")) };
+  };
+  // rows with an id and a title; a row without either, or with an id already used, is left out
+  const rowsWith = (K, seen) => (key, list, f) => (Array.isArray(list) ? list : []).map((x, i) => {
+    const at = `${key}[${i}]`;
+    if (!x || typeof x !== "object") return K.say(at, "", "不是物件，沒有顯示。", "is not an object; it is not shown.");
+    if (!idOk(x.id)) return K.say(at, "id", "編號要用英文字母開頭，只能有英數字、- 和 _；這一筆沒有顯示。", "the id must start with a letter and hold only letters, digits, - and _; the row is not shown.");
+    if (seen.has(x.id)) return K.say(x.id, "id", "編號重複，後面這一筆沒有顯示。", "the id is used twice; the later row is not shown.");
+    const t = bi(x.t); if (!has(t)) return K.say(x.id, "t", "沒有標題，這一筆沒有顯示。", "has no title; the row is not shown.");
+    const more = f(x); if (!more) return null;
+    seen.add(x.id); return { id: x.id, t, ...more }; }).filter(Boolean);
+  const newest = (...days) => days.filter(isDay).sort().pop() || "";
   function clean(raw, demo) {
     const r = raw && typeof raw === "object" ? raw : {};
-    const seen = new Set();
-    const items = (list, f) => arr(list).map(x => { const t = bi(x.t); if (!idOk(x.id) || seen.has(x.id) || !has(t)) return null; const more = f(x); if (!more) return null; seen.add(x.id); return { id: x.id, t, ...more }; }).filter(Boolean);
-    const constructs = items(r.constructs, x => ({ what: bi(x.what), part: idOk(x.part) ? x.part : "", stage: STAGE[x.stage] ? x.stage : "design", since: isDay(x.since) ? x.since : "", order: idOk(x.order) ? x.order : "", tasks: idList(x.tasks), note: bi(x.note) }));
-    const cycles = items(r.cycles, x => ({ design: bi(x.design), learn: bi(x.learn) }));
-    const runs = items(r.runs, x => (isDay(x.d) ? { d: x.d, aim: bi(x.aim), protocol: idOk(x.protocol) ? x.protocol : "", constructs: idList(x.constructs), task: idOk(x.task) ? x.task : "", out: OUT[x.out] ? x.out : "pending",
-      result: bi(x.result), next: bi(x.next), notebook: url(x.notebook), cycle: idOk(x.cycle) ? x.cycle : "" } : null)).sort((a, b) => b.d.localeCompare(a.d) || b.id.localeCompare(a.id));
-    return { asof: isDay(r.asof) ? r.asof : "", constructs, runs, cycles, demo: !!demo };
+    const P = [], K = kit(P), items = rowsWith(K, new Set());
+    const constructs = items("constructs", r.constructs, x => ({ what: bi(x.what), part: K.ref(x.id, "part", x.part), stage: K.one(x.id, "stage", x.stage, STAGE, "design"), since: K.day(x.id, "since", x.since),
+      order: K.ref(x.id, "order", x.order), tasks: K.refs(x.id, "tasks", x.tasks), note: bi(x.note) }));
+    const cycles = items("cycles", r.cycles, x => ({ design: bi(x.design), learn: bi(x.learn) }));
+    const runs = items("runs", r.runs, x => (isDay(x.d) ? { d: x.d, aim: bi(x.aim), protocol: K.ref(x.id, "protocol", x.protocol), constructs: K.refs(x.id, "constructs", x.constructs), task: K.ref(x.id, "task", x.task),
+      out: K.one(x.id, "out", x.out, OUT, "pending"), result: bi(x.result), next: bi(x.next), notebook: K.web(x.id, "notebook", x.notebook), cycle: K.ref(x.id, "cycle", x.cycle) }
+      : K.say(x.id, "d", "沒有日期（d 要是 YYYY-MM-DD），這一筆沒有顯示。", "has no day (d must be YYYY-MM-DD); the run is not shown."))).sort((a, b) => b.d.localeCompare(a.d) || b.id.localeCompare(a.id));
+    // the day shown as "data as of": the newest run or stage change, unless asof is later
+    return { asof: newest(K.day("asof", "", r.asof), ...runs.map(x => x.d), ...constructs.map(x => x.since)), constructs, runs, cycles, problems: P, demo: !!demo };
   }
 
   // MADE-UP content, only ever shown with ?demo on runs.html. No construct, run or result here is real.
@@ -76,7 +99,8 @@
       decided: decided.length, worked, rate: decided.length ? worked / decided.length : null, last, lastDays: last ? diff(last, now) : null, cycles: d.cycles.length,
       empty: !(d.constructs.length || d.runs.length || d.cycles.length), demo: d.demo, href: "runs.html" };
   }
-  window.HubRuns = { constructs: () => data().constructs, runs: () => data().runs, summary };
+  // problems(): what data/runs.js holds that the page left out or changed, as [ { id, field, why: { zh, en } } ]
+  window.HubRuns = { constructs: () => data().constructs, runs: () => data().runs, summary, problems: () => data().problems.slice() };
   if (!ON_PAGE) return;
 
   // ---------- language: the hub's saved choice ----------
@@ -167,7 +191,12 @@
 
   // ---------- render and events ----------
   let D = null;
-  const render = () => { try { D = data(); root.innerHTML = page(D, today()); }
+  // Instructors only (index.html?staff stores gems27.staff on this device): what the page left out of the data file, and why.
+  const staffNote = (list, demo) => { let on = false; try { on = localStorage.getItem("gems27.staff") === "1"; } catch (e) {}
+    const w = root.querySelector(".wrap"); if (!on || demo || !w || !list.length) return;
+    w.insertAdjacentHTML("beforeend", `<details class="staff-note" id="problems"><summary>${tx(`${list.length} 筆資料有問題`, `${list.length} data problem${list.length === 1 ? "" : "s"}`)}</summary><ul>${list.map(p => `<li><b>${esc([p.id, p.field].filter(Boolean).join(" · "))}</b>${esc(L(p.why))}</li>`).join("")}</ul></details>`); };
+  const render = () => { draw(); staffNote(D ? D.problems : [], DEMO); };
+  const draw = () => { try { D = data(); root.innerHTML = page(D, today()); }
     catch (e) { D = null; root.innerHTML = `<div class="wrap"><div class="r-hero"><h1 class="h1">${tx("實驗", "Experiments")}</h1><p class="lede">${tx("資料讀不到。", "The data could not be read.")}</p></div></div>`; } };
   const sync = () => { root.querySelectorAll("[data-out]").forEach(b => b.setAttribute("aria-pressed", S.out === b.dataset.out)); root.querySelectorAll("[data-sel]").forEach(s => { s.value = S[s.dataset.sel]; s.classList.toggle("is-on", !!s.value); });
     const q = root.querySelector("[data-q]"); if (q && q.value !== S.q) q.value = S.q; };

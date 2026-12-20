@@ -33,22 +33,47 @@
   const arr = v => (Array.isArray(v) ? v.filter(x => x && typeof x === "object") : []);
   const idOk = v => typeof v === "string" && /^[A-Za-z][\w-]*$/.test(v);
   const url = v => (typeof v === "string" && /^https:\/\/[^\s<>"']+$/i.test(v.trim()) ? v.trim() : "");
+  // What clean() left out and why, for problems(): { id, field, why: { zh, en } }. Students never see it.
+  const kit = P => {
+    const say = (id, field, zh, en) => { P.push({ id: String(id), field, why: { zh, en } }); return null; };
+    const given = v => v != null && v !== "";
+    return { say,
+      day: (id, f, v) => (isDay(v) ? v : (given(v) && say(id, f, "不是 YYYY-MM-DD 的日期，沒有顯示。", "is not a YYYY-MM-DD date; it is not shown."), "")),
+      ref: (id, f, v) => (idOk(v) ? v : (given(v) && say(id, f, "不是編號，沒有顯示。", "is not an id; it is not shown."), "")),
+      web: (id, f, v) => (url(v) ? url(v) : (given(v) && say(id, f, "不是 https:// 開頭的網址，沒有顯示。", "is not an https:// address; it is not shown."), "")),
+      one: (id, f, v, map, d) => (map[v] ? v : (given(v) && say(id, f, `不是可用的值，改用 ${d}。`, `is not an allowed value; ${d} is used.`), d)),
+      refs: (id, f, v) => (Array.isArray(v) ? v : []).filter((x, i) => idOk(x) || say(id, `${f}[${i}]`, "不是編號，沒有顯示。", "is not an id; it is not shown.")) };
+  };
+  // rows with an id and a title; a row without either, or with an id already used, is left out
+  const rowsWith = (K, seen) => (key, list, f) => (Array.isArray(list) ? list : []).map((x, i) => {
+    const at = `${key}[${i}]`;
+    if (!x || typeof x !== "object") return K.say(at, "", "不是物件，沒有顯示。", "is not an object; it is not shown.");
+    if (!idOk(x.id)) return K.say(at, "id", "編號要用英文字母開頭，只能有英數字、- 和 _；這一筆沒有顯示。", "the id must start with a letter and hold only letters, digits, - and _; the row is not shown.");
+    if (seen.has(x.id)) return K.say(x.id, "id", "編號重複，後面這一筆沒有顯示。", "the id is used twice; the later row is not shown.");
+    const t = bi(x.t); if (!has(t)) return K.say(x.id, "t", "沒有標題，這一筆沒有顯示。", "has no title; the row is not shown.");
+    const more = f(x); if (!more) return null;
+    seen.add(x.id); return { id: x.id, t, ...more }; }).filter(Boolean);
+  const newest = (...days) => days.filter(isDay).sort().pop() || "";
   const local = v => (typeof v === "string" && /^[\w-]+\.html([?#][^\s<>"']*)?$/.test(v.trim()) ? v.trim() : "");
   const nodes = () => { const S = get(() => SEASON); return (S && Array.isArray(S.nodes) ? S.nodes : []).filter(n => n && typeof n.n === "string" && isDay(n.date)); };
   function clean(raw, demo) {
     const r = raw && typeof raw === "object" ? raw : {};
     const NODE = Object.fromEntries(nodes().map(n => [n.n, n]));
-    const seenG = new Set(), seen = new Set();
-    const groups = arr(r.groups).map(g => { const t = bi(g.t); if (!idOk(g.id) || seenG.has(g.id) || !has(t) || !KIND[g.kind]) return null; seenG.add(g.id); return { id: g.id, kind: g.kind, t, goal: g.goal !== false }; }).filter(Boolean);
-    const items = arr(r.items).map(x => {
-      const t = bi(x.t); if (!idOk(x.id) || seen.has(x.id) || seenG.has(x.id) || !has(t) || !seenG.has(x.group)) return null; seen.add(x.id);
+    const P = [], K = kit(P), seen = new Set(), items = rowsWith(K, seen);
+    const groups = items("groups", r.groups, g => (KIND[g.kind] ? { kind: g.kind, goal: g.goal !== false } : K.say(g.id, "kind", "kind 只能是 medal、prize、wiki、form、media；這一組沒有顯示。", "kind must be medal, prize, wiki, form or media; the group is not shown.")));
+    const GROUP = new Set(groups.map(g => g.id));
+    const list = items("items", r.items, x => {
+      if (!GROUP.has(x.group)) return K.say(x.id, "group", "不是 groups 裡的編號，這一筆沒有顯示。", "is not an id in groups; the item is not shown.");
       const n = !isDay(x.due) && typeof x.due === "string" ? NODE[x.due] : null;
-      return { id: x.id, group: x.group, t, need: bi(x.need), type: TYPE[x.type] ? x.type : "all", owner: idOk(x.owner) ? x.owner : "",
-        due: isDay(x.due) ? x.due : n ? n.date : "", node: n ? n.n : "", st: ST[x.st] ? x.st : "todo",
-        evidence: url(x.evidence) || local(x.evidence), tasks: (Array.isArray(x.tasks) ? x.tasks : []).filter(idOk), page: str(x.page).slice(0, 60) };
-    }).filter(Boolean);
+      if (x.due != null && x.due !== "" && !isDay(x.due) && !n) K.say(x.id, "due", "不是日期，也不是 data/season.js 的里程碑編號，沒有顯示。", "is neither a date nor a milestone id in data/season.js; it is not shown.");
+      const ev = url(x.evidence) || local(x.evidence);
+      if (!ev && x.evidence != null && x.evidence !== "") K.say(x.id, "evidence", "不是 https:// 網址，也不是站內頁面，沒有顯示。", "is neither an https:// address nor a page of this hub; it is not shown.");
+      return { group: x.group, need: bi(x.need), type: K.one(x.id, "type", x.type, TYPE, "all"), owner: K.ref(x.id, "owner", x.owner),
+        due: isDay(x.due) ? x.due : n ? n.date : "", node: n ? n.n : "", st: K.one(x.id, "st", x.st, ST, "todo"),
+        evidence: ev, tasks: K.refs(x.id, "tasks", x.tasks), page: str(x.page).slice(0, 60) };
+    }).map(({ id, group, t, ...rest }) => ({ id, group, t, ...rest }));
     const src = r.source && typeof r.source === "object" ? r.source : {};
-    return { asof: isDay(r.asof) ? r.asof : "", source: { t: bi(src.t), url: url(src.url) }, groups, items, demo: !!demo };
+    return { asof: K.day("asof", "", r.asof), source: { t: bi(src.t), url: K.web("source", "url", src.url) }, groups: groups.map(g => ({ id: g.id, kind: g.kind, t: g.t, goal: g.goal })), items: list, problems: P, demo: !!demo };
   }
 
   // MADE-UP content, only ever shown with ?demo on deliverables.html. The groups and items are placeholders:
@@ -104,7 +129,8 @@
       groups: d.groups.map(g => Object.assign({ id: g.id, t: g.t, kind: g.kind, goal: g.goal }, tally(d.items.filter(x => x.group === g.id)))),
       freeze: freeze(now), source: d.source, empty: !d.items.length, demo: d.demo, href: "deliverables.html" });
   }
-  window.HubDeliverables = { items: () => data().items, summary };
+  // problems(): what data/deliverables.js holds that the page left out or changed, as [ { id, field, why: { zh, en } } ]
+  window.HubDeliverables = { items: () => data().items, summary, problems: () => data().problems.slice() };
   if (!ON_PAGE) return;
 
   // ---------- language: the hub's saved choice ----------
@@ -191,7 +217,12 @@
 
   // ---------- render and events ----------
   let D = null;
-  const render = () => { try { D = data(); root.innerHTML = page(D, today()); }
+  // Instructors only (index.html?staff stores gems27.staff on this device): what the page left out of the data file, and why.
+  const staffNote = (list, demo) => { let on = false; try { on = localStorage.getItem("gems27.staff") === "1"; } catch (e) {}
+    const w = root.querySelector(".wrap"); if (!on || demo || !w || !list.length) return;
+    w.insertAdjacentHTML("beforeend", `<details class="staff-note" id="problems"><summary>${tx(`${list.length} 筆資料有問題`, `${list.length} data problem${list.length === 1 ? "" : "s"}`)}</summary><ul>${list.map(p => `<li><b>${esc([p.id, p.field].filter(Boolean).join(" · "))}</b>${esc(L(p.why))}</li>`).join("")}</ul></details>`); };
+  const render = () => { draw(); staffNote(D ? D.problems : [], DEMO); };
+  const draw = () => { try { D = data(); root.innerHTML = page(D, today()); }
     catch (e) { D = null; root.innerHTML = `<div class="wrap"><div class="d-hero"><div><h1 class="h1">${tx("交付物", "Deliverables")}</h1><p class="lede">${tx("資料讀不到。", "The data could not be read.")}</p></div></div></div>`; } };
   const relist = () => { const l = root.querySelector("[data-list]"); if (l && D) l.innerHTML = groupsHtml(D, today()); root.querySelectorAll("[data-f]").forEach(b => b.setAttribute("aria-pressed", S[b.dataset.f] === b.dataset.v)); };
   const jump = () => { let id = ""; try { id = decodeURIComponent(location.hash.slice(1)); } catch (e) {} if (!id || !D) return;

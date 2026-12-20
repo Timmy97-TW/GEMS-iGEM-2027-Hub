@@ -1,4 +1,6 @@
-// Homework. To set one, add an entry and push. Order does not matter: the page sorts by due date.
+// Homework. To set one, add an entry on the line after `const HOMEWORK = [` and push (write.html writes the entry).
+// Order does not matter: the page sorts by due date. Check it first with: node tools/check-homework.js
+// An entry needs id, t and due; without one of them the page leaves it out.
 //   { id: "HW05",                  never reuse an id: links and "handed in" ticks point at it
 //     t: { zh, en },               the title
 //     body: { zh, en },            what to do, in two or three sentences
@@ -8,6 +10,7 @@
 //     submit: { how: { zh, en }, link: "<id in links.js>" },    where the finished work goes
 //     review: "staff" | "<seat code>" | { zh, en },             who reads it
 //     optional: true }
+// Text is { zh, en }, or one plain string when it reads the same in both languages.
 // This file is public: no grades, no comments on anyone's work, nothing about who has handed in.
 const HOMEWORK = [
   { id: "HW01", group: "all", due: "2026-11-29",

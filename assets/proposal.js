@@ -89,6 +89,16 @@
   const h2 = (t, side) => `<div class="pp-h"><h2>${esc(t)}</h2>${side ? `<span>${esc(side)}</span>` : ""}</div>`;
   const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
+  // Where the proposal goes: the link with id "form-proposal" in data/links.js. While it has no URL the page
+  // says so rather than hiding the line, so nobody hunts for a form that is not open yet.
+  function handIn(days) {
+    if (days != null && days < 0) return "";
+    const ls = get(() => LINKS); const l = (Array.isArray(ls) ? ls : []).find(x => x && x.id === "form-proposal");
+    const u = l ? url(l.url) : "";
+    return u ? `<a class="more" href="${esc(u)}" target="_blank" rel="noopener">${tx("交到這裡", "Hand it in here")} ↗</a>`
+      : `<p class="pp-soon">${tx("表單還沒開放。", "The form is not open yet.")}</p>`;
+  }
+
   // ---------- the two days ----------
   // Before the day: a count. On the day: "today". After it: a plain statement, so the page never reads as broken.
   function whenTile(n, days, k, lead) {
@@ -96,7 +106,7 @@
     const label = k === "due" ? tx("交提案", "Hand-in") : tx("公布最終題目", "Final topic announced");
     const big = days > 0 ? `<b class="tn">${days}</b><span>${tx("天後", days === 1 ? "day to go" : "days to go")}</span>`
       : days === 0 ? `<b>${tx("今天", "Today")}</b>` : `<b class="pp-done">${k === "due" ? tx("已截止", "Closed") : tx("已公布", "Announced")}</b>`;
-    const foot = k === "announce" ? `<a class="more" href="${keep("project.html")}">${tx("題目", "Project")} →</a>` : "";
+    const foot = k === "announce" ? `<a class="more" href="${keep("project.html")}">${tx("題目", "Project")} →</a>` : handIn(days);
     return `<article class="tile pp-when${lead ? " tile--dark" : ""}"><h2 class="pp-k">${esc(label)}</h2><p class="pp-n">${big}</p>
       <p class="pp-d"><time datetime="${n.date}">${esc(mdw(n.date))}</time>${has(n.t) ? ` · ${esc(L(n.t))}` : ""}</p>${foot}</article>`;
   }

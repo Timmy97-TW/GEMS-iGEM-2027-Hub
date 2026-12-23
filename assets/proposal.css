@@ -103,3 +103,5 @@
 #page .staff-note summary { cursor: pointer; width: fit-content; min-height: 32px; display: flex; align-items: center; }
 #page .staff-note ul { margin-top: 8px; display: grid; gap: 6px; }
 #page .staff-note b { color: var(--ink); font-weight: 600; margin-right: 8px; font-family: var(--mono); font-size: 13px; }
+#page .pp-when .pp-soon { margin: auto 0 0; padding-top: 16px; font-size: 13.5px; color: var(--ink3); }
+#page .tile--dark .pp-soon { color: rgba(255, 255, 255, .62); }

@@ -29,6 +29,39 @@ const WEEKLY = {
   off: [
   ],
   posts: [
+    { week: "2026-12-26",
+      theme: { zh: "第一堂課：iGEM 和題目 rubric", en: "First class: iGEM and the project rubric" },
+      note: { zh: "定題在 1/23。從你真正在意的問題開始，再找一篇講那個問題的論文。", en: "The topic is fixed on 23 Jan. Start from a problem you actually care about, then find one paper about it." },
+      did: [
+        { zh: "認識 iGEM、2026 年的 ReLEAF 專案，和 13 格的題目 rubric。", en: "An introduction to iGEM, the 2026 ReLEAF project and the 13-part project rubric." },
+        { zh: "老師提出兩個技術方向：de novo 蛋白質設計、光遺傳學。兩篇 key reference 放在連結頁。", en: "The instructors put forward two technologies: de novo protein design and optogenetics. Both key references are on the Links page." },
+        { zh: "見到回來擔任今年 advisor 的 2026 隊員，和 2025 的學長姐。", en: "Met the 2026 members who are back as this year’s advisors, and alumni from the 2025 team." }
+      ],
+      next: [
+        { t: { zh: "兩篇 key reference 至少讀一篇，挑你比較有興趣的方向", en: "Read at least one of the two key references, whichever direction interests you more" }, owner: "all", link: "ref-denovo" },
+        { t: { zh: "想一個你想解決的問題，1/2 帶來討論。題目不一定要用這兩個技術", en: "Think of a problem you want to solve and bring it on 2 Jan. Your topic does not have to use either technology" }, owner: "all" },
+        { t: { zh: "每週六 14:45 在大教室填自己的 Weekly Attribution", en: "Fill in your own Weekly Attribution at 14:45 each Saturday in the big room" }, owner: "all", link: "attr-weekly" }
+      ],
+      notice: [
+        { tag: "schedule", pin: true,
+          t: { zh: "定題的六週：1/2 和 1/9 案例與技術，1/16 討論 rubric，1/23 報告並繳交，1/30 公布題目。", en: "The six weeks to the topic: case studies and techniques on 2 and 9 Jan, rubric work on 16 Jan, present and submit on 23 Jan, the topic announced on 30 Jan." },
+          body: { zh: "週六課 09:00–15:00。1/24–1/29 老師審所有提案。2/6 過年停課。", en: "Saturday class runs 09:00–15:00. The instructors review every proposal from 24 to 29 Jan. No class on 6 Feb for the New Year." },
+          to: "proposal.html" },
+        { tag: "team", pin: true,
+          t: { zh: "兩種起手式：從技術開始，或帶自己的想法來。", en: "Two ways to start: begin with a technology, or bring your own idea." },
+          body: { zh: "de novo 蛋白質設計和光遺傳學是老師給的支架，不是限制。已經有想法的人，愈早來談愈好。", en: "De novo protein design and optogenetics are scaffolding from the instructors, not a limit. If you already have an idea, come and talk to us as early as you can." },
+          to: "proposal.html" },
+        { tag: "team",
+          t: { zh: "rubric 卡住的那一格先留白，直接來問。", en: "If a rubric row has you stuck, leave it blank and come and ask." },
+          body: { zh: "一個人或一組交都可以。先寫問題，再找一篇支持它的論文，其他格會好寫很多。第一天不需要全部答得出來。", en: "Hand it in alone or in a group. Write the problem first, then find one paper that supports it; the other rows get much easier. You do not need every answer on day one." },
+          to: "proposal.html" },
+        { tag: "igem",
+          t: { zh: "iGEM 2026 評審手冊可以直接讀。", en: "The iGEM 2026 judge handbook is worth reading." },
+          body: { zh: "獎牌條件和評分方式都在裡面。2027 版還沒出，先看 2026 的。", en: "It holds the medal criteria and how judging works. The 2027 edition is not out yet, so read the 2026 one." },
+          to: "https://static.igem.org/websites/competition/2026/judging/2026-judge-handbook-digital-v5.pdf" }
+      ],
+      slides: "https://docs.google.com/presentation/d/1oI9loEj5XJObT77Td6Ej4fZ6LAoRdm5Eh6Xdo9-CqWo/edit",
+      by: "staff" },
     { week: "2026-12-05",
       theme: { zh: "每週一張閱讀卡", en: "One reading card a week" },
       note: { zh: "一張就好。重點是養成每週讀一篇的習慣。", en: "One is enough. The point is the habit of reading one source a week." },
@@ -62,8 +95,8 @@ const WEEKLY = {
           body: { zh: "當天加入 Discord，參加第一次線上會，並在會議結束前交出第一張閱讀卡。會議時間確定後會在這裡公告。", en: "That day you join Discord, attend the first online meeting and hand in your first reading card before it ends. The meeting time will be posted here once it is set." },
           to: "homework.html" },
         { d: "2026-11-05", tag: "schedule",
-          t: { zh: "第一堂實體課：12/26（六）13:00–17:00，日期待確認。", en: "First in-person class: Saturday 26 Dec, 13:00–17:00, date to be confirmed." },
-          body: { zh: "這天落在連假，部分學校已經放寒假。確認後會在這裡更新。", en: "It falls on a long weekend and some schools’ winter break. This notice will change once the date is confirmed." },
+          t: { zh: "第一堂實體課：12/26（六）09:00–15:00。", en: "First in-person class: Saturday 26 Dec, 09:00–15:00." },
+          body: { zh: "時間後來確定為 09:00–15:00，之後的週六課也是這個時段。", en: "The time was confirmed as 09:00–15:00, and later Saturday classes run in the same slot." },
           to: "milestones.html" },
         { d: "2026-11-05", tag: "system",
           t: { zh: "Drive 與 Hub 試算表預計 11/25 前開放給全隊。", en: "The Drive and the Hub Sheet open to the team by 25 Nov." },

@@ -56,6 +56,7 @@ const day = {};
 if (day.due && day.announce && day.announce < day.due) warn("announce", `${P.announce} (${day.announce}) is before the hand-in day ${P.due} (${day.due})`);
 
 text("intro", P.intro, true);
+text("dirNote", P.dirNote, false);
 list("sections", P.sections, true).forEach((x, i) => { const w = `sections[${i}]`; if (!obj(w, x)) return; id(`${w}.id`, x.id, "S"); text(`${w}.t`, x.t, true); text(`${w}.d`, x.d, true); });
 
 const rowIds = [];
@@ -66,7 +67,13 @@ list("rows", P.rows, true).forEach((x, i) => { const w = `rows[${i}]`; if (!obj(
   if (typeof x.zh !== "string" || !s(x.zh)) err(`${w}.zh`, "is missing (the Chinese title, one plain string)");
   text(`${w}.ask`, x.ask, true); });
 
-list("directions", P.directions, false).forEach((x, i) => { const w = `directions[${i}]`; if (!obj(w, x)) return; id(`${w}.id`, x.id, "D"); text(`${w}.t`, x.t, true); text(`${w}.note`, x.note, false); https(`${w}.ref`, x.ref, false); });
+list("directions", P.directions, false).forEach((x, i) => { const w = `directions[${i}]`; if (!obj(w, x)) return; id(`${w}.id`, x.id, "D"); text(`${w}.t`, x.t, true); text(`${w}.note`, x.note, false); https(`${w}.ref`, x.ref, false);
+  if (x.fig != null && x.fig !== "") {
+    if (!/^assets\/[\w.-]+\.svg$/.test(x.fig)) warn(`${w}.fig`, "is not an .svg file in assets/");
+    else if (!fs.existsSync(path.join(path.dirname(file), "..", x.fig))) warn(`${w}.fig`, `${x.fig} does not exist`);
+    text(`${w}.figAlt`, x.figAlt, true);
+  } else if (x.figAlt != null) warn(`${w}.figAlt`, "there is no fig to describe");
+});
 
 // the example: every cell answers a row that exists, no row is answered twice, and no row is left without a cell
 let nCells = 0;
@@ -91,7 +98,7 @@ if (/[\w.+-]+@[\w-]+\.[\w.]+/.test(flat)) err("privacy", "there is an e-mail add
 if (/09\d{2}[- ]?\d{3}[- ]?\d{3}/.test(flat)) err("privacy", "there is a phone number in the text; remove it");
 if (/http:\/\//i.test(flat)) warn("links", "there is an http:// address; the page links only https:// addresses");
 
-const known = ["due", "announce", "intro", "sections", "rows", "directions", "example"];
+const known = ["due", "announce", "intro", "dirNote", "sections", "rows", "directions", "example"];
 Object.keys(P).filter(k => !known.includes(k)).forEach(k => warn(k, "is not a field the page reads (typo?)"));
 
 warns.forEach(m => console.log("  ! " + m));

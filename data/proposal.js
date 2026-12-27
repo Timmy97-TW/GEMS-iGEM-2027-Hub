@@ -27,6 +27,11 @@ const PROPOSAL = {
     en: "Before the topic is fixed, each group hands in one proposal: what the group wants to do, why it is worth doing, and how it would do it. It has two parts, a written case and a filled-in rubric. Once they are all in, every proposal is compared side by side with the mentors' own ideas and merged into the project this season actually runs."
   },
 
+  dirNote: {
+    zh: "有兩種起手式。一種是從下面兩個技術方向開始，技術定了，力氣就能放在真正的問題上。另一種是帶自己的想法來，題目不一定要用這兩個技術，愈早來談愈好。不管走哪一種，都從你在意的問題開始，再找一篇講那個問題的論文，其他格會好寫很多。卡住的那一格先留白，直接來問。第一天不需要全部答得出來。",
+    en: "There are two ways to start. One is to begin with a technology below: once the technique is settled, your energy can go into the real problem. The other is to bring your own idea, which does not have to use either technology — come and talk to us as early as you can. Either way, start from a problem you care about and find one paper about it; the other rows get much easier. Leave a row blank if it has you stuck, and come and ask. You do not need every answer on day one."
+  },
+
   sections: [
     {
       id: "S1",
@@ -194,11 +199,29 @@ const PROPOSAL = {
     {
       id: "D1",
       t: { zh: "De novo 蛋白質設計", en: "De novo protein design" },
+      note: {
+        zh: "在電腦上設計一個全新的蛋白，讓細胞做出來，再測它有沒有用。沒有一把舊鑰匙開得了這個鎖，就重新配一把。論文裡已經做到的三件事：打開一個免疫感測器、只在兩個指定標記同時出現時才認出那顆細胞、切開一個測試分子。技術是支架，鎖由你選。",
+        en: "Design a new protein on a computer, let cells make it, then test whether it works. When none of the old keys fits the lock, you cut a new one. Three things papers have already shown in lab studies: switching on an immune sensor, picking out a cell only when two chosen markers are both on it, and cutting a test molecule. The technique is scaffolding; you choose the lock."
+      },
+      fig: "assets/fig-denovo.svg",
+      figAlt: {
+        zh: "四個步驟：選一個目標、設計一個蛋白、讓細菌做出來、測它合不合。下面三張卡：打開免疫感測器 TLR3、兩個標記同時出現才認出細胞、AI 設計的酶切開一個測試分子。",
+        en: "Four steps: pick a target, design a protein, bacteria make it, test the fit. Below, three cards: switching on the immune sensor TLR3; a switch that needs two markers on one cell; AI-designed enzymes cutting a test molecule."
+      },
       ref: "https://www.nature.com/articles/s41586-026-10328-7"
     },
     {
       id: "D2",
       t: { zh: "光遺傳學的開發與應用", en: "Optogenetic development and application" },
+      note: {
+        zh: "用光控制細胞。光可以指定時間和位置、可以調強弱、關掉之後還能再開，而且不干擾細胞原本的訊號。這篇回顧整理微生物工程裡已經做出來的應用：化學品和蛋白生產、細胞生理研究、細菌療法。",
+        en: "Control cells with light. Light can be aimed in time and space, turned up or down, and switched off and on again, without crossing the cell's own signals. This review collects what has already been built in microbial engineering: chemical and protein production, studies of cell physiology, and bacterial therapeutics."
+      },
+      fig: "assets/fig-opto.svg",
+      figAlt: {
+        zh: "四個步驟：照光、細胞裡的感光蛋白反應、基因打開、再關掉。下面三張卡：生產化學品和蛋白、研究細胞生理、細菌療法與微生物和宿主的互動。",
+        en: "Four steps: shine light, a photoreceptor responds, genes switch on, switch it off again. Below, three cards: chemical and protein production; studies of cell physiology; bacterial therapeutics and microbe–host interactions."
+      },
       ref: "https://www.annualreviews.org/content/journals/10.1146/annurev-chembioeng-092120-092340"
     },
     {

@@ -201,7 +201,6 @@
       <nav class="nav__links" aria-label="${tx("頁面", "Pages")}">${NAV.map(p => `<a href="${p.href}"${p.k === PAGE ? ' aria-current="page"' : ""}>${esc(L(p))}</a>`).join("")}</nav>
       <div class="nav__act">
         <button class="find" data-find aria-label="${tx("搜尋", "Search")}">${ic("search")}<span>${tx("搜尋", "Search")}</span><kbd>/</kbd></button>
-        <a class="syslink" href="${SYS}">${tx("系統網站", "System site")} ↗</a>
         <div class="lang" role="group" aria-label="Language"><button data-lang="zh" aria-pressed="${lang === "zh"}">中</button><button data-lang="en" aria-pressed="${lang === "en"}">EN</button></div>
       </div></div>`;
     $("#foot").innerHTML = `<div class="foot__in">
@@ -209,7 +208,6 @@
         <p>${tx("GEMS Taiwan 2027 iGEM 隊的入口。", "The front door for the GEMS Taiwan 2027 iGEM team.")}</p>
         <p>${tx("這是公開網站。貢獻與成長頁列出每位隊員的貢獻、等級、出席與時數，Research 頁列出每份來源是誰讀的；團隊頁列出隊員的名字。任何頁面都不放學校、年級和聯絡方式。照片只存在 Drive。時程與規則每天從系統網站同步；標 ? 的日期是推估。", "This site is public. The Growth page lists each member's contributions, levels, attendance and hours, and the Research page shows who read each source; the Team page lists members by name. No page holds a school, a grade or contact information. Photos stay in Drive. The schedule and rules sync daily from the System site; dates marked ? are estimates.")}</p></div>
       <div><h4>${tx("頁面", "Pages")}</h4><nav>${NAV.concat(MORE).map(p => `<a href="${p.href}">${esc(L(p))}</a>`).join("")}</nav></div>
-      <div><h4>${tx("為什麼這樣做", "Why we work this way")}</h4><nav><a href="${SYS}">${tx("GEMS iGEM 系統網站", "The GEMS iGEM System site")} ↗</a></nav></div>
     </div>`;
     document.documentElement.lang = lang === "zh" ? "zh-Hant" : "en";
     const p = NAV.concat(MORE).find(x => x.k === PAGE);
@@ -433,8 +431,8 @@
   // cards: the first three that do (all of them once the season is over). A tile that leads is not repeated as a card.
   const PLAN = {
     pre: { dark: [nodeTile], lead: [startTile, hwTile], cards: ["project", "research", "roadmap"] },
-    topic: { dark: [decideTile, nodeTile], lead: [researchTile, hwTile, startTile], cards: ["project", "growth", "roadmap"] },
-    fixed: { dark: [trainTile, nodeTile], lead: [projectTile, tasksTile, startTile], cards: ["training", "research", "roadmap", "growth"] },
+    topic: { dark: [decideTile, nodeTile], lead: [researchTile, hwTile], cards: ["project", "growth", "roadmap"] },
+    fixed: { dark: [trainTile, nodeTile], lead: [projectTile, tasksTile], cards: ["training", "research", "roadmap", "growth"] },
     training: { dark: [trainTile, nodeTile], lead: [passTile, tasksTile], cards: ["project", "lab", "research", "roadmap", "growth"] },
     work: { dark: [nodeTile], lead: [tasksTile, runsTile], cards: ["roadmap", "deliverables", "lab", "research", "growth", "project"] },
     late: { dark: [freezeTile, nodeTile], lead: [delivTile, runsTile, tasksTile], cards: ["roadmap", "research", "growth", "lab"] },
@@ -512,9 +510,6 @@
   }, () => {
     const quick = LNK.filter(l => isPinned(l) && l.url);
     return quick.length ? sec(`<div class="h2row"><h2 class="h2">${tx("常用連結", "Quick links")}</h2>${more("links.html", tx("全部連結", "All links"))}</div><ul class="lks lks--3">${quick.map(l => linkRow(l)).join("")}</ul>`) : "";
-  }, () => {
-    const r = ribbon();
-    return r ? sec(`<div class="h2row"><h2 class="h2">${tx("全年時程", "The year")}</h2>${more("roadmap.html#milestones", tx("里程碑", "Milestones"))}</div>${r}`) : "";
   }];
 
   // ----- Calendar: a list by week, a month grid and a week of time slots, all from EV -----

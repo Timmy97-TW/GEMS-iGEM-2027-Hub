@@ -64,16 +64,16 @@ const FINDINGS = {
   items: [
     { id: "F002", wk: "2026-12-26", deck: "opto", kind: "deadend", part: "plan", example: true,
       head: { zh: "細胞一停止生長，那個綠光開關就失效", en: "The green light switch dies when the cells stop growing" },
-      got: { zh: "CcaSR v3.0 在細胞生長期用綠光可以讓 sfGFP 差到 310 倍。但到了穩定期——也就是細胞真正在做產物的時候——它就不動了：質體上兩段一模一樣的終止子重組，把產生發色團的 ho1-pcyA 卡匣整段刪掉。重做過的 CcaSR-stat 拿回 80 倍。",
-        en: "CcaSR v3.0 switches sfGFP 310-fold with green light while cells are growing. In stationary phase, when cells actually make the product, it stops working: the plasmid loses the ho1-pcyA cassette that makes the chromophore, because two identical terminators recombined and deleted it. The rebuilt CcaSR-stat gets 80-fold back." },
+      got: { zh: "CcaSR v3.0 在細胞生長期用綠光可以讓 sfGFP 差到 310 倍。但到了穩定期——也就是細胞真正在做產物的時候——它就不動了，而且有兩個原因：質體上兩段一模一樣的終止子重組，把產生發色團的 ho1-pcyA 卡匣整段刪掉；加上 CcaS 和 CcaR 本身累積過量。重做過的 CcaSR-stat 拿回 80 倍。",
+        en: "CcaSR v3.0 switches sfGFP 310-fold with green light while cells are growing. In stationary phase, when cells actually make the product, it stops working, for two reasons: the plasmid loses the ho1-pcyA cassette that makes the chromophore, because two identical terminators recombined and deleted it, and CcaS and CcaR themselves accumulate. The rebuilt CcaSR-stat gets 80-fold back." },
       so: { zh: "任何光感測器都要在我們真正要用的生長期測，而且同一個質體上絕對不要放兩段一樣的終止子。如果需要在生產階段用光控制，起點是 CcaSR-stat，不是 v3.0。",
         en: "Test any light sensor in the growth phase we will really use it in, and never put two identical terminators on one plasmid. If we need light control during production, start from CcaSR-stat, not v3.0." },
       src: "Lazar et al. 2025, Nat. Commun." },
 
     { id: "F001", wk: "2026-12-26", deck: "denovo", kind: "evidence", part: "plan", example: true,
       head: { zh: "訂之前把什麼修好，比訂幾個重要", en: "What we fix before ordering beats how many we order" },
-      got: { zh: "兩輪都訂了 96 個設計，實驗照做一樣。第二輪只改了電腦端那一步：把催化鹼放進 theozyme，再加上 Chai-1 當篩選。活性超過 10³ M⁻¹ s⁻¹ 的從 96 分之 1 變成 96 分之 11。有七個被篩選擋下來的設計還是做了，幾乎全部沒用。",
-        en: "Both rounds ordered 96 designs and did the same lab work. Round 2 changed only the computer step: the catalytic base went into the theozyme and Chai-1 joined the filter. Hits above 10³ M⁻¹ s⁻¹ rose from 1 of 96 to 11 of 96. Seven designs the filter had rejected were built anyway, and almost none worked." },
+      got: { zh: "兩輪都訂了 96 個設計，實驗照做一樣。第二輪只動了電腦端：把催化鹼放進 theozyme、加上 Chai-1 當篩選，並換成重新訓練過的新版 RFdiffusion2。活性超過 10³ M⁻¹ s⁻¹ 的從 96 分之 1 變成 96 分之 11。有七個被篩選擋下來的設計還是做了，幾乎全部沒用。",
+        en: "Both rounds ordered 96 designs and did the same lab work. Round 2 changed only the computer step: the catalytic base went into the theozyme, Chai-1 joined the filter, and a retrained RFdiffusion2 replaced the old one. Hits above 10³ M⁻¹ s⁻¹ rose from 1 of 96 to 11 of 96. Seven designs the filter had rejected were built anyway, and almost none worked." },
       so: { zh: "力氣要花在設計和篩選那一步，不是花在多訂幾個變體。訂之前先排好 PLACER 和 Chai-1 的 GPU 時間，而且篩選把一個設計擋下來的時候要相信它。",
         en: "Put our effort into the design and filtering step, not into ordering more variants. Budget GPU time for PLACER and Chai-1 before we order, and trust the filter when it rejects a design." },
       src: "Kim et al. 2026, Nature" }

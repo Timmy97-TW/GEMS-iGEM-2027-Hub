@@ -312,8 +312,8 @@ const DIR_IDEAS = {
       team: "Lambert-GA",
       year: 2026,
       t: { zh: "蜜蜂為什麼一直死", en: "Why the honeybees keep dying" },
-      d: { zh: "2026 年最新的高中組總冠軍（Conservation village）。起點是蜂農：他們的 wiki 引用的美國調查說，2024 年 4 月到 2025 年 4 月蜂農損失了 55.6% 的蜂群。他們往下追到主因——瓦蟎和它傳播的畸翅病毒——然後才挑工具：設計 minibinder 去綁病毒，加上 RNAi 去關掉瓦蟎的必需基因，再寫一個叫 PRINCE 的軟體幫自己挑結合位置。注意這一點：他們是帶著問題來的，工具（設計蛋白）是後來才選的。",
-           en: "The most recent High School Grand Prize, 2026, in the Conservation village. It starts with beekeepers: the survey their wiki cites reports 55.6% of managed US colonies lost between April 2024 and April 2025. They traced that down to the main cause, Varroa mites and the Deformed Wing Virus they carry, and only then chose tools: designed minibinders against the virus, RNAi against genes the mite needs, and their own software, PRINCE, to pick binding sites. Note the order: they arrived with a problem, and the technique, designed proteins, came afterwards." },
+      d: { zh: "2026 年最新的高中組總冠軍（Conservation village）。起點是蜂農：他們的 wiki 引用的美國調查說，受訪的蜂農在 2024 年 4 月到 2025 年 4 月之間損失了 55.6% 的蜂群。他們往下追到主因——瓦蟎和它傳播的畸翅病毒——然後才挑工具：設計 minibinder 去綁病毒，加上 RNAi 去關掉瓦蟎的必需基因，再寫一個叫 PRINCE 的軟體幫自己挑結合位置。注意這一點：他們是帶著問題來的，工具（設計蛋白）是後來才選的。",
+           en: "The most recent High School Grand Prize, 2026, in the Conservation village. It starts with beekeepers: the survey their wiki cites reports that participating beekeepers lost 55.6% of their managed colonies between April 2024 and April 2025. They traced that down to the main cause, Varroa mites and the Deformed Wing Virus they carry, and only then chose tools: designed minibinders against the virus, RNAi against genes the mite needs, and their own software, PRINCE, to pick binding sites. Note the order: they arrived with a problem, and the technique, designed proteins, came afterwards." },
       url: "https://2026.igem.wiki/lambert-ga/"
     }
   ],

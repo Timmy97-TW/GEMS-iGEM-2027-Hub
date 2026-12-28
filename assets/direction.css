@@ -206,3 +206,9 @@ html:lang(zh-Hant) #page .d-points h3 { font-size: 19px; line-height: 1.5; }
 /* The narrowing stops before the answer: this line says so, and is the last thing in the card. */
 #page .d-stop { margin-top: 18px; padding: 16px 18px; border-radius: 16px; background: #fff; font-size: 15.5px; line-height: 1.65; }
 #page .d-stop small { display: block; font-size: 12.5px; font-weight: 600; color: var(--ink3); margin-bottom: 4px; }
+
+/* The White List is an allowlist, and getting that backwards is the expensive mistake: say so before the columns. */
+#page .d-wlhow { margin-top: 22px; padding: 16px 18px; border-radius: 16px; background: var(--card); font-size: 15px; line-height: 1.68; }
+#page .d-wlhow small { display: block; font-size: 12.5px; font-weight: 600; color: var(--ink3); margin-bottom: 4px; }
+#page .d-wl--one { grid-template-columns: minmax(0, 1fr); margin-top: 14px; }
+#page .d-wl--one .d-wl__c li { padding-left: 24px; }

@@ -36,7 +36,7 @@ UID:HW02@gems-igem-2027-hub
 DTSTAMP:20261101T000000Z
 DTSTART;VALUE=DATE:20261129
 DTEND;VALUE=DATE:20261130
-SUMMARY:Your first reading card
+SUMMARY:Your first finding card
 DESCRIPTION:Homework\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calen
  dar.html#HW02
 CATEGORIES:Homework
@@ -74,7 +74,7 @@ UID:HW03@gems-igem-2027-hub
 DTSTAMP:20261101T000000Z
 DTSTART;VALUE=DATE:20261226
 DTEND;VALUE=DATE:20261227
-SUMMARY:Prepare one minute on one of your reading cards
+SUMMARY:Prepare one minute on one of your finding cards
 DESCRIPTION:Homework\nhttps://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/calen
  dar.html#HW03
 CATEGORIES:Homework

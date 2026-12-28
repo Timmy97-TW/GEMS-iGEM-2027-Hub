@@ -214,12 +214,15 @@
   // panel carries the one fact that changes what this team may propose: a high-school team cannot file a Check-In.
   function whitelist() {
     const W = get(() => WHITELIST); if (!W || (!has(W.ok) && !has(W.no))) return "";
-    const col = (title, list, k) => !has(list) ? "" : `<div class="d-wl__c d-wl__c--${k}"><h4>${esc(title)}</h4>
+    const col = (title, list, k) => !has(list) ? "" : `<div class="d-wl__c d-wl__c--${k}">${title ? `<h4>${esc(title)}</h4>` : ""}
       <ul>${arr(list).map(x => `<li><b>${esc(L(x.t))}</b>${L(x.d) ? `<span>${esc(L(x.d))}</span>` : ""}</li>`).join("")}</ul></div>`;
     return sec("whitelist", h2(L(W.t) || tx("White List", "The White List"), isDate(W.asof) ? tx(`查於 ${md(W.asof)}`, `Checked ${md(W.asof)}`) : "")
       + `${L(W.d) ? `<p class="sub">${esc(L(W.d))}</p>` : ""}
       ${L(W.hs) ? `<div class="d-hard"><small>${tx("對高中隊伍來說", "For a high-school team")}</small><p>${esc(L(W.hs))}</p></div>` : ""}
+      ${L(W.how) ? `<p class="d-wlhow"><small>${tx("這兩欄怎麼讀", "How to read the two columns")}</small>${esc(L(W.how))}</p>` : ""}
       <div class="d-wl">${col(tx("可以直接用", "Free to use"), W.ok, "ok")}${col(tx("清單外：我們不能用", "Off the list: not for us"), W.no, "no")}</div>
+      ${has(W.acts) ? `<h4 class="d-k">${tx("活動：其他都可以，只有這幾種要送審", "Activities: everything is allowed except these")}</h4>
+        <div class="d-wl d-wl--one">${col("", W.acts, "no")}</div>` : ""}
       ${has(W.never) ? `<p class="d-never"><small>${tx("連送審都不行", "Not even with a Check In")}</small>${arr(W.never).map(x => esc(L(x))).join(tx("、", " · "))}</p>` : ""}
       ${L(W.end) ? `<p class="d-wend">${esc(L(W.end))}</p>` : ""}
       <p class="d-more">${url(W.url) ? `<a href="${esc(url(W.url))}"${EXT}>${tx("完整 White List", "The full White List")} ↗</a>` : ""}${url(W.policy) ? ` <a href="${esc(url(W.policy))}"${EXT}>${tx("政策原文", "The policy")} ↗</a>` : ""}</p>`);

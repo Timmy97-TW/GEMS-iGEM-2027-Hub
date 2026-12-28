@@ -16,8 +16,8 @@ const DIR_DENOVO = {
   line: { zh: "在電腦上畫一個自然界沒有的蛋白質，讓細菌做出來，再動手測它到底有沒有用。",
           en: "Draw a protein that nature never made, let bacteria build it, then test in the lab whether it actually works." },
 
-  lede: { zh: "2026 年有一組人直接從電腦交出一個鋅水解酵素，完全沒有在實驗室做任何最佳化，催化效率 16,000 M⁻¹ s⁻¹；在那之前，同類的設計酵素是 3 到 60。這個領域真正難的地方已經不是「怎麼設計」，而是「要設計什麼」。",
-          en: "In 2026 a group handed in a zinc hydrolase straight from the computer, with no lab optimisation at all, at a catalytic efficiency of 16,000 M⁻¹ s⁻¹. Designed enzymes of that kind had been running at 3 to 60. The hard question in this field is no longer how to design, but what to design." },
+  lede: { zh: "2026 年有一組人直接從電腦交出一個鋅水解酵素，完全沒有在實驗室做任何最佳化，催化效率 16,000 M⁻¹ s⁻¹；在那之前，沒有經過實驗室優化的同類設計酵素是 3 到 60。這個領域真正難的地方已經不是「怎麼設計」，而是「要設計什麼」。",
+          en: "In 2026 a group handed in a zinc hydrolase straight from the computer, with no lab optimisation at all, at a catalytic efficiency of 16,000 M⁻¹ s⁻¹. Designed enzymes of that kind had been running at 3 to 60 before any lab optimisation. The hard question in this field is no longer how to design, but what to design." },
 
   deck: "https://docs.google.com/presentation/d/1zV2K2BG5TwXpEcdsNBSZf_79WggO0MK3420232H0cX8/edit",
 
@@ -201,8 +201,8 @@ const DIR_DENOVO = {
       url: "https://2025.igem.wiki/shanghaitech-china/results" },
 
     { team: "Uni-Padua-IT", year: 2025,
-      t: { zh: "針對 progerin 的無序 C 端尾巴設計結合蛋白。他們透過網頁平台跑 RFdiffusion 和 ProteinMPNN，自己沒有 GPU；wiki 上只有計算結果，濕式驗證還在計畫中。",
-           en: "Binders to the disordered C-terminal tail of progerin. They ran RFdiffusion and ProteinMPNN through a web platform rather than their own GPU; the wiki shows computational results only, with wet-lab validation still planned." },
+      t: { zh: "針對 progerin 的無序 C 端尾巴設計結合蛋白。他們透過 NeuroSnap 這個網頁平台跑 RFdiffusion 和 ProteinMPNN；wiki 上只有計算結果，濕式驗證還在計畫中。",
+           en: "Binders to the disordered C-terminal tail of progerin. They ran RFdiffusion and ProteinMPNN through the NeuroSnap web platform; the wiki shows computational results only, with wet-lab validation still planned." },
       url: "https://2025.igem.wiki/uni-padua-it/model" },
 
     { team: "Tianjin", year: 2025,
@@ -292,20 +292,20 @@ const DIR_DENOVO = {
         d: { zh: "他們找出目標表面上的熱點、做了 15 個候選，第一次實驗沒有任何一個確認結合。這一步沒有任何捷徑可以跳過。",
              en: "They picked hotspots on the target surface, made 15 candidates, and the first experimental round produced no confirmed binding. There is no way to skip this step." } },
       { t: { zh: "改電腦那一步，順手做出一個工具", en: "Fix the computer step, and build a tool doing it" },
-        d: { zh: "一位做蛋白結構預測模型的工程師給了意見，他們修正目標結構、把設計導向比較好接近的熱點。為了挑熱點，他們寫了一個叫 PRINCE 的軟體，分析了 15 個標的上 1,307 個做過實驗的 minibinder 設計。",
-             en: "An engineer who works on protein-structure models gave them feedback; they refined the target structure and aimed at more reachable hotspots. To choose those hotspots they wrote a tool called PRINCE, built on 1,307 experimentally tested minibinder designs across 15 targets." } },
+        d: { zh: "一位做蛋白結構預測模型的工程師給了意見，他們修正目標結構、把設計導向比較好接近的熱點。為了挑熱點，他們寫了一個叫 PRINCE 的軟體；它的位點層級分析比對了 15 個標的上 1,307 個做過實驗的 minibinder 設計（其中 13 個標的可用），排序模型本身則是用 6,937 個實驗觀察到的抗體–抗原界面訓練的。",
+             en: "An engineer who works on protein-structure models gave them feedback; they refined the target structure and aimed at more reachable hotspots. To choose those hotspots they wrote a tool called PRINCE; its site-level analysis compared 1,307 experimentally tested minibinder designs across 15 targets (13 of them evaluable), and its ranker was trained on 6,937 experimentally observed antibody–antigen interfaces." } },
       { t: { zh: "第二輪：20 個設計，一個成了", en: "Round two: 20 designs, one worked" },
         d: { zh: "第二輪測了 20 個，其中一個確認結合 VP3。前後總共 35 個候選。他們說，就他們所知這是第一個被證實結合 DWV VP3 的 minibinder。",
              en: "The second round tested 20, and one bound VP3. Thirty-five candidates in all. They say that, to their knowledge, it is the first reported minibinder with confirmed binding to DWV's VP3." } }
     ],
     results: [
-      { n: "35 → 1", t: { zh: "測過的候選，最後一個結合", en: "candidates tested, one binder" } },
-      { n: "< $400", t: { zh: "整年的運算花費", en: "spent on computation all year" }, d: { zh: "他們自己拿來對照的是：某份研究每個標的編列 $10,000 的 GPU 預算。", en: "Their own comparison: a recent study budgeted $10,000 of GPU time per single-target campaign." } },
+      { n: "35 → 1", t: { zh: "測過的候選，最後一個結合", en: "candidates tested, one binder" }, d: { zh: "他們的紀錄裡，35 個中有 18 個判定沒有結合，另外 16 個的測定沒有給出可用的數據。所以「成功率」要講的話是 19 個可用結果裡的 1 個。", en: "In their own records 18 of the 35 were called non-binders and 16 assays gave no usable measurement, so the honest hit rate is 1 of 19 usable results." } },
+      { n: "< $400", t: { zh: "這一輪 binder 的運算花費", en: "computation for the binder campaign" }, d: { zh: "他們自己拿來對照的是一份業界技術報告：每個標的編列 $10,000 的 GPU 預算。注意這是自付的部分，他們的 BLI 篩選是廠商贊助的。", en: "Their own comparison is an industry technical report that budgeted $10,000 of GPU time per single-target campaign. This is out-of-pocket only: their BLI screening was donated by a vendor." } },
       { n: "603.6 nM", t: { zh: "最佳候選的親和力", en: "affinity of the lead candidate" }, d: { zh: "外部實驗室用 BLI 測的，兩次重複，95% 信賴區間 497.1–733.3 nM。", en: "Measured by BLI at an outside lab across two replicates, 95% CI 497.1–733.3 nM." } },
-      { n: "1,307", t: { zh: "餵給他們自製工具的設計數", en: "designs behind the tool they wrote" } }
+      { n: "1,307", t: { zh: "工具的位點分析比對過的設計", en: "designs their tool's site analysis compared" } }
     ],
-    note: { zh: "他們自己把界線寫得很清楚：這些實驗證明的是「結合到實驗室裡那個 VP3 蛋白」，不是「在蜜蜂身上有保護效果」——後者他們沒有做。wiki 凍結後他們又補做了一組陰性對照，才敢說這個結合是有專一性的。你的提案也要這樣寫：做到哪裡就寫到哪裡。",
-            en: "They drew the line themselves: the experiments show binding to the VP3 construct in the lab, not protection in a bee — which they did not test. After the wiki freeze they went back and added a negative control before claiming the binding was specific. Write your proposal the same way: claim exactly as far as you got." }
+    note: { zh: "他們自己把界線寫得很清楚：這些實驗證明的是「結合到實驗室裡那個 VP3 蛋白」，不是「在蜜蜂身上有保護效果」——後者他們沒有做。wiki 凍結後他們又補做了一組陰性對照，才敢說這個結合看起來是有專一性的。你的提案也要這樣寫：做到哪裡就寫到哪裡。",
+            en: "They drew the line themselves: the experiments show binding to the VP3 construct in the lab, not protection in a bee — which they did not test. After the wiki freeze they went back and added a negative control before saying the binding looked specific. Write your proposal the same way: claim exactly as far as you got." }
   },
 
   more: [

@@ -208,18 +208,18 @@ const DIR_OPTO = {
 
   igem: [
     { team: "ASU", year: 2024,
-      t: { zh: "自製 Arduino 生物反應器加 UirS/UirR 紫外光開關。硬體做出來了（最終成本約 124 美元），但光控制的結果很勉強：最後一輪只量到綠光和紫外光之間 13% 的表現量差異，而且綠光的效果 1.5 小時後就消失。想做硬體的人務必先讀他們的 engineering 頁——誠實的失敗紀錄比成功的故事有用。",
-           en: "A home-built Arduino turbidostat (final cost about $124) plus the UirS/UirR UV-violet switch. The hardware got built; the light control barely worked. Their last cycle measured only a 13% change in expression between green and UV, and the green effect was gone after 1.5 hours. If you want to build hardware, read their engineering page first — an honest failure record is worth more than a success story." },
-      url: "https://2024.igem.wiki/asu/engineering" },
+      t: { zh: "自製 Arduino 生物反應器加 UirS/UirR 紫外光開關。硬體做出來了，最終成本約 124 美元（寫在他們的 hardware 頁）。但光控制的結果很勉強：最後一輪的兩小時單點量測，綠光和紫外光之間只差 13% 的表現量；另一組 16 小時的時間序列裡，綠光的效果 1.5 小時後就消失。想做硬體的人務必連 engineering 頁一起讀——誠實的失敗紀錄比成功的故事有用。",
+           en: "A home-built Arduino turbidostat plus the UirS/UirR UV-violet switch; their hardware page gives the final cost as about $124. The hardware got built; the light control barely worked. A two-hour single-timepoint measurement in their last cycle showed only a 13% change in expression between green and UV, and in a separate 16-hour time course the green effect was gone after 1.5 hours. If you want to build hardware, read their engineering page too — an honest failure record is worth more than a success story." },
+      url: "https://2024.igem.wiki/asu/hardware" },
 
     { team: "UTokyo", year: 2022,
-      t: { zh: "「Optopass」：用光的顏色順序當酵母菌的密碼，順序錯了就啟動自殺開關。結果是混的，而且他們寫得很清楚——基因體整合的 EL222 菌株在 420 µW/cm² 藍光下三小時後表現量約為黑暗的 3 倍，這部分成功了；但光誘導的重組「漏得太嚴重」，自殺開關「沒有成功」。他們的 results 頁是很好的示範：該說沒成功的時候就說沒成功。",
-           en: "Optopass: a passcode made of light colours in the right order, with a kill switch if you get it wrong. The results were mixed and they said so. A genome-integrated EL222 strain reached about 3 times the dark level after 3 hours at 420 µW/cm², and that part worked. But the light-induced recombination leaked too much, and the kill switch did not work. Their results page is a good model for writing up what did not work." },
+      t: { zh: "「Optopass」：用光的顏色順序當酵母菌的密碼，順序錯了就啟動自殺開關。結果是混的，而且他們寫得很清楚——基因體整合的 EL222 菌株在 420 µW/cm² 藍光下三小時後表現量約為黑暗的 3 倍，這部分成功了；但光誘導的重組在沒照光的情況下就已經發生，自殺開關他們自己寫「沒有成功」。他們的 results 頁是很好的示範：該說沒成功的時候就說沒成功。",
+           en: "Optopass: a passcode made of light colours in the right order, with a kill switch if you get it wrong. The results were mixed and they said so. A genome-integrated EL222 strain reached about 3 times the dark level after 3 hours at 420 µW/cm², and that part worked. But the recombination had already progressed without any light, and of the kill switch they wrote “didn't work”. Their results page is a good model for writing up what did not work." },
       url: "https://2022.igem.wiki/utokyo/results" },
 
     { team: "XJTLU-CHINA", year: 2025,
-      t: { zh: "藍光降解 TetR、釋放毒素 MazF 的自殺模組。他們量到的滲漏率是 84.92% 和 82.51%，自己形容為「嚴重滲漏」；生長只是暫時停住，隨後又恢復，沒有達到預期的永久停止。如果你的題目裡有 kill switch，這個數字就是你的 baseline。",
-           en: "A kill module where blue light degrades TetR and releases the toxin MazF. They measured leakage rates of 84.92% and 82.51% and called it severe leakage themselves; growth was only temporarily arrested and then resumed, falling short of the permanent arrest they wanted. If your idea has a kill switch in it, that number is your baseline." },
+      t: { zh: "藍光降解 TetR、釋放毒素 MazF 的自殺模組。他們量到的滲漏率是 84.92% 和 82.51%，自己形容為「嚴重滲漏」；生長只是暫時停住，隨後又恢復，沒有達到預期的永久停止。他們自己也補了一句：滲漏「率」高不等於滲漏「量」大，不一定代表 MazF 一直在大量表現。如果你的題目裡有 kill switch，這個數字就是你的 baseline。",
+           en: "A kill module where blue light degrades TetR and releases the toxin MazF. They measured leakage rates of 84.92% and 82.51% and called it severe leakage themselves; growth was only temporarily arrested and then resumed, falling short of the permanent arrest they wanted. They add a caveat of their own: a high leakage rate is not the same as a high leakage magnitude, and does not necessarily mean MazF is being overexpressed constitutively. If your idea has a kill switch in it, that number is your baseline." },
       url: "https://2025.igem.wiki/xjtlu-china/results" }
   ],
 

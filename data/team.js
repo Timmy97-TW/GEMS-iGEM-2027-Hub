@@ -5,8 +5,8 @@
 const ASK = [
   { q: { zh: "這週要做什麼、日期有沒有改", en: "What to do this week, or whether a date moved" },
     a: { zh: "先看本週和公告。還是不確定，問學生管理員。", en: "Check This week and News first. Still unsure? Ask a student admin." } },
-  { q: { zh: "閱讀卡不知道怎麼寫", en: "Not sure how to write a reading card" },
-    a: { zh: "問你的小組長；每週線上會也會講。", en: "Ask your group leader. The weekly online meeting covers it too." } },
+  { q: { zh: "研究發現卡不知道怎麼寫", en: "Not sure how to write a finding card" },
+    a: { zh: "研究發現那一頁有範例卡和三個步驟；每一份簡報的第 2 張也是一個完整的例子。", en: "The Research page has worked examples and the three steps; slide 2 of every deck is a filled-in one." } },
   { q: { zh: "這次活動來不了", en: "I cannot come to a session" },
     a: { zh: "那張表單沒有開。活動開始前直接跟老師說一聲。", en: "That form never opened. Tell an instructor before it starts." } },
   { q: { zh: "進不去 Drive、表單或 Hub 試算表", en: "I cannot open the Drive, a form or the Hub Sheet" },

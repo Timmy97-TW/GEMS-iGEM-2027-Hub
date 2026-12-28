@@ -22,7 +22,7 @@
 // This file is public and the team are minors. Seats and roles only: never a person's name, phone, email,
 // address, meeting link or Discord invite. Write only what is already decided; this page states no new rules.
 const START = {
-  asof: "2026-12-19",
+  asof: "2026-12-28",
   steps: [
     { id: "S1", t: { zh: "讀 Drive 裡的「從這裡開始」", en: "Read “Start here” in the Drive" },
       d: { zh: "一頁：每週的兩件事、第一天做什麼、卡住找誰。目前是草稿。", en: "One page: the two things you do each week, day one and who to ask. A draft for now." },
@@ -35,9 +35,9 @@ const START = {
     { id: "S4", t: { zh: "讀最新一篇週報", en: "Read the latest weekly post" },
       d: { zh: "每週六課後一篇。", en: "One after each Saturday class." },
       link: "weekly.html" },
-    { id: "S5", t: { zh: "讀一篇，交這週的閱讀卡", en: "Read one source and hand in this week’s reading card" },
-      d: { zh: "一張就好。重點是養成每週讀一篇的習慣。", en: "One is enough. The point is the habit of reading one source a week." },
-      link: "form-reading" },
+    { id: "S5", t: { zh: "讀一篇，做一張研究發現卡", en: "Read one source and make a finding card" },
+      d: { zh: "一張就好。不是寫「我讀了一篇」，是寫你弄懂了什麼、團隊因此可以做什麼。照你讀的方向，到對應的 Research Attribution 簡報複製第 3 張空白卡。", en: "One is enough. Not “I read a paper”, but what you figured out and what the team can do about it. Copy the blank card on slide 3 of the Research Attribution deck that matches what you read." },
+      link: "attr-research" },
     { id: "S6", t: { zh: "在行事曆上找到下一堂課", en: "Find the next class on the calendar" },
       link: "calendar.html" }
   ],
@@ -52,10 +52,10 @@ const START = {
       d: { zh: "日期和時間看行事曆。", en: "Dates and times are on the calendar." }, to: "calendar.html" },
     { t: { zh: "課後一篇週報", en: "One weekly post after class" },
       d: { zh: "下週六前要做的事、這週的決定和公告。", en: "What to do before next Saturday, what was decided and the notices." }, to: "weekly.html" },
-    { t: { zh: "每週一張閱讀卡", en: "One reading card a week" },
-      d: { zh: "一張就好。重點是養成每週讀一篇的習慣。", en: "One is enough. The point is the habit of reading one source a week." }, to: "homework.html" },
-    { t: { zh: "每週回報", en: "Weekly check-in" },
-      d: { zh: "每次會議或活動結束前交；請假也用這張。", en: "Handed in before each meeting or session ends; also used to take leave." }, to: "links.html" }
+    { t: { zh: "每週一張研究發現卡", en: "One finding a week" },
+      d: { zh: "讀到有用的東西就做一張卡。全隊的卡都在研究發現那一頁，看得到誰找到了什麼。", en: "Read something useful, then make a card. Every card is on the Research page, so everyone can see who found what." }, to: "research.html" },
+    { t: { zh: "每週六 14:45 填 Weekly Attribution", en: "Weekly Attribution at 14:45 each Saturday" },
+      d: { zh: "在大教室自己填：這週做了什麼、和誰一起、work 的連結。這是你一整年貢獻的紀錄。", en: "You fill in your own in the big room: what you did this week, who with, a link to the work. This is the record of your contribution for the year." }, to: "links.html" }
   ],
   where: [
     { q: { zh: "下週六前要做什麼", en: "What to do before next Saturday" }, to: "weekly.html" },
@@ -79,8 +79,8 @@ const START = {
       a: { zh: "活動開始前，在每週回報選「請假」。", en: "Before it starts, choose “on leave” in the weekly check-in." } },
     { q: { zh: "進不去 Drive、表單或 Hub 試算表", en: "I cannot open the Drive, a form or the Hub Sheet" },
       a: { zh: "學生管理員；還是不行就問老師。", en: "A student admin first, then an instructor." } },
-    { q: { zh: "閱讀卡不知道怎麼寫", en: "Not sure how to write a reading card" },
-      a: { zh: "問你的小組長；每週線上會也會講。", en: "Ask your group leader. The weekly online meeting covers it too." } },
+    { q: { zh: "研究發現卡不知道怎麼寫", en: "Not sure how to write a finding card" },
+      a: { zh: "研究發現那一頁有範例卡和三個步驟；每一份簡報的第 2 張也是一個完整的例子。", en: "The Research page has worked examples and the three steps; slide 2 of every deck is a filled-in one." } },
     { q: { zh: "實驗室安全、發生事故或差點出事", en: "Lab safety, an incident or a near miss" },
       a: { zh: "馬上告訴在場的老師。", en: "Tell the instructor in the room straight away." } },
     { q: { zh: "iGEM 的截止日或官方表單", en: "An iGEM deadline or official form" },

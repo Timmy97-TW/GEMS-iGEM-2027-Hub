@@ -353,6 +353,48 @@
     }
   });
 
+  // 4b. findings: one slide from a Research Attribution deck, put on the wall where the whole team sees it
+  const FND = () => get(() => FINDINGS) || {};
+  const fOpts = (k, none) => [...(none ? [NONE()] : []), ...arr(FND()[k]).filter(x => x && x.id).map(x => [x.id, L(x.t)])];
+  FORMS.push({
+    id: "findings", name: ["研究發現", "Finding"], file: "findings.js",
+    init: () => ({ id: nextId(arr(FND().items).map(x => (x && x.id) || ""), "F", 3), wk: lastSat(), by: "", deck: "", kind: "", part: "",
+      head: {}, got: {}, so: {}, src: "", link: "", with: [], ok: false }),
+    fields: () => [
+      F("by", "sel", ["誰找到的", "Who found it"], { req: true, opts: [NONE(), ...NAMES().map(n => [n, n])], none: ["名單在 data/roster.js。", "The roster is data/roster.js."] }),
+      F("deck", "sel", ["哪個方向", "Which direction"], { req: true, opts: fOpts("decks", true) }),
+      F("wk", "date", ["哪一週（星期六）", "Which week (its Saturday)"], { req: true }),
+      F("head", "bi", ["一句話的發現", "The finding in one sentence"], { req: true, hint: ["可以被反駁的一句話，不是標題。「我讀了一篇」不算。", "A sentence that could be argued with, not a title. “I read a paper” is not one."] }),
+      F("got", "bi", ["我弄懂了什麼（給數字）", "What I figured out (give the numbers)"], { long: true }),
+      F("so", "bi", ["所以我們可以…", "So our team can…"], { long: true, hint: ["團隊因此該做、該用、該改或該避開什麼。", "What the team should do, use, change or avoid because of it."] }),
+      F("kind", "sel", ["它為團隊做了什麼", "What it did for the team"], { opts: fOpts("kinds", true) }),
+      F("part", "sel", ["幫到 rubric 哪一塊", "Which part of the rubric it helps"], { opts: fOpts("parts", true) }),
+      F("src", "text", ["出處", "Source"], { ph: "Lazar et al. 2025, Nat. Commun." }),
+      F("link", "url", ["連結（論文或投影片）", "Link (the paper or the slide)"], { ph: "https://" }),
+      F("with", "multi", ["一起做的人", "Worked with"], { opts: NAMES().map(n => [n, n]), none: ["名單在 data/roster.js。", "The roster is data/roster.js."] }),
+      F("ok", "check", ["老師已經確認", "An instructor has checked it"])],
+    make(st) {
+      const F0 = FND(), old = arr(F0.items), id = (st.id || "").trim();
+      const entry = tidy({ id, wk: st.wk, by: st.by, deck: st.deck, kind: st.kind, part: st.part,
+        head: bi(st.head), got: bi(st.got), so: bi(st.so), src: (st.src || "").trim(), link: (st.link || "").trim(),
+        with: arr(st.with).filter(n => n && n !== st.by), ok: !!st.ok });
+      const errs = old.some(x => x && x.id === id) ? [tx(`${id} 已經有人用了。`, `${id} is already in use.`)] : [];
+      const sat = satOf(st.wk);
+      if (isDay(st.wk) && sat !== st.wk) errs.push(tx(`${md(st.wk)} 不是星期六。寫那一週的星期六：${md(sat)}。`, `${md(st.wk)} is not a Saturday. Write the Saturday of that week: ${md(sat)}.`));
+      const warns = [];
+      if (!st.so || !String(st.so.zh || st.so.en || "").trim()) warns.push(tx("沒寫「所以我們可以…」。沒有這一句，這張卡只是一則摘要。", "“So our team can…” is empty. Without it the card is only a summary."));
+      if (!st.src) warns.push(tx("沒寫出處，別人沒辦法回去查。", "No source, so nobody can go back and check it."));
+      return { entry, code: "    " + code(entry, "    ") + ",", errs, warns, issue: id,
+        anchor: { text: "items: [" }, where: after("items: ["),
+        frame: { shell: "research.html", file: "findings.js",
+          decl: () => decl("FINDINGS", Object.assign({}, F0, { items: [entry, ...old] })),
+          check(win, doc) { const H = win.HubFindings; if (!H || typeof H.problems !== "function") return [tx("檢查沒有跑起來。", "The check did not run.")];
+            const why = said(H.problems(), p => String(p.where || "").includes(id));
+            return why.length || doc.getElementById(id) ? why : [tx("這張卡不會顯示：編號、週次和那一句話都要有。", "This card will not be shown: it needs an id, a week and the sentence.")]; },
+          focus: doc => [doc.getElementById(id)] } };
+    }
+  });
+
   // 5. project: the whole object, because that file is replaced, not added to
   const PST = () => [["open", tx("未解", "Open")], ["testing", tx("測試中", "Testing")], ["answered", tx("有答案", "Answered")]];
   const CST = () => [["in", tx("評估中", "Considering")], ["out", tx("已排除", "Dropped")], ["picked", tx("選定", "Picked")]];

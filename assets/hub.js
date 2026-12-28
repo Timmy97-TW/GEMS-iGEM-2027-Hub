@@ -185,15 +185,25 @@
 
   // ---------- shell ----------
   // The pages in the nav. The others stay reachable from Today and the footer (MORE).
+  // Seven, because the nav is read on a phone and because a page that leads somewhere blank teaches a student
+  // that the site is not where things happen. The rest stay in the footer and are linked from Today and search.
+  // The nav is a phase decision, not a permanent one. As the season moves, move a page up here and another down:
+  //   when tasks are published (N04r, 30 Jan): add 任務 tasks.html, and drop 題目提案 once the topic is fixed
+  //   when the lab opens: add 實驗 runs.html      · in the last weeks: add 交付物 deliverables.html
   const NAV = [
-    ["home", "index.html", "今天", "Today"], ["me", "me.html", "我的", "Mine"], ["tasks", "tasks.html", "任務", "Tasks"], ["calendar", "calendar.html", "行事曆", "Calendar"], ["weekly", "weekly.html", "週報", "Weekly"], ["roadmap", "roadmap.html", "Roadmap", "Roadmap"], ["research", "research.html", "Research", "Research"],
-    ["credits", "attributions.html", "貢獻與成長", "Growth"], ["links", "links.html", "連結", "Links"]
+    ["home", "index.html", "今天", "Today"], ["research", "research.html", "研究", "Research"], ["weekly", "weekly.html", "週報", "Weekly"],
+    ["proposal", "proposal.html", "題目提案", "Proposal"], ["calendar", "calendar.html", "行事曆", "Calendar"],
+    ["credits", "attributions.html", "貢獻", "Growth"], ["links", "links.html", "連結", "Links"]
   ].map(([k, href, zh, en]) => ({ k, href, zh, en }));
   const MORE = [
-    ["start", "start.html", "從這裡開始", "Start here"], ["project", "project.html", "題目", "Project"], ["proposal", "proposal.html", "題目提案", "Proposal"], ["training", "training.html", "訓練", "Training"], ["lab", "lab.html", "Lab", "Lab"], ["runs", "runs.html", "實驗", "Experiments"], ["deliverables", "deliverables.html", "交付物", "Deliverables"],
+    ["start", "start.html", "從這裡開始", "Start here"], ["me", "me.html", "我的", "Mine"], ["tasks", "tasks.html", "任務", "Tasks"], ["roadmap", "roadmap.html", "Roadmap", "Roadmap"],
+    ["project", "project.html", "題目", "Project"], ["training", "training.html", "訓練", "Training"], ["lab", "lab.html", "Lab", "Lab"], ["runs", "runs.html", "實驗", "Experiments"], ["deliverables", "deliverables.html", "交付物", "Deliverables"],
     ["homework", "homework.html", "作業", "Homework"],
     ["team", "team.html", "團隊", "Team"], ["guide", "guide.html", "參考", "Reference"], ["write", "write.html", "更新", "Update"]
   ].map(([k, href, zh, en]) => ({ k, href, zh, en }));
+  // The three direction pages are reached from Research, not from the nav or the footer, but they still need a title.
+  const DIRPAGES = [["denovo", "De novo 蛋白質設計", "De novo protein design"], ["opto", "光遺傳學", "Optogenetics"], ["ideas", "問題與自己的想法", "Problems and your own ideas"]]
+    .map(([id, zh, en]) => ({ k: "direction", id, href: `d-${id}.html`, zh, en }));
   const SITE = () => tx("GEMS 2027 專案中心", "GEMS 2027 Project Hub");
   function shell() {
     $("#nav").innerHTML = `<a class="skip" href="#main">${tx("跳到內容", "Skip to content")}</a><div class="nav__in">
@@ -210,7 +220,7 @@
       <div><h4>${tx("頁面", "Pages")}</h4><nav>${NAV.concat(MORE).map(p => `<a href="${p.href}">${esc(L(p))}</a>`).join("")}</nav></div>
     </div>`;
     document.documentElement.lang = lang === "zh" ? "zh-Hant" : "en";
-    const p = NAV.concat(MORE).find(x => x.k === PAGE);
+    const p = PAGE === "direction" ? DIRPAGES.find(x => x.id === document.body.dataset.dir) : NAV.concat(MORE).find(x => x.k === PAGE);
     document.title = !p || PAGE === "home" ? SITE() : `${L(p)} · ${SITE()}`;
   }
   // A file that could not be read is named to everyone. Skipped rows are an editor's business: ?staff shows them.
@@ -351,7 +361,20 @@
   // closed; a source has a reader and a week.
   const rsOpen = () => (RS && Array.isArray(RS.rqs) ? RS.rqs : []).filter(q => q && q.id && L(q.q) && q.st !== "answered" && q.st !== "closed");
   const rsCards = () => (RS && Array.isArray(RS.cards) ? RS.cards : []).filter(c => c && c.p && isDate(c.wk));
-  const researchTile = () => { if (!RS || !Array.isArray(RS.cards)) return "";
+  // The findings wall, as it stands this week. While nobody has posted, the tile says what the three directions
+  // are and invites the first card; once there are findings it shows the newest, under the name of whoever found it.
+  const researchTile = () => {
+    const F = ext("HubFindings"), sm = F ? safeCall(() => F.summary(TODAY)) : null;
+    if (!sm) return researchTileOld();
+    const list = (safeCall(() => F.list()) || []).filter(x => !x.example);
+    const body = list.length
+      ? `<ul class="list">${list.slice(0, 3).map(f => `<li><p><a href="research.html#${esc(f.id)}"><b>${esc(L(f.head))}</b></a></p><small>${[f.by, md(f.wk)].filter(Boolean).map(esc).join(" · ")}</small></li>`).join("")}</ul>`
+        + `<p class="note">${tx(`本週 ${sm.week} 個 · 累計 ${sm.total} 個，${sm.people} 個人`, `${sm.week} this week · ${sm.total} in all, by ${sm.people} ${plural(sm.people, "person", "people")}`)}</p>`
+      : `<ul class="list">${sm.byDeck.map(k => `<li><p><a href="d-${esc(k.id)}.html"><b>${esc(L(k.t))}</b></a></p><small>${k.n ? tx(`${k.n} 個發現`, `${k.n} ${plural(k.n, "finding", "findings")}`) : tx("還沒有人貼", "nothing yet")}</small></li>`).join("")}</ul>`
+        + `<p class="note">${tx("讀到有用的東西就做一張卡：你弄懂了什麼、團隊因此可以做什麼。", "Read something useful, then make a card: what you figured out and what the team can do about it.")}</p>`;
+    return tile(tx("研究發現", "Findings"), more("research.html", sm.total ? tx(`${sm.total} 個`, `${sm.total}`) : tx("三個方向", "Three directions")), body, "o3");
+  };
+  const researchTileOld = () => { if (!RS || !Array.isArray(RS.cards)) return "";
     const qs = rsOpen(), cards = rsCards(); if (!qs.length && !cards.length) return "";
     const wk = cards.map(c => c.wk).sort().pop(), n = cards.filter(c => c.wk === wk).length;
     return tile("Research", more("research.html", cards.length ? tx(`${cards.length} 份來源`, `${cards.length} ${plural(cards.length, "source", "sources")}`) : "Research"),
@@ -401,7 +424,12 @@
       if (!(n("done") + n("doing") + n("stuck") + late)) return "";   // nothing has started: no news
       return stat("roadmap.html", "Roadmap", n("done"), `/ ${rt.length}`, stack(ST4.map(([k, c]) => [n(k), c])),
         [`${tx("進行中", "In progress")} ${n("doing")}`, n("stuck") ? `${tx("卡住", "Stuck")} ${n("stuck")}` : "", late ? `${tx("逾期", "Overdue")} ${late}` : ""].filter(Boolean).join(" · ")); },
-    research() { const cards = rsCards(); if (!cards.length) return "";
+    research() { const F = ext("HubFindings"), sm = F ? safeCall(() => F.summary(TODAY)) : null;
+      if (sm) { if (!sm.total) return "";
+        const list = (safeCall(() => F.list()) || []).filter(x => !x.example), v = byWeek(list, sm.weeks);
+        return stat("research.html", tx("研究發現", "Findings"), sm.total, tx("個", plural(sm.total, "finding", "findings")), spark(v),
+          `${tx("本週", "This week")} +${sm.week} · ${sm.people} ${tx("個人貢獻", plural(sm.people, "contributor", "contributors"))}`); }
+      const cards = rsCards(); if (!cards.length) return "";
       const weeks = [...new Set(cards.map(c => c.wk))].sort(), v = byWeek(cards, weeks), open = rsOpen().length;
       return stat("research.html", "Research", cards.length, tx("份來源", plural(cards.length, "source", "sources")), spark(v), `${tx("最近一週", "Latest week")} +${v[v.length - 1]} · ${open} ${tx("題進行中", plural(open, "open question", "open questions"))}`); },
     growth() { const es = BD && Array.isArray(BD.entries) ? BD.entries.filter(e => e && isDate(e.wk)) : []; if (!es.length) return "";
@@ -686,7 +714,29 @@
 
   // ----- Attributions -----
   P.roadmap = []; P.research = [];   // rendered by assets/core.js into #core
-  P.project = []; P.proposal = []; P.tasks = []; P.weekly = []; P.training = []; P.lab = []; P.start = []; P.me = []; P.deliverables = []; P.runs = []; P.write = [];   // each rendered by its own script (assets/<page>.js) into <section id="page">
+  P.project = []; P.proposal = []; P.tasks = []; P.weekly = []; P.training = []; P.lab = []; P.start = []; P.me = []; P.deliverables = []; P.runs = []; P.write = []; P.direction = [];   // each rendered by its own script (assets/<page>.js) into <section id="page">
+  // Where credit is actually recorded, drawn above the board into <section id="pre"> on attributions.html.
+  // It is the first thing on the page while the board is still empty, because at that point the page's job is
+  // not to show a record but to tell a student how one gets made. Once the board has weeks, this moves below it.
+  const creditsLede = () => {
+    const F = ext("HubFindings"), fs = F ? safeCall(() => F.summary(TODAY)) : null;
+    const weeks = BD && Array.isArray(BD.weeks) ? BD.weeks.length : 0;
+    const where = [
+      { t: tx("每週貢獻紀錄", "Weekly Attribution"), d: tx("每週六 14:45 在大教室，自己填：這週做了什麼、和誰一起、work 的連結。一週一份文件，每個人一個分頁。", "At 14:45 each Saturday in the big room, you fill in your own: what you did this week, who with, a link to the work. One document a week, one tab each."),
+        go: linkTo("attr-weekly", tx("打開這一週", "Open this week")) },
+      { t: tx("研究貢獻", "Research Attribution"), d: tx("讀到有用的東西，就做一張卡：你弄懂了什麼、團隊因此可以做什麼。卡會出現在研究發現那一頁。", "When you read something useful, make a card: what you figured out and what the team can do about it. The cards show up on the Research page."),
+        go: `<a href="research.html">${tx("研究發現", "Findings")} →</a>`,
+        n: fs && !fs.empty ? tx(`目前 ${fs.total} 個發現、${fs.people} 個人`, `${fs.total} findings by ${fs.people} people so far`) : tx("還沒有人貼第一張", "Nobody has posted the first one yet") },
+      { t: tx("任務", "Tasks"), d: tx("第一階段的任務 1/30 公布。認領了什麼、做完了什麼，都會留在紀錄裡。", "The first tasks are published on 30 Jan. What you claim and what you finish stays on the record."),
+        go: `<a href="roadmap.html">Roadmap →</a>` }
+    ];
+    return sec(`<div class="ph ph--tight"><p class="eyebrow">${tx("貢獻", "Growth")}</p>
+      <h1 class="h1">${tx("你做的事，怎麼被記下來", "How what you do gets recorded")}</h1>
+      <p class="lede">${tx("iGEM 要每一隊在 wiki 凍結前交一份 Attributions：誰做了什麼、哪裡有人幫忙。十月才回想，只會剩下模糊的功勞，對做最多的人最不公平。所以我們每週記。",
+        "Before the wiki freezes, iGEM asks every team for an Attributions page: who did what, and where they had help. Reconstructing it in October leaves everyone with the same vague credit, which is least fair to whoever did the most. So we record it weekly.")}</p></div>
+      <ul class="cred">${where.map(w => `<li><h3>${esc(w.t)}</h3><p>${esc(w.d)}</p>${w.n ? `<p class="cred__n">${esc(w.n)}</p>` : ""}${w.go ? `<p class="cred__go">${w.go}</p>` : ""}</li>`).join("")}</ul>
+      <p class="note">${tx("這一頁不放成績、評語，也不放誰沒交。只有做了什麼。", "This page holds no grades, no reviews and no list of who has not handed in. Only what was done.")}${weeks ? "" : ` ${tx("下面的看板會在第一次週更之後出現。", "The board below fills in after the first weekly update.")}`}</p>`, "sec--first");
+  };
   P.credits = [
     () => sec(`<h2 class="h2">${tx("交給 iGEM 的 Attributions", "The Attributions page for iGEM")}</h2>
       <p class="sub">${tx("iGEM 要每一隊寫清楚：哪些是隊員自己做的，哪些有人幫忙。上面的紀錄會在 wiki 凍結前整理成正式的 Attributions 頁，送出前每個人先確認自己那一行。", "iGEM asks every team to say what its members did and where they had help. Before the wiki freezes, the record above becomes the official Attributions page, and each member checks their own line before it ships.")}</p>
@@ -752,12 +802,18 @@
   // One list of everything that has an address. Results come grouped by kind with a count; what is on the page
   // you are on comes first; Enter opens the first result. A kind's heading shows all of that kind.
   let INDEX = null;
-  const KIND = { page: ["頁面", "Pages"], task: ["任務", "Tasks"], date: ["日期", "Dates"], node: ["里程碑", "Milestones"], hw: ["作業", "Homework"], news: ["週報", "Weekly"], train: ["訓練", "Training"], proto: ["Protocol", "Protocols"], run: ["實驗", "Experiments"], deliv: ["交付物", "Deliverables"], proj: ["題目", "Project"], prop: ["題目提案", "Proposal"], rtask: ["Roadmap", "Roadmap"],
+  const KIND = { page: ["頁面", "Pages"], find: ["研究發現", "Findings"], task: ["任務", "Tasks"], date: ["日期", "Dates"], node: ["里程碑", "Milestones"], hw: ["作業", "Homework"], news: ["週報", "Weekly"], train: ["訓練", "Training"], proto: ["Protocol", "Protocols"], run: ["實驗", "Experiments"], deliv: ["交付物", "Deliverables"], proj: ["題目", "Project"], prop: ["題目提案", "Proposal"], rtask: ["Roadmap", "Roadmap"],
     link: ["連結", "Links"], member: ["隊員", "Members"], seat: ["席位", "Seats"], ask: ["問誰", "Who to ask"], id: ["ID", "IDs"], rec: ["Hub 分頁", "Hub tabs"], rule: ["規則", "Rules"] };
   const FILE = () => location.pathname.split("/").pop() || "index.html";
   function buildIndex() {
     const E = [], add = (k, t, s, href, hay, ext, id) => { if (t) E.push({ k, t, s, href, ext, id, hay: `${t} ${s} ${hay || ""}`.toLowerCase() }); };
     NAV.concat(MORE).forEach(p => add("page", L(p), "", p.href, `${p.zh} ${p.en}${p.k === "guide" ? " 指南 guide" : ""}`));
+    DIRPAGES.forEach(p => add("page", L(p), tx("研究方向", "Research direction"), p.href, `${p.zh} ${p.en} ${p.id} 方向 direction research 研究`));
+    // Findings are searchable wherever assets/research.js is loaded: a student looking for "光遺傳" or a number
+    // should land on the card that holds it, not have to remember which week it was posted in.
+    const FDs = ext("HubFindings");
+    if (FDs) safeCall(() => FDs.list().forEach(f => add("find", L(f.head), [f.by, f.src, md(f.wk)].filter(Boolean).join(" · "), `research.html#${f.id}`,
+      `${both(f.head)} ${both(f.got)} ${both(f.so)} ${f.src} ${f.by} ${f.with.join(" ")} ${f.deck} ${f.kind}`)));
     NODES.forEach(n => add("node", L(n.t), `${nodeWhen(n)}${L(n.pass) ? " · " + L(n.pass) : ""}`, `roadmap.html#${n.n}`, `${n.n} ${both(n.t)} ${both(n.pass)} ${both(n.owner)} ${both(n.dl)}`));
     HW.forEach(h => add("hw", L(h.t), dueText(h.due, true), `homework.html#${h.id}`, `${both(h.t)} ${both(h.body)}`));
     const pick = {}; EV.forEach(e => { if (e.src === "cal") pick[e.key] = e; else if (e.src === "rep" && (!pick[e.series] || pick[e.series].d < TODAY)) pick[e.series] = e; });
@@ -847,6 +903,7 @@
   function render() {
     safe(shell, "shell");
     $("#main").innerHTML = problems() + (P[PAGE] || P.home).map((f, i) => safe(f, `${PAGE}#${i + 1}`)).join("");
+    const pre = $("#pre"); if (pre) { pre.innerHTML = PAGE === "credits" ? safe(creditsLede, "credits#lede") : ""; carry(pre); }
     carry($("#nav")); carry($("#main")); carry($("#foot"));
     const cur = $(".nav__links [aria-current]"); if (cur) cur.parentElement.scrollLeft = cur.offsetLeft - (cur.parentElement.clientWidth - cur.offsetWidth) / 2;
     const links = $(".nav__links"); if (links) links.addEventListener("scroll", navEdges, { passive: true });

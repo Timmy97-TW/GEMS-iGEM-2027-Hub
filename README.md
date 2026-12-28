@@ -10,7 +10,7 @@ It is a static site on GitHub Pages with no build step and no login. This reposi
 
 ## Pages
 
-The first nine are in the nav; the rest are in the footer and linked from Today. Press `/` (or `⌘K` / `Ctrl K`) on any page to search all of them.
+Seven are in the nav; the rest are in the footer and linked from Today. The nav is a phase decision, not a permanent one — a page that leads somewhere blank teaches a student that the site is not where things happen, so an empty page waits in the footer until it has something. `NAV` at the top of `assets/hub.js` says what to move up and when. Press `/` (or `⌘K` / `Ctrl K`) on any page to search all of them.
 
 **What do I do now?**
 
@@ -37,7 +37,8 @@ The first nine are in the nav; the rest are in the footer and linked from Today.
 | Page | Shows |
 |---|---|
 | `project.html` Project | Before the topic is fixed: the countdown and the candidate topics. After: the problem, approach, parts, open questions, assumptions and scope |
-| `research.html` Research | Open research questions, every source a member read and what it means, who contributed, the weekly AI digest |
+| `research.html` Research | The findings wall: every finding a member put up — what they figured out and what the team can do about it — under their name, with the three directions above it. Research questions from the Core build appear here too when there are any |
+| `d-denovo.html` `d-opto.html` `d-ideas.html` Directions | One page per direction: the key points with their sources, how it works, what has already been built, what it would take for this team, how to read the assigned review, and the findings posted on it. Reached from Research, not from the nav |
 | `training.html` Training | The training modules in order: what to read first, when each is assessed, how many have passed. No individual is shown unless `showNames` is turned on |
 | `lab.html` Lab | The few rules, the checklist before a first shift, the protocol index, equipment, and where each order stands |
 | `runs.html` Experiments | Constructs by stage, every run with a one-line result (failed ones included), and design-build-test-learn cycles. An index: notebooks and raw data stay in Drive |
@@ -86,6 +87,8 @@ Everything a person edits is one entry in a file under `data/`. Each file starts
 | Confirm something provisional | Remove `tentative: true` from its entry in `data/calendar.js` | |
 | Set homework | `data/homework.js`: a new `id`, a title `t`, a `due` date | Homework |
 | List candidate topics, fix the topic, record how the definition changed | `data/project.js`. The form writes the whole object; replace everything from `const PROJECT = {` | Project |
+| Put a finding on the wall | `data/findings.js`: one entry at the top of `items`, with a new `F###` id | Finding |
+| Change a direction page (key points, examples, the review) | `data/dir-denovo.js`, `data/dir-opto.js`, `data/dir-ideas.js`. Every claim carries a source; a section with no data is not drawn | |
 | Log a run | `data/runs.js`: one entry at the top of `runs`. Failed runs are logged too | Experiment |
 | Add a construct, or move one to its next stage | `constructs` in `data/runs.js`: a new line, or the construct's line replaced | Experiment |
 | Add a design-build-test-learn cycle | `cycles` in `data/runs.js` | |
@@ -128,7 +131,7 @@ This repository is public and the members are minors. Team-level information onl
 
 - Never: contact details, individual progress, who has or has not handed in, grades, reviews, attendance, fees, discipline, research strategy, unpublished project content, a Discord invite, or any link into the instructor-only Ops Drive. A weekly post is about the team, never about one person.
 - A member appears by display name only, spelled as in `data/roster.js` (PI decision, 19 Dec 2026). No school, no grade, no family notes, no contact details, and nobody whose place is not confirmed.
-- Names appear only where a file's header allows them: `data/roster.js`, `who` and `lead` on a task, `who` on a lab shift, `by` on a weekly post (a credit for who wrote the notes), `HOLDERS` in `data/team.js`, the research page and the board. Every other file names seats and roles, never people. `check-all.js` enforces this.
+- Names appear only where a file's header allows them: `data/roster.js`, `who` and `lead` on a task, `who` on a lab shift, `by` on a weekly post (a credit for who wrote the notes), `HOLDERS` in `data/team.js`, `data/findings.js`, the research page and the board. The direction files (`data/dir-*.js`) hold no names at all. Every other file names seats and roles, never people. `check-all.js` enforces this.
 - Seats are shown, not people. Before a name goes in `HOLDERS` or `data/attributions.js`, the PI decides what a public page may show and the person agrees. Outside people are not named without their consent on record.
 - A person's own rows live in the Hub Sheet. The hub shows team goals and links to the sheet; it does not copy the rows.
 - A venue is a short label ("GEMS Lab", "線上", "合作大學實驗室"), never a street address or a room at a school.
@@ -138,7 +141,7 @@ This repository is public and the members are minors. Team-level information onl
 - The Lab page has no person's name, price, vendor account or order number. A deliverable's owner is a seat code.
 - Drive links are fine because Drive checks the account. Never set a linked folder or file to "anyone with the link".
 - Photos are never in this repository. `data/board-data.js` holds Drive file IDs only, and Drive decides who can see each photo. Never share a photo folder by link.
-- The Research page shows each source under the name of the member who read it (PI decision, 27 Nov 2026). The Roadmap page shows no names and no blocker text; those are only on the instructors' private meeting dashboard.
+- The Research page shows each finding under the name of the member who found it (PI decision, 27 Nov 2026). Only people who have posted are listed; nobody appears there for not having posted. The Roadmap page shows no names and no blocker text; those are only on the instructors' private meeting dashboard.
 - The contribution board on `attributions.html` shows every member by name, with their entries, levels (including ○), attendance and hours. There is no login: anyone who opens the page sees all of it. Its data is in this repository, in `data/board-data.js`, and stays in the git history after it changes. The PI decided this on 22 Nov 2026.
 - To change or take down anything on the board, fix the row in the Drive Attribution folder; the next weekly update carries it here. Older versions stay in git history.
 
@@ -166,8 +169,8 @@ Four data files and three others are written by programs. Do not edit them by ha
 - `*.html`: one shell per page. It loads the data files, the shared script and the page's own script.
 - `data/`: the content, Chinese and English side by side.
 - `assets/hub.js`, `assets/hub.css`: the nav, footer, search and shared styles, and the Today, Calendar, Homework, Team, Links, Reference and Growth pages.
-- `assets/<page>.js` and `.css`: one pair each for `tasks`, `me`, `weekly`, `project`, `training`, `lab`, `runs`, `deliverables`, `start` and `write`. Each exposes a helper (`HubTasks`, `HubWeekly`, …) that Today, the check scripts and the forms reuse, so a rule is written once.
-- `assets/core.js`, `assets/core.css`: the Roadmap and Research pages. `assets/board.js`, `assets/board.css`, `assets/board-spec.js`: the contribution board.
+- `assets/<page>.js` and `.css`: one pair each for `tasks`, `me`, `weekly`, `project`, `training`, `lab`, `runs`, `deliverables`, `start`, `write`, `research` (the findings wall) and `direction` (the three direction pages, one script over three shells). Each exposes a helper (`HubTasks`, `HubWeekly`, …) that Today, the check scripts and the forms reuse, so a rule is written once.
+- `assets/core.js`, `assets/core.css`: the Roadmap page. `assets/board.js`, `assets/board.css`, `assets/board-spec.js`: the contribution board.
 - `assets/cal.js`: the one list of dated things and the `.ics` writer, shared by the pages and `tools/build-ics.js`.
 - `assets/present.js`, `assets/present.css`: projector mode.
 - `tools/`: `check-all.js` and the `check-*.js` it runs, `build-ics.js`, `sync-season.js` and `sync.sh`.

@@ -1,0 +1,159 @@
+/* A research direction (d-*.html, assets/direction.js). Scoped to #page; tokens come from hub.css.
+   Same rules as the rest of the site: white page, soft grey tiles, hairline lists, no coloured borders.
+   The direction's colour appears once, as the dot beside the title. Numbers carry the eye, not boxes. */
+#page { --card: #F5F5F7; --ink3: #6B6B70; padding: 0 0 72px; display: block; }
+#page .wrap { max-width: 1120px; }
+#page .sec { padding: 52px 0 0; }
+#page .h2row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 20px; margin-bottom: 22px; }
+#page .d-note { font-size: 14px; color: var(--ink3); }
+#page .d-n { display: block; font-size: 30px; font-weight: 700; letter-spacing: -.03em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+
+/* ---------- hero ---------- */
+#page .d-hero { padding: 52px 0 0; }
+#page .d-hero .eyebrow a { color: var(--blue); }
+#page .d-hero .eyebrow a:hover { text-decoration: underline; text-underline-offset: 3px; }
+#page .d-dot { display: inline-block; width: .34em; height: .34em; border-radius: 50%; background: var(--c); margin-right: .3em; vertical-align: .18em; }
+#page .d-hero .lede { max-width: 30ch; color: var(--ink); font-weight: 500; }
+html:lang(en) #page .d-hero .lede { max-width: 46ch; }
+#page .d-lede2 { margin-top: 16px; font-size: 17px; line-height: 1.65; color: var(--ink2); max-width: 64ch; }
+#page .d-cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+#page .btn { display: inline-flex; align-items: center; gap: 6px; height: 46px; padding: 0 22px; border-radius: 999px; font-size: 16px; font-weight: 500; background: rgba(0, 0, 0, .06); color: var(--ink); transition: background .2s, transform .15s; }
+#page .btn:hover { background: rgba(0, 0, 0, .1); }
+#page .btn:active { transform: scale(.98); }
+#page .btn--go { background: var(--navy); color: #fff; }
+#page .btn--go:hover { background: #121a33; }
+#page .d-stats { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 32px; }
+#page .d-stat { background: var(--card); border-radius: 22px; padding: 16px 22px 18px; min-width: 160px; }
+#page .d-stat small { display: block; font-size: 13px; color: var(--ink2); }
+#page .d-stat b { display: block; font-size: 38px; font-weight: 700; letter-spacing: -.03em; line-height: 1.12; margin-top: 2px; font-variant-numeric: tabular-nums; }
+#page .d-stat b span { font-size: 17px; font-weight: 600; letter-spacing: 0; color: var(--ink3); margin-left: 3px; }
+#page .d-stat > span { display: block; font-size: 13px; color: var(--ink3); margin-top: 2px; }
+
+/* ---------- key points: a hairline list, the number doing the work ---------- */
+#page .d-points > li { display: grid; grid-template-columns: minmax(0, auto) minmax(0, 1fr); gap: 4px 28px; padding: 22px 0; border-top: 1px solid var(--line); }
+#page .d-points > li:only-child, #page .d-points > li:first-child { border-top: 0; padding-top: 0; }
+#page .d-points .d-n { min-width: 4ch; }
+#page .d-points h3 { font-size: 20px; line-height: 1.35; }
+html:lang(zh-Hant) #page .d-points h3 { font-size: 19px; line-height: 1.5; }
+#page .d-points p { font-size: 15.5px; line-height: 1.65; color: var(--ink2); margin-top: 8px; max-width: 70ch; }
+#page .d-cite, #page .d-cite2 { display: inline-block; font-size: 13px; color: var(--ink3); margin-top: 10px; }
+#page a.d-cite:hover { color: var(--blue); text-decoration: underline; text-underline-offset: 3px; }
+
+/* ---------- how it works ---------- */
+#page .d-fig { background: var(--card); border-radius: 26px; padding: 26px 24px 20px; margin-bottom: 24px; }
+#page .d-fig img { display: block; width: 100%; height: auto; }
+#page .d-fig figcaption { font-size: 13.5px; color: var(--ink3); margin-top: 16px; line-height: 1.55; }
+#page .d-steps, #page .d-week { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 0 32px; }
+#page .d-steps > li { padding: 18px 0; border-top: 1px solid var(--line); }
+#page .d-steps b, #page .d-test b, #page .d-read b, #page .d-wsteps b {
+  display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 50%;
+  background: var(--navy); color: #fff; font-size: 14px; font-weight: 600; flex: none; font-variant-numeric: tabular-nums; }
+#page .d-steps h3 { font-size: 17px; margin-top: 12px; }
+#page .d-steps p { font-size: 14.5px; line-height: 1.6; color: var(--ink2); margin-top: 6px; }
+
+/* ---------- cards: systems, examples ---------- */
+#page .d-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; align-items: start; }
+#page .d-card { background: var(--card); border-radius: 26px; padding: 22px 24px 20px; min-width: 0; }
+#page .d-card header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; }
+#page .d-card h3 { font-size: 18px; line-height: 1.35; }
+#page .d-pill { font-size: 12.5px; color: var(--ink2); background: #fff; border-radius: 999px; padding: 3px 10px; white-space: nowrap; }
+#page .d-card .d-n { margin-top: 12px; }
+#page .d-card p { font-size: 14.5px; line-height: 1.6; color: var(--ink2); margin-top: 10px; }
+#page .d-watch, #page .d-fix, #page .d-end, #page .d-good, #page .d-bad { margin-top: 12px; padding: 12px 14px; border-radius: 14px; background: #fff; font-size: 14.5px; line-height: 1.55; color: var(--ink); }
+#page .d-watch small, #page .d-fix small, #page .d-end small, #page .d-good small, #page .d-bad small {
+  display: block; font-size: 12px; font-weight: 600; color: var(--ink3); margin-bottom: 3px; }
+
+/* ---------- hairline rows: iGEM, read on, where to look ---------- */
+#page .d-rows > li { border-top: 1px solid var(--line); }
+#page .d-rows > li:first-child { border-top: 0; }
+#page .d-rows a, #page .d-rows > li > span { display: block; padding: 18px 0; }
+#page .d-rows b { font-size: 17px; font-weight: 600; }
+#page .d-rows p { font-size: 15px; line-height: 1.6; color: var(--ink2); margin-top: 4px; max-width: 72ch; }
+#page .d-rows small { display: block; font-size: 13.5px; color: var(--ink3); margin-top: 6px; }
+#page .d-rows a:hover b { color: var(--blue); }
+#page .d-rows--plain > li { padding: 16px 0; }
+#page .d-rows--plain p { font-size: 16px; color: var(--ink); }
+
+/* ---------- for this team: three columns, no boxes ---------- */
+#page .d-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 8px 36px; }
+#page .d-col h3 { font-size: 14px; font-weight: 600; color: var(--ink3); padding-bottom: 10px; }
+#page .d-col li { padding: 12px 0 12px 22px; border-top: 1px solid var(--line); font-size: 15px; line-height: 1.6; position: relative; }
+#page .d-col li::before { position: absolute; left: 0; top: 12px; font-size: 14px; }
+#page .d-col--ok li::before { content: "✓"; color: var(--green); }
+#page .d-col--no li::before { content: "✕"; color: var(--ink4); }
+#page .d-col--need li::before { content: "→"; color: var(--blue); }
+
+/* ---------- the review ---------- */
+#page .d-paper { background: var(--card); border-radius: 28px; padding: 30px 32px 32px; }
+#page .d-paper h3 { font-size: 22px; line-height: 1.35; max-width: 56ch; }
+#page .d-cite2 { margin-top: 6px; }
+#page .d-why { font-size: 16px; line-height: 1.65; color: var(--ink2); margin-top: 12px; max-width: 68ch; }
+#page .d-plinks { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-top: 20px; }
+#page .d-paper .btn { background: var(--navy); color: #fff; height: 42px; font-size: 15px; }
+#page .d-read { margin-top: 26px; }
+#page .d-read > li, #page .d-test > li, #page .d-wsteps > li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px; padding: 16px 0; border-top: 1px solid var(--line); }
+#page .d-read h4, #page .d-wsteps h4 { font-size: 16.5px; }
+#page .d-read p, #page .d-wsteps p { font-size: 14.5px; line-height: 1.6; color: var(--ink2); margin-top: 5px; max-width: 70ch; }
+#page .d-k { font-size: 13.5px; font-weight: 600; color: var(--ink3); margin: 30px 0 0; }
+#page .d-words { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0 32px; }
+#page .d-words > div { padding: 13px 0; border-top: 1px solid var(--line); }
+#page .d-words dt { font-size: 14.5px; font-weight: 600; font-family: var(--mono); }
+#page .d-words dd { font-size: 14px; line-height: 1.55; color: var(--ink2); margin-top: 3px; }
+
+/* ---------- own-problem route ---------- */
+#page .d-test h3 { font-size: 18px; line-height: 1.4; }
+#page .d-test p { font-size: 15px; line-height: 1.6; color: var(--ink2); margin-top: 6px; max-width: 70ch; }
+#page .d-ba { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; margin-top: 12px; }
+#page .d-bad { background: #fff; color: var(--ink2); }
+#page .d-good { background: #fff; }
+#page .d-work { background: var(--card); border-radius: 28px; padding: 28px 30px 30px; margin-top: 14px; }
+#page .d-work h3 { font-size: 22px; line-height: 1.35; }
+#page .d-work h3 span { display: block; font-size: 13px; font-weight: 600; color: var(--ink3); margin-bottom: 6px; }
+#page .d-wsteps { margin-top: 18px; }
+#page .d-wsteps > li { border-top-color: rgba(0, 0, 0, .08); }
+#page .d-end { background: #fff; font-size: 16px; margin-top: 18px; }
+#page .d-wwhy { font-size: 14.5px; line-height: 1.6; color: var(--ink3); margin-top: 10px; }
+#page .d-traps > li { padding: 20px 0; border-top: 1px solid var(--line); }
+#page .d-traps h3 { font-size: 18px; }
+#page .d-traps p { font-size: 15px; line-height: 1.6; color: var(--ink2); margin-top: 6px; max-width: 72ch; }
+#page .d-traps .d-fix { background: var(--card); color: var(--ink); }
+#page .d-week > li { padding: 16px 0 16px 34px; border-top: 1px solid var(--line); font-size: 16px; line-height: 1.6; counter-increment: w; position: relative; }
+#page .d-week { counter-reset: w; }
+#page .d-week > li::before { content: counter(w); position: absolute; left: 0; top: 16px; width: 24px; height: 24px; border-radius: 50%; background: var(--tile2); color: var(--ink2); font-size: 13px; font-weight: 600; display: grid; place-items: center; }
+#page .d-rub { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0 32px; }
+#page .d-rub li { border-top: 1px solid var(--line); }
+#page .d-rub a { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; padding: 13px 0; align-items: baseline; }
+#page .d-rub code { font-size: 12.5px; color: var(--ink3); }
+#page .d-rub span { font-size: 14.5px; line-height: 1.55; }
+#page .d-rub a:hover span { color: var(--blue); }
+
+/* ---------- findings on this direction ---------- */
+#page .d-finds > li { border-top: 1px solid var(--line); }
+#page .d-finds > li:first-child { border-top: 0; }
+#page .d-finds a { display: block; padding: 16px 0; }
+#page .d-finds p { font-size: 17px; line-height: 1.45; }
+#page .d-finds a:hover p { color: var(--blue); }
+#page .d-finds small { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ink3); margin-top: 6px; }
+#page .d-av { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; background: var(--tile2); color: var(--ink2); font-size: 10.5px; font-weight: 600; }
+#page .d-empty { font-size: 16.5px; line-height: 1.65; color: var(--ink2); max-width: 54ch; }
+#page .d-more { margin-top: 16px; }
+#page .d-more a { color: var(--blue); font-size: 15px; }
+#page .d-more a:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+#page .d-foot { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; margin-top: 64px; padding-top: 32px; border-top: 1px solid var(--line); }
+
+@media (max-width: 760px) {
+  #page .d-hero { padding: 32px 0 0; }
+  #page .sec { padding: 38px 0 0; }
+  #page .d-stats { gap: 8px; }
+  #page .d-stat { flex: 1 1 140px; min-width: 0; padding: 14px 16px 16px; border-radius: 20px; }
+  #page .d-stat b { font-size: 32px; }
+  #page .btn { flex: 1 1 auto; justify-content: center; }
+  #page .d-points > li { grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 20px 0; }
+  #page .d-grid { grid-template-columns: 1fr; }
+  #page .d-card, #page .d-paper, #page .d-work { padding: 20px 20px 18px; border-radius: 24px; }
+  #page .d-paper h3, #page .d-work h3 { font-size: 20px; }
+  #page .d-fig { padding: 18px 16px 14px; border-radius: 22px; }
+  #page .d-foot { margin-top: 44px; }
+}
+@media (prefers-reduced-motion: reduce) { #page .btn:active { transform: none; } }

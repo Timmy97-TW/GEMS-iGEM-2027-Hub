@@ -131,7 +131,8 @@ guard("every date in data/ is a real day", () => {
 });
 
 // 9. Roster names. Where a name may be written is each data file's own rule (see its header):
-//    whole file     roster.js, tasks.js, board-data.js, attributions.js (after consent), research.js (PI decision, 27 Nov 2026)
+//    whole file     roster.js, tasks.js, board-data.js, attributions.js (after consent), research.js and
+//                   findings.js (PI decision, 27 Nov 2026: research is shown under the name of whoever did it)
 //    one field      calendar.js  CAL_SHIFTS[].who      weekly.js  posts[].by      team.js  HOLDERS
 //                   training.js  passed and log[].passed, only while showNames is true
 //    nowhere        every other data file
@@ -145,7 +146,7 @@ guard("no roster name where names are not allowed", () => {
   if (!roster.length) return report("no roster name where names are not allowed", [], "data/roster.js has no names yet, nothing to look for");
   const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const NAME = new RegExp(`(?<![A-Za-z0-9_])(?:${roster.slice().sort((a, b) => b.length - a.length).map(n => esc(n.trim()).replace(/\s+/g, "\\s+")).join("|")})(?![A-Za-z0-9_])`, "g");
-  const WHOLE = new Set(["data/roster.js", "data/tasks.js", "data/board-data.js", "data/attributions.js", "data/research.js"]);
+  const WHOLE = new Set(["data/roster.js", "data/tasks.js", "data/board-data.js", "data/attributions.js", "data/research.js", "data/findings.js"]);
   const FIELD = {
     "data/calendar.js": () => p => /^CAL_SHIFTS\[\d+\]\.who(?:\[\d+\])?$/.test(p),
     "data/weekly.js": () => p => /\.posts\[\d+\]\.by$/.test(p),

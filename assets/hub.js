@@ -254,7 +254,9 @@
 
   // ---------- shared lists ----------
   const linkRow = (l, full) => {
-    const d = full ? linkD(l) : "", a = !l.url ? tx("尚未開放", "Not open yet") : l.access === "team" ? tx("團隊帳號", "Team account") : full ? "" : tx("公開", "Public");
+    // gone: the thing this link pointed at was replaced by another way of working. The entry stays, because
+    // homework, past weekly posts and shared links still name it, and its description says where to go instead.
+    const d = full ? linkD(l) : "", a = l.gone ? tx("已改用別的做法", "Replaced") : !l.url ? tx("尚未開放", "Not open yet") : l.access === "team" ? tx("團隊帳號", "Team account") : full ? "" : tx("公開", "Public");
     const main = `<b>${esc(L(l.t))}${l.url ? " ↗" : ""}</b>${d ? `<small>${esc(d)}</small>` : ""}${a ? `<em${l.url && l.access === "team" ? ` title="${tx("用已加入團隊 Drive 的 Google 帳號開", "Opens with the Google account added to the team Drive")}"` : ""}>${esc(a)}</em>` : ""}`;
     return `<li class="lk${l.url ? "" : " is-soon"}"${full ? ` id="${esc(l.id)}"` : ""}>${ic(l.kind)}${l.url ? `<a class="lk__main" href="${esc(l.url)}"${EXT}>${main}</a>` : `<span class="lk__main">${main}</span>`}
       ${full ? `<button data-pin="${esc(l.id)}" aria-pressed="${isPinned(l)}" title="${tx("放到今天頁", "Show on Today")}" aria-label="${tx("放到今天頁", "Show on Today")}">${ic("star")}</button>` : ""}</li>`;
@@ -755,7 +757,7 @@
       return ls.length ? `<section class="lg" id="g-${esc(g.id)}"><div class="lg__h"><h2>${esc(L(g.name))}</h2>${g.note ? `<p>${esc(L(g.note))}</p>` : ""}</div><ul class="lks">${ls.map(l => linkRow(l, 1)).join("")}</ul></section>` : ""; }).join("")
       || empty(tx("找不到。", "Nothing found."));
   };
-  P.links = [() => { const soon = LNK.filter(l => !l.url).length; return head([tx(`${LNK.length} 個連結`, `${LNK.length} links`), soon ? tx(`${soon} 個尚未開放`, `${soon} not open yet`) : ""], tx("連結", "Links"), ""); },
+  P.links = [() => { const soon = LNK.filter(l => !l.url && !l.gone).length; return head([tx(`${LNK.length} 個連結`, `${LNK.length} links`), soon ? tx(`${soon} 個尚未開放`, `${soon} not open yet`) : ""], tx("連結", "Links"), ""); },
     () => sec(`<div class="bar"><input class="q" type="search" data-q value="${esc(S.q)}" placeholder="${tx("搜尋", "Search")}" aria-label="${tx("搜尋", "Search")}" autocomplete="off">${seg("lg", [["all", tx("全部", "All")], ["pins", tx("常用", "Starred")], ...LGROUPS.map(g => [g.id, L(g.name)])])}</div>
       <div id="list">${linkList()}</div>`, "sec--first")];
 

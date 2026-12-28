@@ -76,7 +76,7 @@ const START = {
     { q: { zh: "這週要做什麼、日期有沒有改", en: "What to do this week, or whether a date moved" },
       a: { zh: "先看週報和行事曆。還是不確定，問學生管理員。", en: "Check Weekly and the Calendar first. Still unsure? Ask a student admin." } },
     { q: { zh: "這次活動來不了", en: "I cannot come to a session" },
-      a: { zh: "活動開始前，在每週回報選「請假」。", en: "Before it starts, choose “on leave” in the weekly check-in." } },
+      a: { zh: "那張表單沒有開。活動開始前直接跟老師說一聲。", en: "That form never opened. Tell an instructor before it starts." } },
     { q: { zh: "進不去 Drive、表單或 Hub 試算表", en: "I cannot open the Drive, a form or the Hub Sheet" },
       a: { zh: "學生管理員；還是不行就問老師。", en: "A student admin first, then an instructor." } },
     { q: { zh: "研究發現卡不知道怎麼寫", en: "Not sure how to write a finding card" },

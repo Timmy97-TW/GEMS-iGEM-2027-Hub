@@ -277,7 +277,7 @@ const DIR_IDEAS = {
     {
       t: { zh: "沒查就說「沒有人做過」", en: "Claiming novelty without looking" },
       d: { zh: "R06 和 R07 寫「目前尚無相關研究」，然後評審三十秒內就找到三隊做過。這會讓整份提案的可信度一起掉下去。", en: "R06 and R07 say \"no prior work exists\", and a judge finds three teams in thirty seconds. The credibility of the whole proposal goes down with it." },
-      fix: { zh: "把你查過的地方和找到的東西直接寫進 R06、R07：「iGEM 查過 2022–2025，最接近的是某某隊，他們做了 A，我們做的是 B。」找到別人做過，不扣分；沒查，才扣分。", en: "Write what you searched and what you found straight into R06 and R07: \"searched iGEM 2022–2025, the closest is this team, they did A, we are doing B.\" Finding prior work costs you nothing. Not looking does." }
+      fix: { zh: "把你查過的地方和找到的東西直接寫進 R06、R07：「iGEM 查過 2023–2026，最接近的是某某隊，他們做了 A，我們做的是 B。」找到別人做過，不扣分；沒查，才扣分。", en: "Write what you searched and what you found straight into R06 and R07: \"searched iGEM 2023–2026, the closest is this team, they did A, we are doing B.\" Finding prior work costs you nothing. Not looking does." }
     },
     {
       t: { zh: "沒有保底成果", en: "No partial success" },
@@ -325,12 +325,12 @@ const DIR_IDEAS = {
       url: "https://2025.igem.wiki/ais-china/"
     },
     {
-      team: "Uprize-I",
-      year: 2025,
-      t: { zh: "大豆根腐病", en: "Soybean root rot" },
-      d: { zh: "他們先把問題算清楚：黑龍江一年因為鐮刀菌根腐病損失超過五萬噸大豆，而輪作太慢、農藥有殘留和抗藥性、現有生物製劑效果不穩。然後才動手：用電腦篩 2000 個訊號胜肽找出分泌效率最好的那一個，再比較不同來源的幾丁質酶。高中組亞軍（Agriculture village），另拿高中組 Safety and Security Award 和 iGEMers Prize。",
-           en: "They quantified the problem first: Heilongjiang loses over 50,000 tonnes of soybean a year to Fusarium root rot, while rotation is slow, pesticides leave residues and breed resistance, and existing biologicals are unreliable. Only then did they build: 2,000 signal peptides screened in silico for the best secretion, then chitinases from different genera compared. High School 1st Runner-up in the Agriculture village, plus High School Safety and Security Award and the iGEMers Prize." },
-      url: "https://2025.igem.wiki/uprize-i/"
+      team: "Lambert-GA",
+      year: 2026,
+      t: { zh: "蜜蜂為什麼一直死", en: "Why the honeybees keep dying" },
+      d: { zh: "2026 年最新的高中組總冠軍（Conservation village）。起點是蜂農：他們的 wiki 引用的美國調查說，2024 年 4 月到 2025 年 4 月蜂農損失了 55.6% 的蜂群。他們往下追到主因——瓦蟎和它傳播的畸翅病毒——然後才挑工具：設計 minibinder 去綁病毒，加上 RNAi 去關掉瓦蟎的必需基因，再寫一個叫 PRINCE 的軟體幫自己挑結合位置。注意這一點：他們是帶著問題來的，工具（設計蛋白）是後來才選的。",
+           en: "The most recent High School Grand Prize, 2026, in the Conservation village. It starts with beekeepers: the survey their wiki cites reports 55.6% of managed US colonies lost between April 2024 and April 2025. They traced that down to the main cause, Varroa mites and the Deformed Wing Virus they carry, and only then chose tools: designed minibinders against the virus, RNAi against genes the mite needs, and their own software, PRINCE, to pick binding sites. Note the order: they arrived with a problem, and the technique, designed proteins, came afterwards." },
+      url: "https://2026.igem.wiki/lambert-ga/"
     }
   ],
 
@@ -338,7 +338,7 @@ const DIR_IDEAS = {
     { zh: "把你在意的事寫成一句話，貼到 Discord。不用是題目，不用成熟，就一句話。願意寫出來的人，之後拿到的幫助最多。", en: "Write the thing you care about as one sentence and post it on Discord. It does not have to be a topic or be ready. The people who post early get the most help." },
     { zh: "再寫第二句：現在的做法是在哪一步失敗的。寫不出來很正常——那就是你這禮拜要查的東西。", en: "Write a second sentence: where today's answer fails. Not being able to is normal; that is this week's research question." },
     { zh: "找一篇講那個失敗的論文。先在 PubMed 用「問題 + 抓手」兩個關鍵字查，找一篇 review 讀摘要和第一張圖就好。一篇就夠開始。", en: "Find one paper about that failure. Search PubMed with two keywords, problem plus handle, find a review, and read the abstract and figure 1. One paper is enough to start." },
-    { zh: "打開 iGEM 歷年成績，選一個和你的問題最接近的 village，把 2024 和 2025 高中組的 Top 10 點過一遍，記下三隊最接近的。", en: "Open the past iGEM results, pick the village closest to your problem, click through the 2024 and 2025 High School Top 10, and note the three closest teams." },
+    { zh: "打開 iGEM 歷年成績，選一個和你的問題最接近的 village，把 2025 和 2026 高中組的 Top 10 點過一遍，記下三隊最接近的。", en: "Open the past iGEM results, pick the village closest to your problem, click through the 2025 and 2026 High School Top 10, and note the three closest teams." },
     { zh: "寫下你要量什麼、用哪一台機器。說不出機器的名字，就去問，不要自己卡著。", en: "Write down what you will measure and on which machine. If you cannot name the machine, ask rather than sit stuck on it." },
     { zh: "先填 R01、R11、R12 這三格——不需要任何人幫忙也填得出來。剩下的留白，週六帶來問。第一天本來就不需要全部答得出來。", en: "Fill in R01, R11 and R12, the three rows you can do with nobody's help. Leave the rest blank and bring them on Saturday. You were never meant to have every answer on day one." }
   ],

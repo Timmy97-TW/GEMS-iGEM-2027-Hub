@@ -128,16 +128,8 @@ const DIR_IDEAS = {
           cite: "Ensley et al. 1983, Science 222:167–169 · Registry part BBa_K1131000",
           url: "https://registry.igem.org/parts/bba-k1131000"
         },
-        {
-          t: { zh: "6 · 砍到一個構築、一個量測", en: "6 · Cut to one construct and one measurement" },
-          d: { zh: "不做老鼠，不做益生菌，不做臨床。只做一件事：一株帶著 FMO 的 E. coli K-12，餵它 indole，或是和一株會做 indole 的菌共培養，量它每小時每單位菌量吃掉多少 indole。一個質體，一張曲線。", en: "No mice, no probiotic, no clinic. One thing only: an E. coli K-12 carrying FMO, fed indole or co-cultured with an indole-producing strain, measuring how much indole it removes per hour per unit of cell density. One plasmid, one curve." },
-          cite: "本隊自訂的收斂結果 · the narrowing, not a citation",
-          url: "https://registry.igem.org/parts/bba-k1131000"
-        }
       ],
-      end: { zh: "做一株會把 indole 變成靛藍的大腸桿菌，量它在不同 pH 和不同起始 indole 濃度下的清除速率——藍色用 A620，剩下的 indole 用 Kovac's 試劑。", en: "Build an E. coli that turns indole into indigo, and measure its indole clearance rate across pH and starting concentration: blue by A620, leftover indole by Kovac's reagent." },
-      why: { zh: "酵素是單一基因，Registry 裡已經有人放好了；indole 是便宜的試劑；讀數是肉眼看得到的藍色，再用分光光度計補上數字。三月可以看到第一管變藍，剩下五個月都在把曲線做準、做乾淨。而且就算清除速率難看，一條沒有人做過的特性曲線本身就是可以交的成果（R08）。誠實的部分要講清楚：這是模式系統，不是療法，而且 EPPIC 已經告訴我們，把毒素降下來不一定能讓病人變好。",
-             en: "The enzyme is a single gene and somebody has already put it in the Registry. Indole is a cheap reagent. The readout is a blue you can see, with a spectrophotometer to put numbers on it. The first tube turns blue in March, and the remaining five months go into making the curve accurate and clean. Even if the clearance rate is unimpressive, a characterisation curve nobody has run is itself a deliverable (R08). Say the honest part out loud: this is a model system, not a therapy, and EPPIC already showed that lowering the toxin may not make patients better." }
+      stop: { zh: "到這裡就停。最後一刀——要做出什麼、量什麼——是你的工作，不是這個範例的。這一頁故意不幫你砍完，因為那一刀砍下去，就是你的題目了。", en: "Stop here. The last cut — what to build and what to measure — is your work, not this example's. The page deliberately leaves it unmade, because that cut is your project." },
     },
     {
       t: { zh: "例二：「新聞說養殖的魚裡有抗生素，我覺得很可怕。」", en: "Example 2: \"The news said farmed fish are full of antibiotics, and it scared me.\"" },
@@ -176,16 +168,8 @@ const DIR_IDEAS = {
           cite: "Korpela et al. 1998, Analytical Chemistry 70:4457–4462",
           url: "https://doi.org/10.1021/ac980740e"
         },
-        {
-          t: { zh: "6 · 砍到一個構築、一個量測", en: "6 · Cut to one construct and one measurement" },
-          d: { zh: "不養魚，不下塭，不做執法工具。只做一件事：一個質體，TetR 加 pTet 驅動 GFP，放在實驗室的 E. coli K-12，然後在系統性改變的鎂離子濃度和 pH 下，各做一條四環黴素的劑量–反應曲線（GFP 除以 OD600）。", en: "No fish, no ponds, no enforcement tool. One thing only: a single plasmid, TetR plus pTet driving GFP, in lab E. coli K-12, and a tetracycline dose–response curve (GFP over OD600) at each of a systematic set of magnesium concentrations and pH values." },
-          cite: "本隊自訂的收斂結果 · the narrowing, not a citation",
-          url: "https://registry.igem.org/parts/bba-r0040"
-        }
       ],
-      end: { zh: "做一株遇到四環黴素會發綠光的大腸桿菌，然後量出它的靈敏度怎麼隨水的鎂離子濃度和 pH 改變，交出一張任何人都能拿去校正自己讀數的對照表。", en: "Build an E. coli that glows green in tetracycline, measure how its sensitivity shifts with magnesium and pH, and hand over a correction table anyone can use on their own readings." },
-      why: { zh: "零件全部是 Registry 裡最常見的東西，四環黴素是實驗室本來就有的試劑，讀數只需要一台酵素標定儀——或一顆藍光 LED、一片濾片和手機。三月可以看到第一盤發綠，四月就有第一條曲線，之後的時間全部拿去增加條件數和重複數。這種「把別人的 part 在沒人測過的條件下測準」的題目，正是 Best Measurement 在找的東西（R09）。要誠實的地方：這不會解決抗藥性，它只讓別人的量測變得可信。",
-             en: "Every piece is among the most common things in the Registry, tetracycline is a reagent the lab already has, and the readout needs only a plate reader, or a blue LED, a filter and a phone. The first plate glows in March, the first curve exists in April, and the rest of the time goes into more conditions and more replicates. Taking somebody else's part and characterising it properly in a condition nobody has tested is exactly what Best Measurement is looking for (R09). The honest part: this does not solve resistance, it only makes other people's measurements trustworthy." }
+      stop: { zh: "一樣停在這裡。前面五步是在問問題，第六步才是在定題目，那一步留給你。把這五個問題問完，你會發現能走的路不只一條。", en: "Stop here too. The first five steps ask questions; the sixth chooses a project, and that one is yours. Work through the five and you will find more than one road out of them." },
     }
   ],
 

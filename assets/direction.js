@@ -151,11 +151,14 @@
       ${L(t.bad) || L(t.good) ? `<div class="d-ba">${L(t.bad) ? `<p class="d-bad"><small>${tx("太弱", "Too weak")}</small>${esc(L(t.bad))}</p>` : ""}${L(t.good) ? `<p class="d-good"><small>${tx("改成這樣", "Fixed")}</small>${esc(L(t.good))}</p>` : ""}</div>` : ""}
       </div></li>`).join("")}</ol>`);
 
-  // ---------- own-problem route: two narrowings, in full ----------
-  const worked = () => !has(D.worked) ? "" : sec("worked", h2(tx("實際收斂一次", "Narrowing it down, twice"), tx("從一個在意的問題，到一個做得出來的東西", "From something you care about to something you can build"))
+  // ---------- own-problem route: the narrowing, stopped before the answer ----------
+  // These deliberately stop before "build this, measure that". Handing a student a finished project this early
+  // decides their topic for them; the point is the questions, so the last cut is left for them to make.
+  const worked = () => !has(D.worked) ? "" : sec("worked", h2(tx("看它怎麼一層一層問下去", "Watch the questions bite"), tx("兩個問題，各問五次", "Two problems, five questions each"))
     + arr(D.worked).map((w, wi) => `<article class="d-work">
       <h3><span>${tx("例", "Example")} ${wi + 1}</span>${esc(L(w.t))}</h3>
       <ol class="d-wsteps">${arr(w.steps).map((s, i) => `<li><b>${i + 1}</b><div><h4>${esc(L(s.t))}</h4>${L(s.d) ? `<p>${esc(L(s.d))}</p>` : ""}${cite(s.cite, s.url)}</div></li>`).join("")}</ol>
+      ${L(w.stop) ? `<p class="d-stop"><small>${tx("剩下的是你的", "The rest is yours")}</small>${esc(L(w.stop))}</p>` : ""}
       ${L(w.end) ? `<p class="d-end"><small>${tx("落腳在這裡", "Where it lands")}</small>${esc(L(w.end))}</p>` : ""}
       ${L(w.why) ? `<p class="d-wwhy">${esc(L(w.why))}</p>` : ""}</article>`).join(""));
 
@@ -189,6 +192,39 @@
     return sec("findings", h2(tx("這個方向的發現", "Findings on this direction"), real.length ? tx(`${real.length} 個`, `${real.length}`) : "") + body);
   }
 
+  // ---------- one team's whole season ----------
+  // The arc, not the result: a student can read what a year of this actually costs, including the round that
+  // returned nothing. The numbers and the closing caveat are the team's own, from their wiki.
+  function year() {
+    const Y = D.year; if (!Y || !has(Y.steps)) return "";
+    const who = [Y.team, Y.season].filter(Boolean).join(" ");
+    return sec("year", h2(tx("一支隊伍的一整年", "One team's whole year"), who)
+      + `<div class="d-year">
+        ${L(Y.t) ? `<h3>${esc(L(Y.t))}</h3>` : ""}
+        ${L(Y.why) ? `<p class="d-ywhy">${esc(L(Y.why))}</p>` : ""}
+        ${has(Y.results) ? `<div class="d-res">${arr(Y.results).map(r => `<div><b>${esc(r.n || "")}</b><span>${esc(L(r.t))}</span>${L(r.d) ? `<small>${esc(L(r.d))}</small>` : ""}</div>`).join("")}</div>` : ""}
+        <ol class="d-tl">${arr(Y.steps).map((s, i) => `<li><b>${i + 1}</b><div><h4>${esc(L(s.t))}</h4>${L(s.d) ? `<p>${esc(L(s.d))}</p>` : ""}${cite(s.cite, s.url)}</div></li>`).join("")}</ol>
+        ${L(Y.note) ? `<p class="d-ynote"><small>${tx("他們自己劃的界線", "The line they drew themselves")}</small>${esc(L(Y.note))}</p>` : ""}
+        ${url(Y.url) ? `<p class="d-more"><a href="${esc(url(Y.url))}"${EXT}>${esc(tx(`看 ${who} 的 wiki`, `${who}'s wiki`))} ↗</a></p>` : ""}
+      </div>`);
+  }
+
+  // ---------- the White List ----------
+  // Shared across the three directions (data/whitelist.js), because it bounds every topic equally. The dark
+  // panel carries the one fact that changes what this team may propose: a high-school team cannot file a Check-In.
+  function whitelist() {
+    const W = get(() => WHITELIST); if (!W || (!has(W.ok) && !has(W.no))) return "";
+    const col = (title, list, k) => !has(list) ? "" : `<div class="d-wl__c d-wl__c--${k}"><h4>${esc(title)}</h4>
+      <ul>${arr(list).map(x => `<li><b>${esc(L(x.t))}</b>${L(x.d) ? `<span>${esc(L(x.d))}</span>` : ""}</li>`).join("")}</ul></div>`;
+    return sec("whitelist", h2(L(W.t) || tx("White List", "The White List"), isDate(W.asof) ? tx(`查於 ${md(W.asof)}`, `Checked ${md(W.asof)}`) : "")
+      + `${L(W.d) ? `<p class="sub">${esc(L(W.d))}</p>` : ""}
+      ${L(W.hs) ? `<div class="d-hard"><small>${tx("對高中隊伍來說", "For a high-school team")}</small><p>${esc(L(W.hs))}</p></div>` : ""}
+      <div class="d-wl">${col(tx("可以直接用", "Free to use"), W.ok, "ok")}${col(tx("清單外：我們不能用", "Off the list: not for us"), W.no, "no")}</div>
+      ${has(W.never) ? `<p class="d-never"><small>${tx("連送審都不行", "Not even with a Check In")}</small>${arr(W.never).map(x => esc(L(x))).join(tx("、", " · "))}</p>` : ""}
+      ${L(W.end) ? `<p class="d-wend">${esc(L(W.end))}</p>` : ""}
+      <p class="d-more">${url(W.url) ? `<a href="${esc(url(W.url))}"${EXT}>${tx("完整 White List", "The full White List")} ↗</a>` : ""}${url(W.policy) ? ` <a href="${esc(url(W.policy))}"${EXT}>${tx("政策原文", "The policy")} ↗</a>` : ""}</p>`);
+  }
+
   const more = () => !has(D.more) ? "" : sec("more", h2(tx("再讀下去", "Read on"))
     + `<ul class="d-rows">${arr(D.more).map(m => `<li>${url(m.url) ? `<a href="${esc(url(m.url))}"${EXT}>` : "<span>"}
       <b>${esc(L(m.t))}</b>${L(m.d) ? `<p>${esc(L(m.d))}</p>` : ""}${url(m.url) ? "</a>" : "</span>"}</li>`).join("")}</ul>`);
@@ -199,8 +235,8 @@
 
   function render() {
     if (!D) { page.innerHTML = `<div class="wrap"><p class="warn">${tx("這個方向的資料還沒寫。", "This direction has no data yet.")}</p></div>`; return; }
-    page.innerHTML = hero() + points() + how() + systems() + test() + worked() + examples() + igem()
-      + us() + done() + traps() + open() + paper() + week() + rubric() + findings() + more() + foot();
+    page.innerHTML = hero() + points() + how() + systems() + test() + worked() + examples() + igem() + year()
+      + us() + whitelist() + done() + traps() + open() + paper() + week() + rubric() + findings() + more() + foot();
     const p = document.title.split(" · ");
     document.title = `${TITLE()} · ${p[p.length - 1]}`;
   }

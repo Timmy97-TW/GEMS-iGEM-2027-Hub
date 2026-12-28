@@ -157,3 +157,52 @@ html:lang(zh-Hant) #page .d-points h3 { font-size: 19px; line-height: 1.5; }
   #page .d-foot { margin-top: 44px; }
 }
 @media (prefers-reduced-motion: reduce) { #page .btn:active { transform: none; } }
+
+/* ---------- one team's whole year ---------- */
+#page .d-year { background: var(--card); border-radius: 28px; padding: 30px 32px 32px; }
+#page .d-year > h3 { font-size: 22px; line-height: 1.35; max-width: 48ch; }
+#page .d-ywhy { font-size: 16px; line-height: 1.65; color: var(--ink2); margin-top: 12px; max-width: 68ch; }
+#page .d-res { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 18px 24px; margin-top: 26px; padding-bottom: 26px; border-bottom: 1px solid rgba(0, 0, 0, .08); }
+#page .d-res b { display: block; font-size: 30px; font-weight: 700; letter-spacing: -.03em; line-height: 1.15; font-variant-numeric: tabular-nums; }
+#page .d-res span { display: block; font-size: 14px; color: var(--ink2); margin-top: 3px; }
+#page .d-res small { display: block; font-size: 12.5px; line-height: 1.5; color: var(--ink3); margin-top: 6px; }
+#page .d-tl { margin-top: 8px; }
+#page .d-tl > li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px; padding: 16px 0; border-top: 1px solid rgba(0, 0, 0, .08); }
+#page .d-tl > li:first-child { border-top: 0; }
+#page .d-tl b { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 50%; background: var(--navy); color: #fff; font-size: 14px; font-weight: 600; flex: none; font-variant-numeric: tabular-nums; }
+#page .d-tl h4 { font-size: 17px; line-height: 1.4; }
+#page .d-tl p { font-size: 14.5px; line-height: 1.65; color: var(--ink2); margin-top: 5px; max-width: 70ch; }
+#page .d-ynote { margin-top: 20px; padding: 16px 18px; border-radius: 16px; background: #fff; font-size: 15px; line-height: 1.6; }
+#page .d-ynote small { display: block; font-size: 12.5px; font-weight: 600; color: var(--ink3); margin-bottom: 4px; }
+
+/* ---------- the White List ---------- */
+/* The one dark panel on the page: a high-school team cannot file a Check In, so the list is a hard edge. */
+#page .d-hard { background: var(--navy); color: #fff; border-radius: 24px; padding: 24px 26px 26px; margin-top: 22px;
+  background-image: radial-gradient(90% 70% at 100% 0%, rgba(1, 103, 239, .42), transparent 62%); }
+#page .d-hard small { display: block; font-size: 12.5px; font-weight: 600; color: rgba(255, 255, 255, .6); margin-bottom: 8px; }
+#page .d-hard p { font-size: 17px; line-height: 1.68; max-width: 72ch; }
+#page .d-wl { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 8px 36px; margin-top: 30px; }
+#page .d-wl__c h4 { font-size: 14px; font-weight: 600; color: var(--ink3); padding-bottom: 10px; }
+#page .d-wl__c li { padding: 14px 0 14px 24px; border-top: 1px solid var(--line); position: relative; }
+#page .d-wl__c li::before { position: absolute; left: 0; top: 15px; font-size: 14px; }
+#page .d-wl__c--ok li::before { content: "✓"; color: var(--green); }
+#page .d-wl__c--no li::before { content: "✕"; color: var(--ink4); }
+#page .d-wl__c b { display: block; font-size: 15.5px; font-weight: 600; line-height: 1.45; }
+#page .d-wl__c span { display: block; font-size: 14px; line-height: 1.6; color: var(--ink2); margin-top: 4px; }
+#page .d-never { margin-top: 26px; padding: 16px 18px; border-radius: 16px; background: var(--card); font-size: 14.5px; line-height: 1.6; }
+#page .d-never small { display: block; font-size: 12.5px; font-weight: 600; color: var(--ink3); margin-bottom: 4px; }
+#page .d-wend { font-size: 15.5px; line-height: 1.68; color: var(--ink2); margin-top: 20px; max-width: 72ch; }
+#page .d-more a + a { margin-left: 18px; }
+
+@media (max-width: 760px) {
+  #page .d-year { padding: 22px 20px 24px; border-radius: 24px; }
+  #page .d-year > h3 { font-size: 20px; }
+  #page .d-res { grid-template-columns: 1fr 1fr; gap: 14px 16px; }
+  #page .d-res b { font-size: 26px; }
+  #page .d-hard { padding: 20px 20px 22px; border-radius: 22px; }
+  #page .d-hard p { font-size: 16px; }
+}
+
+/* The narrowing stops before the answer: this line says so, and is the last thing in the card. */
+#page .d-stop { margin-top: 18px; padding: 16px 18px; border-radius: 16px; background: #fff; font-size: 15.5px; line-height: 1.65; }
+#page .d-stop small { display: block; font-size: 12.5px; font-weight: 600; color: var(--ink3); margin-bottom: 4px; }

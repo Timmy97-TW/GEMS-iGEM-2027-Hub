@@ -264,6 +264,50 @@ const DIR_DENOVO = {
       en: "There is not enough data on how the human immune system reacts to designed proteins. The review says early data suggest relatively low responses, perhaps because the designs are stable and soluble, but T cell epitopes still need minimising and rigorous evaluation." }
   ],
 
+  // One high-school team's whole season, as a model of what the year actually looks like. Taken from Lambert-GA's
+  // own 2026 wiki (Description, Software and Results pages), read on 2026-12-28. Every number below is theirs.
+  // It is here because the question a student cannot answer from a review is "what would a year of this feel like" —
+  // and because their first round returned nothing, which is the part a published paper never shows.
+  year: {
+    team: "Lambert-GA", season: 2026,
+    url: "https://2026.igem.wiki/lambert-ga/description/",
+    t: { zh: "一支高中隊伍的一整年：用設計出來的小蛋白去擋蜜蜂的病毒",
+         en: "One high-school team's year: designed miniproteins against a honeybee virus" },
+    why: { zh: "他們拿了 2026 年高中組 Grand Prize。值得看的不是獎，是順序：他們先有養蜂人的損失，之後才選上 de novo 設計。技術是工具，不是題目。而且他們第一輪完全失敗，這段論文不會寫給你看。",
+           en: "They took the 2026 High School Grand Prize. The prize is not the point; the order is. They started with beekeepers' losses and chose de novo design afterwards — the technique was a tool, not the topic. And their first round returned nothing, which is the part a paper never shows you." },
+    steps: [
+      { t: { zh: "從損失開始，不是從技術開始", en: "Start from the losses, not the technique" },
+        d: { zh: "美國一份養蜂調查裡，受訪者在 2024/4 到 2025/4 之間失去 55.6% 的蜂群；他們所在的喬治亞州，大型養蜂場在 2025/10 到 2026/6 之間總共損失約 88,000 群，每一季掉 17–20%。",
+             en: "In a US beekeeping survey, participants lost 55.6% of their managed colonies between April 2024 and April 2025. In their own state of Georgia, large operations lost about 88,000 colonies between October 2025 and June 2026, 17–20% a quarter." } },
+      { t: { zh: "問現有的做法為什麼不夠", en: "Ask why today's answers fall short" },
+        d: { zh: "殺蟎劑有抗藥性、會在蜂蠟留殘留；有機酸在高溫會傷幼蟲、而且穿不過封蓋；機械方法通常要搭配其他手段。2025 年剛上市的 RNAi 藥只針對蟎的一個基因，不管病毒，而且需要未封蓋的幼蟲。",
+             en: "Synthetic miticides meet resistance and leave residues in wax; organic acids can harm brood when it is hot and do not penetrate capped cells; mechanical methods usually need combining with something else. The RNAi product registered in 2025 targets one mite gene, not the virus, and needs open brood." } },
+      { t: { zh: "從一篇論文找到可以下手的標的", en: "Find a handle in one paper" },
+        d: { zh: "有研究顯示，對病毒外殼蛋白 VP1 和 VP3 的抗體可以讓受感染蜜蜂體內的病毒量降到八分之一。他們寫信問了兩位研究這隻病毒的教授，把標的縮到 VP3 那個露在外面的 P-domain。",
+             en: "A study showed antibodies against the capsid proteins VP1 and VP3 cut viral loads eightfold in infected bees. They wrote to two professors who work on the virus, and narrowed the target to the exposed P-domain of VP3." } },
+      { t: { zh: "被專家勸退之後才選定分子", en: "Pick the molecule only after being talked out of one" },
+        d: { zh: "他們本來想做 nanobody。UCSF 的一位教授告訴他們，就算用電腦設計，實驗室「還是要做幾百到幾千個候選的庫」。他們因此改做 minibinder——設計工具比較成熟，也更耐熱。",
+             en: "They first considered nanobodies. A professor at UCSF told them that even with computational design his lab still makes libraries of hundreds or thousands of candidates. So they switched to minibinders, which had better design tools and more heat stability." } },
+      { t: { zh: "第一輪：15 個設計，零個結合", en: "Round one: 15 designs, nothing bound" },
+        d: { zh: "他們找出目標表面上的熱點、做了 15 個候選，第一次實驗沒有任何一個確認結合。這一步沒有任何捷徑可以跳過。",
+             en: "They picked hotspots on the target surface, made 15 candidates, and the first experimental round produced no confirmed binding. There is no way to skip this step." } },
+      { t: { zh: "改電腦那一步，順手做出一個工具", en: "Fix the computer step, and build a tool doing it" },
+        d: { zh: "一位做蛋白結構預測模型的工程師給了意見，他們修正目標結構、把設計導向比較好接近的熱點。為了挑熱點，他們寫了一個叫 PRINCE 的軟體，分析了 15 個標的上 1,307 個做過實驗的 minibinder 設計。",
+             en: "An engineer who works on protein-structure models gave them feedback; they refined the target structure and aimed at more reachable hotspots. To choose those hotspots they wrote a tool called PRINCE, built on 1,307 experimentally tested minibinder designs across 15 targets." } },
+      { t: { zh: "第二輪：20 個設計，一個成了", en: "Round two: 20 designs, one worked" },
+        d: { zh: "第二輪測了 20 個，其中一個確認結合 VP3。前後總共 35 個候選。他們說，就他們所知這是第一個被證實結合 DWV VP3 的 minibinder。",
+             en: "The second round tested 20, and one bound VP3. Thirty-five candidates in all. They say that, to their knowledge, it is the first reported minibinder with confirmed binding to DWV's VP3." } }
+    ],
+    results: [
+      { n: "35 → 1", t: { zh: "測過的候選，最後一個結合", en: "candidates tested, one binder" } },
+      { n: "< $400", t: { zh: "整年的運算花費", en: "spent on computation all year" }, d: { zh: "他們自己拿來對照的是：某份研究每個標的編列 $10,000 的 GPU 預算。", en: "Their own comparison: a recent study budgeted $10,000 of GPU time per single-target campaign." } },
+      { n: "603.6 nM", t: { zh: "最佳候選的親和力", en: "affinity of the lead candidate" }, d: { zh: "外部實驗室用 BLI 測的，兩次重複，95% 信賴區間 497.1–733.3 nM。", en: "Measured by BLI at an outside lab across two replicates, 95% CI 497.1–733.3 nM." } },
+      { n: "1,307", t: { zh: "餵給他們自製工具的設計數", en: "designs behind the tool they wrote" } }
+    ],
+    note: { zh: "他們自己把界線寫得很清楚：這些實驗證明的是「結合到實驗室裡那個 VP3 蛋白」，不是「在蜜蜂身上有保護效果」——後者他們沒有做。wiki 凍結後他們又補做了一組陰性對照，才敢說這個結合是有專一性的。你的提案也要這樣寫：做到哪裡就寫到哪裡。",
+            en: "They drew the line themselves: the experiments show binding to the VP3 construct in the lab, not protection in a bee — which they did not test. After the wiki freeze they went back and added a negative control before claiming the binding was specific. Write your proposal the same way: claim exactly as far as you got." }
+  },
+
   more: [
     { t: { zh: "Kim et al. 2026：鋅水解酵素的設計（全文免費）", en: "Kim et al. 2026, metallohydrolase design (free full text)" },
       url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC12727532/",

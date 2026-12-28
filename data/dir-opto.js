@@ -210,7 +210,7 @@ const DIR_OPTO = {
     { team: "ASU", year: 2024,
       t: { zh: "自製 Arduino 生物反應器加 UirS/UirR 紫外光開關。硬體做出來了，最終成本約 124 美元（寫在他們的 hardware 頁）。但光控制的結果很勉強：最後一輪的兩小時單點量測，綠光和紫外光之間只差 13% 的表現量；另一組 16 小時的時間序列裡，綠光的效果 1.5 小時後就消失。想做硬體的人務必連 engineering 頁一起讀——誠實的失敗紀錄比成功的故事有用。",
            en: "A home-built Arduino turbidostat plus the UirS/UirR UV-violet switch; their hardware page gives the final cost as about $124. The hardware got built; the light control barely worked. A two-hour single-timepoint measurement in their last cycle showed only a 13% change in expression between green and UV, and in a separate 16-hour time course the green effect was gone after 1.5 hours. If you want to build hardware, read their engineering page too — an honest failure record is worth more than a success story." },
-      url: "https://2024.igem.wiki/asu/hardware" },
+      url: "https://2024.igem.wiki/asu/engineering" },
 
     { team: "UTokyo", year: 2022,
       t: { zh: "「Optopass」：用光的顏色順序當酵母菌的密碼，順序錯了就啟動自殺開關。結果是混的，而且他們寫得很清楚——基因體整合的 EL222 菌株在 420 µW/cm² 藍光下三小時後表現量約為黑暗的 3 倍，這部分成功了；但光誘導的重組在沒照光的情況下就已經發生，自殺開關他們自己寫「沒有成功」。他們的 results 頁是很好的示範：該說沒成功的時候就說沒成功。",

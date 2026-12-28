@@ -336,7 +336,7 @@ const DIR_DENOVO = {
 
     { t: { zh: "Lauko et al. 2025：絲胺酸水解酵素（全文免費）", en: "Lauko et al. 2025, serine hydrolases (free full text)" },
       url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC12288761/",
-      d: { zh: "酵素設計的姊妹篇，講的是多步驟反應怎麼設計。和 Kim 2026 對照著讀，可以看出「篩選活性中心的穩定度」這個想法是怎麼被反覆驗證的。",
-           en: "The companion enzyme paper, on designing multistep reactions. Read alongside Kim et al. 2026 to see how the idea of filtering on active-site stability was tested twice over." } }
+      d: { zh: "酵素設計的姊妹篇，講的是多步驟反應怎麼設計。和 Kim 2026 對照著讀，可以看出「篩選活性中心的穩定度」這個想法是怎麼被反覆驗證的。注意：這個免費版是作者手稿，不是期刊正式版，裡面的催化效率寫 4.3 × 10³；正式版（上面重點那一條引用的）是 2.2 × 10⁵。以正式版為準。",
+           en: "The companion enzyme paper, on designing multistep reactions. Read alongside Kim et al. 2026 to see how the idea of filtering on active-site stability was tested twice over. Note: this free copy is the author manuscript, not the journal's version, and gives the catalytic efficiency as 4.3 × 10³; the published version cited in the key points above gives 2.2 × 10⁵. Go by the published one." } }
   ]
 };

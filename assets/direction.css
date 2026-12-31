@@ -40,10 +40,7 @@ html:lang(zh-Hant) #page .d-points h3 { font-size: 19px; line-height: 1.5; }
 #page a.d-cite:hover { color: var(--blue); text-decoration: underline; text-underline-offset: 3px; }
 
 /* ---------- how it works ---------- */
-#page .d-fig { background: var(--card); border-radius: 26px; padding: 26px 24px 20px; margin-bottom: 24px; }
-#page .d-fig img, #page .d-fig svg { display: block; width: 100%; height: auto; }
 #page .d-fig__s { overflow-x: auto; -webkit-overflow-scrolling: touch; }
-#page .d-fig figcaption { font-size: 13.5px; color: var(--ink3); margin-top: 16px; line-height: 1.55; }
 #page .d-steps, #page .d-week { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 0 32px; }
 #page .d-steps > li { padding: 18px 0; border-top: 1px solid var(--line); }
 #page .d-steps b, #page .d-test b, #page .d-read b, #page .d-wsteps b {
@@ -154,7 +151,6 @@ html:lang(zh-Hant) #page .d-points h3 { font-size: 19px; line-height: 1.5; }
   #page .d-grid { grid-template-columns: 1fr; }
   #page .d-card, #page .d-paper, #page .d-work { padding: 20px 20px 18px; border-radius: 24px; }
   #page .d-paper h3, #page .d-work h3 { font-size: 20px; }
-  #page .d-fig { padding: 18px 12px 14px; border-radius: 22px; }
   /* Below this width the labels would shrink past reading size, so the figure scrolls instead. */
   #page .d-fig__s { margin: 0 -4px; padding-bottom: 6px; }
   #page .d-fig__s svg { min-width: 900px; }
@@ -221,3 +217,22 @@ html:lang(zh-Hant) #page .d-points h3 { font-size: 19px; line-height: 1.5; }
 /* The swipe hint only appears where the figure actually scrolls. */
 .d-fig__swipe { display: none; }
 @media (max-width: 760px) { .d-fig__swipe { display: block; font-size: 12.5px; color: var(--ink3); margin-top: 10px; } }
+
+/* ---------- figures ---------- */
+/* No card: the figure sits on the page, with its caption under a hairline. The caption is the title and the
+   explanation, as text, so it can be selected, searched and read aloud -- the picture carries only marks. */
+#page .d-fig { margin: 30px 0 34px; }
+#page .d-fig svg { display: block; width: 100%; height: auto; }
+#page .d-fig__s { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+#page .d-fig__cap { font-size: 13.5px; line-height: 1.6; color: var(--ink2); margin: 14px 0 0; padding-top: 14px; border-top: 1px solid var(--line); }
+#page .d-fig__cap b { color: var(--ink); font-weight: 650; }
+/* The swipe hint only appears where the figure actually scrolls. */
+#page .d-fig__swipe { display: none; }
+@media (max-width: 760px) {
+  #page .d-fig { margin: 22px 0 26px; }
+  /* Below this width the labels would shrink past reading size, so the figure scrolls instead. */
+  #page .d-fig__s { margin: 0 -4px; padding-bottom: 6px; }
+  #page .d-fig__s svg { min-width: 900px; }
+  #page .d-fig__swipe { display: block; font-size: 12.5px; color: var(--ink3); margin: 8px 0 0; }
+  #page .d-fig__cap { font-size: 13px; margin-top: 10px; padding-top: 12px; }
+}

@@ -17,7 +17,7 @@
 
   // The System site sits on the same origin and uses the same key, so the choice carries across both.
   // ?lang=en (or zh) opens a page in that language without changing the saved choice.
-  let lang = (/^(en|zh)$/.test(QS.get("lang") || "") ? QS.get("lang") : store.get("lang")) === "en" ? "en" : "zh";
+  let lang = (/^(en|zh)$/.test(QS.get("lang") || "") ? QS.get("lang") : store.get("lang")) === "zh" ? "zh" : "en";
   const L = o => (o && typeof o === "object" ? o[lang] || o.zh || o.en : o) || "";
   const tx = (zh, en) => (lang === "zh" ? zh : en);
   const both = o => (o && typeof o === "object" ? `${o.zh || ""} ${o.en || ""}` : o || "");
@@ -736,10 +736,16 @@
   // Figures come from assets/fig.js, drawn in S.lang. A name that is not a figure draws nothing, so every
   // figure on these pages is an addition to prose that already stands on its own.
   const FIGLIB = () => (typeof HubFig === "object" && HubFig ? HubFig : null);
+  let HFIGN = 0;
   function hfig(name, data) {
-    const F = FIGLIB(); if (!F || !name || !F.has(name)) return "";
-    const svg = F.svg(name, S.lang, data); if (!svg) return "";
-    return `<figure class="hfig"><div class="hfig__s">${svg}</div><figcaption class="hfig__swipe">${tx("← 左右滑動看完整張圖", "Swipe sideways for the whole figure")}</figcaption></figure>`;
+    const F = FIGLIB(); if (!F || !name || !F.has(name) || !F.figure) return "";
+    const f = F.figure(name, lang, data); if (!f || !f.svg) return "";
+    HFIGN += 1;
+    return `<figure class="hfig">
+      <div class="hfig__s">${f.svg}</div>
+      <p class="hfig__swipe">${tx("← 左右滑動看完整張圖", "Swipe sideways for the whole figure")}</p>
+      <figcaption class="hfig__cap"><b>${tx("圖", "Fig.")} ${HFIGN} |</b> ${esc(f.title)}${/[.。！？!?]$/.test(f.title) ? "" : tx("。", ".")}${f.caption ? `${tx("", " ")}${esc(f.caption)}` : ""}</figcaption>
+    </figure>`;
   }
   const hglyph = (kind, c) => { const F = FIGLIB(); return F && F.glyph ? F.glyph(kind, c) : ""; };
 
@@ -759,7 +765,7 @@
       <h1 class="h1">${tx("你做的事，怎麼被記下來", "How what you do gets recorded")}</h1>
       <p class="lede">${tx("iGEM 要每一隊在 wiki 凍結前交一份 Attributions：誰做了什麼、哪裡有人幫忙。十月才回想，只會剩下模糊的功勞，對做最多的人最不公平。所以我們每週記。",
         "Before the wiki freezes, iGEM asks every team for an Attributions page: who did what, and where they had help. Reconstructing it in October leaves everyone with the same vague credit, which is least fair to whoever did the most. So we record it weekly.")}</p></div>
-      ${hfig("attr-loop")}
+      ${hfig("findings")}
       <ul class="cred">${where.map(w => `<li><h3>${esc(w.t)}</h3><p>${esc(w.d)}</p>${w.n ? `<p class="cred__n">${esc(w.n)}</p>` : ""}${w.go ? `<p class="cred__go">${w.go}</p>` : ""}</li>`).join("")}</ul>
       <p class="note">${tx("這一頁不放成績、評語，也不放誰沒交。只有做了什麼。", "This page holds no grades, no reviews and no list of who has not handed in. Only what was done.")}${weeks ? "" : ` ${tx("下面的看板會在第一次週更之後出現。", "The board below fills in after the first weekly update.")}`}</p>`, "sec--first");
   };
@@ -928,6 +934,7 @@
   }
   function render() {
     safe(shell, "shell");
+    HFIGN = 0;
     $("#main").innerHTML = problems() + (P[PAGE] || P.home).map((f, i) => safe(f, `${PAGE}#${i + 1}`)).join("");
     const pre = $("#pre"); if (pre) { pre.innerHTML = PAGE === "credits" ? safe(creditsLede, "credits#lede") : ""; carry(pre); }
     carry($("#nav")); carry($("#main")); carry($("#foot"));

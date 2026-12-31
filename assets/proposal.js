@@ -74,7 +74,7 @@
 
   // ---------- language and small helpers ----------
   const saved = get(() => localStorage.getItem("lang"));
-  let lang = (/^(en|zh)$/.test(QS.get("lang") || "") ? QS.get("lang") : saved) === "en" ? "en" : "zh";
+  let lang = (/^(en|zh)$/.test(QS.get("lang") || "") ? QS.get("lang") : saved) === "zh" ? "zh" : "en";
   const tx = (zh, en) => (lang === "zh" ? zh : en);
   const L = o => (o && typeof o === "object" ? o[lang] || o.zh || o.en : o) || "";
   const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -114,11 +114,17 @@
 
   // Figures come from assets/fig.js, drawn in the reader's language. A name that is not a figure draws
   // nothing, so the prose and the rows around it are always the page's real content.
+  let PFIGN = 0;
   function pfigData(name, data) {
     const F = (typeof HubFig === "object" && HubFig) ? HubFig : null;
-    if (!F || !name || !F.has(name)) return "";
-    const svg = F.svg(name, lang, data); if (!svg) return "";
-    return `<figure class="pp-fig"><div class="pp-fig__s">${svg}</div><figcaption class="pp-fig__swipe">${tx("← 左右滑動看完整張圖", "Swipe sideways for the whole figure")}</figcaption></figure>`;
+    if (!F || !name || !F.has(name) || !F.figure) return "";
+    const f = F.figure(name, lang, data); if (!f || !f.svg) return "";
+    PFIGN += 1;
+    return `<figure class="pp-fig">
+      <div class="pp-fig__s">${f.svg}</div>
+      <p class="pp-fig__swipe">${tx("← 左右滑動看完整張圖", "Swipe sideways for the whole figure")}</p>
+      <figcaption class="pp-fig__cap"><b>${tx("圖", "Fig.")} ${PFIGN} |</b> ${esc(f.title)}${/[.。！？!?]$/.test(f.title) ? "" : tx("。", ".")}${f.caption ? `${tx("", " ")}${esc(f.caption)}` : ""}</figcaption>
+    </figure>`;
   }
   const pfig = name => pfigData(name, undefined);
 
@@ -172,7 +178,7 @@
   const staffNote = list => { let on = false; try { on = localStorage.getItem("gems27.staff") === "1"; } catch (e) {}
     const w = [...root.querySelectorAll(".wrap")].pop(); if (!on || !w || !list.length) return;
     w.insertAdjacentHTML("beforeend", `<details class="staff-note" id="problems"><summary>${tx(`${list.length} 筆資料有問題`, `${list.length} data problem${list.length === 1 ? "" : "s"}`)}</summary><ul>${list.map(p => `<li><b>${esc([p.id, p.field].filter(Boolean).join(" · "))}</b>${esc(L(p.why))}</li>`).join("")}</ul></details>`); };
-  const draw = () => { try { root.innerHTML = page(data(), today()); }
+  const draw = () => { try { PFIGN = 0; root.innerHTML = page(data(), today()); }
     catch (e) { root.innerHTML = `<div class="wrap"><div class="pp-hero"><h1 class="h1">${tx("題目提案", "Topic proposal")}</h1><p class="lede">${tx("資料讀不到。", "The data could not be read.")}</p></div></div>`; } };
   const render = () => { draw(); staffNote(get(() => data().problems) || []); };
   document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-lang]"); if (b && (b.dataset.lang === "zh" || b.dataset.lang === "en")) { lang = b.dataset.lang; render(); mark(); } });

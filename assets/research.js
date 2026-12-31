@@ -116,7 +116,7 @@
   if (!page || document.body.dataset.page !== "research") return;
 
   const QS = new URLSearchParams(location.search);
-  const readLang = () => { const q = QS.get("lang"); if (q === "en" || q === "zh") return q; try { return localStorage.getItem("lang") === "en" ? "en" : "zh"; } catch (e) { return "zh"; } };
+  const readLang = () => { const q = QS.get("lang"); if (q === "en" || q === "zh") return q; try { return localStorage.getItem("lang") === "zh" ? "zh" : "en"; } catch (e) { return "en"; } };
   const S = { lang: readLang(), deck: QS.get("deck") || "*", kind: "*", who: QS.get("who") || "", q: "", n: 24, open: "" };
   const tx = (zh, en) => (S.lang === "zh" ? zh : en);
   const L = o => (o && typeof o === "object" ? o[S.lang] || o.zh || o.en || "" : o || "");
@@ -165,10 +165,16 @@
   // Read by name, not off window: a top-level const is a lexical binding and never a property of window.
   // Figures come from assets/fig.js and are drawn in S.lang. A missing library draws nothing.
   const FIG = () => (typeof HubFig === "object" && HubFig ? HubFig : null);
+  let FIGN = 0;
   function fig(name, data) {
-    const F = FIG(); if (!F || !F.has(name)) return "";
-    const svg = F.svg(name, S.lang, data); if (!svg) return "";
-    return `<figure class="f-fig"><div class="f-fig__s">${svg}</div><figcaption class="f-fig__swipe">${tx("← 左右滑動看完整張圖", "Swipe sideways for the whole figure")}</figcaption></figure>`;
+    const F = FIG(); if (!F || !F.has(name) || !F.figure) return "";
+    const f = F.figure(name, S.lang, data); if (!f || !f.svg) return "";
+    FIGN += 1;
+    return `<figure class="f-fig">
+      <div class="f-fig__s">${f.svg}</div>
+      <p class="f-fig__swipe">${tx("← 左右滑動看完整張圖", "Swipe sideways for the whole figure")}</p>
+      <figcaption class="f-fig__cap"><b>${tx("圖", "Fig.")} ${FIGN} |</b> ${esc(f.title)}${/[.。！？!?]$/.test(f.title) ? "" : tx("。", ".")}${f.caption ? `${tx("", " ")}${esc(f.caption)}` : ""}</figcaption>
+    </figure>`;
   }
   const glyph = (kind, c) => { const F = FIG(); return F && F.glyph ? F.glyph(kind, c) : ""; };
 
@@ -198,9 +204,8 @@
     return `<section class="sec" id="how"><div class="wrap">
       <h2 class="h2">${tx("怎麼加一張", "How to add one")}</h2>
       <p class="sub">${tx("「我讀了一篇論文」不算。要講出你想通了什麼，以及我們現在可以做什麼。", "“I read a paper” is not enough. Say what you figured out and what the team can do now.")}</p>
-      ${fig("attr-loop")}
       <ol class="f-steps">${steps.map(([t, d], i) => `<li><b>${i + 1}</b><h3>${esc(t)}</h3><p>${esc(d)}</p></li>`).join("")}</ol>
-      ${fig("finding-kinds", { kinds: D.kinds.map(k => ({ t: L(k.t), d: L(k.d) })) })}
+      ${fig("findings", { kinds: D.kinds.map(k => ({ t: L(k.t), d: L(k.d) })) })}
       </div></section>`;
   }
 
@@ -262,6 +267,7 @@
 
   function render() {
     const sm = summary(TODAY);
+    FIGN = 0;
     page.innerHTML = hero(sm) + decks(sm) + (sm.total ? "" : how(sm)) + questions() + wall(sm) + people(sm) + (sm.total ? how(sm) : "");
   }
   page.addEventListener("click", e => {

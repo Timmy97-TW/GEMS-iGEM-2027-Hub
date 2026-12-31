@@ -104,7 +104,7 @@
   if (!ON_PAGE) return;
 
   // ---------- language: the hub's saved choice ----------
-  const readLang = () => { const q = QS.get("lang"); if (q === "en" || q === "zh") return q; try { return localStorage.getItem("lang") === "en" ? "en" : "zh"; } catch (e) { return "zh"; } };
+  const readLang = () => { const q = QS.get("lang"); if (q === "en" || q === "zh") return q; try { return localStorage.getItem("lang") === "zh" ? "zh" : "en"; } catch (e) { return "en"; } };
   let lang = readLang();
   const tx = (zh, en) => (lang === "zh" ? zh : en);
   const L = o => (o && typeof o === "object" ? o[lang] || o.zh || o.en || "" : typeof o === "string" ? o : "");

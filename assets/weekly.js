@@ -158,7 +158,7 @@
   const TODAY = isDay(now) ? now : DEMO ? "2027-02-22" : todayISO();
 
   // ---------- language: the hub's saved choice ----------
-  const readLang = () => { const q = QS.get("lang"); if (q === "en" || q === "zh") return q; try { return localStorage.getItem("lang") === "en" ? "en" : "zh"; } catch (e) { return "zh"; } };
+  const readLang = () => { const q = QS.get("lang"); if (q === "en" || q === "zh") return q; try { return localStorage.getItem("lang") === "zh" ? "zh" : "en"; } catch (e) { return "en"; } };
   const S = { lang: readLang(), view: "all", open: new Set() };
   const tx = (zh, en) => (S.lang === "zh" ? zh : en);
   const L = o => (o && typeof o === "object" ? o[S.lang] || o.zh || o.en || "" : o || "");

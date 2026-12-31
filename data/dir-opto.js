@@ -12,7 +12,7 @@
 
 const DIR_OPTO = {
   // Which figure sits in which section. The figures are drawn by assets/fig.js, in the reader's language.
-  figures: { how: "opto-how", points: "opto-depth", systems: "opto-spectrum" },
+  figures: { how: "opto" },
   id: "opto",
   t: { zh: "光遺傳學", en: "Optogenetics" },
 
@@ -133,7 +133,7 @@ const DIR_OPTO = {
   },
 
   systems: [
-    { name: "CcaSR",
+    { name: "CcaSR", on: 520, off: 660,
       light: { zh: "綠光開 520 nm，紅光關 660 nm", en: "Green on at 520 nm, red off at 660 nm" },
       does: { zh: "大腸桿菌裡最常用的細菌光開關。綠光讓激酶 CcaS 去磷酸化 CcaR，CcaR 打開 PcpcG2 啟動子。優點是「關」是主動的——照紅光就關，不必等暗下來。對數期版本 310 倍，穩定期專用版本 80 倍。另有枯草桿菌（B. subtilis）版本。",
               en: "The most used bacterial light switch in E. coli. Green light lets the kinase CcaS phosphorylate CcaR, which opens the PcpcG2 promoter. Its strength is that OFF is active: shine red and it closes, no waiting for darkness. 310-fold in the exponential-phase version, 80-fold in the stationary-phase one. A Bacillus subtilis version also exists." },
@@ -142,7 +142,7 @@ const DIR_OPTO = {
                en: "You must build the chromophore yourself (ho1-pcyA). That cassette can be deleted outright by terminator recombination, and the two CcaSR v3.0 plasmids drop the strain's OD600 from 2.90 to 1.23. The metabolic burden is real." },
       cite: "Lazar et al. 2025, Nat. Commun.", url: "https://doi.org/10.1038/s41467-025-67829-8" },
 
-    { name: "pDawn / pDusk (YF1-FixJ)",
+    { name: "pDawn / pDusk (YF1-FixJ)", on: 450, off: null,
       light: { zh: "藍光", en: "Blue light" },
       does: { zh: "單一質體，培養基什麼都不用加——這是入門門檻最低的光系統。pDusk 是亮的時候關；pDawn 多接一層 cI 抑制子把反應反過來，變成亮的時候開，最高 460 倍。空間控制可以做到 20 微米尺度。",
               en: "One plasmid, nothing added to the medium — the lowest barrier to entry of any light system. pDusk switches off in light; pDawn adds a cI repressor layer to invert that, switching on in light, with up to 460-fold induction. Spatial control works down to the 20 µm scale." },
@@ -151,7 +151,7 @@ const DIR_OPTO = {
                en: "OFF means darkness only; there is no active off-wavelength, so it reverts more slowly. And blue penetrates worst of all, which is a hard limit for anything inside tissue or in a large volume." },
       cite: "Ohlendorf et al. 2012, J. Mol. Biol.", url: "https://doi.org/10.1016/j.jmb.2012.01.001" },
 
-    { name: "EL222",
+    { name: "EL222", on: 450, off: null,
       light: { zh: "藍光", en: "Blue light" },
       does: { zh: "單組分系統：一個蛋白同時負責感光和結合 DNA，所以不用煩惱兩個蛋白的比例。動態範圍超過 100 倍，開啟不到 10 秒、關閉不到 50 秒，而且對光強度的反應幾乎是線性的。已在哺乳類細胞株和完整的斑馬魚胚胎裡做過。",
               en: "A one-component system: a single protein both senses light and binds DNA, so there is no two-protein ratio to tune. Over 100-fold dynamic range, on in under 10 seconds, off in under 50, with a near-linear response to light level. Demonstrated in several mammalian cell lines and in intact zebrafish embryos." },
@@ -160,7 +160,7 @@ const DIR_OPTO = {
                en: "Fast, but the reason yeast metabolic engineers built inverter circuits on top of it (produce in the dark) was precisely the worry that light will not reach a dense culture. One component does not mean no constraints." },
       cite: "Motta-Mena et al. 2014, Nat. Chem. Biol.", url: "https://doi.org/10.1038/nchembio.1430" },
 
-    { name: "BphS / BphO + EB1",
+    { name: "BphS / BphO + EB1", on: 740, off: 450,
       light: { zh: "近紅外光合成，藍光分解", en: "Near-infrared to make it, blue to destroy it" },
       does: { zh: "這一套不是控制基因，是控制第二信使 c-di-GMP 的濃度——而 c-di-GMP 決定細菌要游泳還是要黏下來形成生物膜。近紅外光的 BphS 合成它，藍光的 EB1 分解它（活性上調超過 30 倍）。兩個湊成一組雙色開關，可以把生物膜打開又關掉。",
               en: "This one does not control a gene — it controls the concentration of the second messenger c-di-GMP, which decides whether bacteria swim or settle into a biofilm. BphS makes it under near-infrared; EB1 destroys it under blue (more than 30-fold upregulated). Together they form a two-colour pair that switches biofilms on and off." },
@@ -169,7 +169,7 @@ const DIR_OPTO = {
                en: "EB1's light activation depends on oxygen levels, and after the light goes out it returns to its inactive ground state with a half-life of about 6 minutes. Deep penetration is the selling point; the toolbox is far smaller than for blue." },
       cite: "Ryu et al. 2017, J. Bacteriol.", url: "https://doi.org/10.1128/JB.00014-17" },
 
-    { name: "UirS-UirR",
+    { name: "UirS-UirR", on: 400, off: 530,
       light: { zh: "紫外—紫光開，綠光關", en: "UV-violet on, green off" },
       does: { zh: "目前唯一只被紫外—紫光啟動的轉錄調控工具，也是所有可逆光開關裡波長最短的。輸出在改變光照後幾分鐘內就跟著變，所以可以用來「畫」出指定的表現量曲線。在大腸桿菌裡做的。",
               en: "The only transcriptional tool activated exclusively by UV-violet light, and the most blue-shifted photoreversible switch there is. Its output changes within minutes of a change in light, which makes it usable for programming a demanding expression curve. Built in E. coli." },

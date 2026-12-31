@@ -11,7 +11,7 @@
 // Written 2026-12-28.
 const DIR_IDEAS = {
   // Which figure sits in which section. The figures are drawn by assets/fig.js, in the reader's language.
-  figures: { how: "ideas-how", rubric: "rubric13" },
+  figures: { how: "ideas", rubric: "rubric13" },
   id: "ideas",
   t: { zh: "問題與自己的想法", en: "Problems and your own ideas" },
 

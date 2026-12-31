@@ -13,7 +13,7 @@
   const QS = new URLSearchParams(location.search);
 
   // ---------- language: the hub's saved choice; ?lang= opens a page in one language without saving it ----------
-  const readLang = () => { const q = QS.get("lang"); if (q === "en" || q === "zh") return q; try { return localStorage.getItem("lang") === "en" ? "en" : "zh"; } catch (e) { return "zh"; } };
+  const readLang = () => { const q = QS.get("lang"); if (q === "en" || q === "zh") return q; try { return localStorage.getItem("lang") === "zh" ? "zh" : "en"; } catch (e) { return "en"; } };
   const TABS = ["home", "map", "areas", "value", "people", "roles", "week"];
   const S = { lang: readLang(), tab: TABS.includes(QS.get("tab")) ? QS.get("tab") : "home", vt: "all", grp: "all", range: "8", wk: -1, drawer: null, find: "" };
   // ?who=P012, ?task=T0007 or ?area=promo opens that page directly, so a parent can save a link to their child.

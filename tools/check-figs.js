@@ -22,8 +22,45 @@ function readConst(file, name) {
 
 const errs = [], warns = [];
 
-// 1. every figure builds, in both languages
+// 1. every figure builds, in both languages, on its own sample data
 FIG.validate().forEach(e => errs.push(e));
+
+// 1b. and again on the REAL data the pages hand it. A label that fits the sample can still overflow once
+// the actual rows are longer, and that is exactly the bug a reader sees first.
+function live(name, lang, data) {
+  let f;
+  try { f = FIG.figure(name, lang, data); } catch (e) { errs.push(`${name} (${lang}, real data) threw: ${e.message}`); return; }
+  if (!f) { errs.push(`${name} (${lang}, real data) built nothing`); return; }
+  (f.boxes || []).forEach(b => {
+    if (!b.avail) return;
+    const w = FIG._m.fitsW(b.text, b.size);
+    if (w > b.avail + 0.5) errs.push(`${name} (${lang}, real data): ${b.where} "${b.text.slice(0, 34)}" needs ${Math.round(w)} units but has ${Math.round(b.avail)}`);
+  });
+}
+const DIRS = { "data/dir-denovo.js": "DIR_DENOVO", "data/dir-opto.js": "DIR_OPTO", "data/dir-ideas.js": "DIR_IDEAS" };
+const LA = (o, lang) => (o && typeof o === "object" ? (o[lang] || o.en || o.zh || "") : (o || ""));
+Object.entries(DIRS).forEach(([f, n]) => {
+  const D = readConst(f, n) || {}, F = D.figures || {};
+  ["zh", "en"].forEach(lang => {
+    if (F.how && D.how) live(F.how, lang, {
+      steps: (D.how.steps || []).map(x => LA(x.t, lang)),
+      systems: (D.systems || []).map(x => ({ name: x.name, on: x.on, off: x.off, n: x.n }))
+    });
+    if (F.year && D.year) live(F.year, lang, {
+      rounds: (D.year.rounds || []).map(x => ({ t: LA(x.t, lang), made: x.made, bound: x.bound })),
+      tally: D.year.tally ? { total: D.year.tally.total, parts: (D.year.tally.parts || []).map(x => ({ n: x.n, t: LA(x.t, lang) })) } : null
+    });
+    if (F.points) live(F.points, lang, {});
+    if (F.rubric && D.rubric) live(F.rubric, lang, { rows: D.rubric.map(x => ({ row: x.row, short: LA(x.short, lang) })) });
+    live("whitelist-gate", lang);
+  });
+});
+["zh", "en"].forEach(lang => {
+  const R = readConst("data/findings.js", "FINDINGS") || {};
+  if (R.kinds) live("findings", lang, { kinds: R.kinds.map(k => ({ t: LA(k.t, lang), d: LA(k.d, lang) })) });
+  live("findings", lang);
+  (readConst("data/proposal.js", "PROPOSAL") || {}).directions?.forEach(d => { if (d.figure) live(d.figure, lang); });
+});
 
 // 2. the three direction glyphs draw
 ["denovo", "opto", "ideas"].forEach(k => {

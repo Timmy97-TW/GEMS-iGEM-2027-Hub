@@ -19,7 +19,7 @@
   // so each one is read by name. A new direction needs its name added here as well as a d-<id>.html of its own.
   const D = ID === "denovo" ? get(() => DIR_DENOVO) : ID === "opto" ? get(() => DIR_OPTO) : ID === "ideas" ? get(() => DIR_IDEAS) : null;
   const QS = new URLSearchParams(location.search);
-  const readLang = () => { const q = QS.get("lang"); if (q === "en" || q === "zh") return q; try { return localStorage.getItem("lang") === "en" ? "en" : "zh"; } catch (e) { return "zh"; } };
+  const readLang = () => { const q = QS.get("lang"); if (q === "en" || q === "zh") return q; try { return localStorage.getItem("lang") === "zh" ? "zh" : "en"; } catch (e) { return "en"; } };
   const S = { lang: readLang(), open: "" };
   const tx = (zh, en) => (S.lang === "zh" ? zh : en);
   const L = o => (o && typeof o === "object" ? o[S.lang] || o.zh || o.en || "" : o || "");
@@ -51,10 +51,18 @@
   // so the prose around it is always the page's real content and a figure is always an addition to it.
   const FIG = () => (typeof HubFig === "object" && HubFig ? HubFig : null);
   const figs = () => (D && D.figures && typeof D.figures === "object" ? D.figures : {});
+  // The title and the caption are HTML beside the figure, never inside the SVG: that way they are selectable,
+  // searchable and read aloud properly, and the picture carries only marks. Numbering restarts per render.
+  let FIGN = 0;
   function fig(name, data) {
-    const F = FIG(); if (!F || !isStr(name) || !F.has(name)) return "";
-    const svg = F.svg(name, S.lang, data); if (!svg) return "";
-    return `<figure class="d-fig"><div class="d-fig__s">${svg}</div><figcaption class="d-fig__swipe">${tx("← 左右滑動看完整張圖", "Swipe sideways for the whole figure")}</figcaption></figure>`;
+    const F = FIG(); if (!F || !isStr(name) || !F.has(name) || !F.figure) return "";
+    const f = F.figure(name, S.lang, data); if (!f || !f.svg) return "";
+    FIGN += 1;
+    return `<figure class="d-fig">
+      <div class="d-fig__s">${f.svg}</div>
+      <p class="d-fig__swipe">${tx("← 左右滑動看完整張圖", "Swipe sideways for the whole figure")}</p>
+      <figcaption class="d-fig__cap"><b>${tx("圖", "Fig.")} ${FIGN} |</b> ${esc(f.title)}${/[.。！？!?]$/.test(f.title) ? "" : tx("。", ".")}${f.caption ? `${tx("", " ")}${esc(f.caption)}` : ""}</figcaption>
+    </figure>`;
   }
   const figAt = (slot, data) => fig(figs()[slot], data);
 
@@ -94,7 +102,8 @@
     const H = D.how; if (!H || !has(H.steps)) return "";
     // The steps below say the same thing in words, so a figure that does not draw costs the page nothing.
     return sec("how", h2(tx("怎麼做", "How it works"))
-      + figAt("how", { steps: arr(H.steps).map(x => L(x.t)) })
+      + figAt("how", { steps: arr(H.steps).map(x => L(x.t)),
+          systems: arr(D.systems).map(x => ({ name: x.name, on: x.on, off: x.off, n: x.n })) })
       + `<ol class="d-steps">${arr(H.steps).map((s, i) => `<li><b>${i + 1}</b><h3>${esc(L(s.t))}</h3>${L(s.d) ? `<p>${esc(L(s.d))}</p>` : ""}</li>`).join("")}</ol>`);
   }
 
@@ -209,7 +218,9 @@
     const Y = D.year; if (!Y || !has(Y.steps)) return "";
     const who = [Y.team, Y.season].filter(Boolean).join(" ");
     return sec("year", h2(tx("一支隊伍的一整年", "One team's whole year"), who)
-      + figAt("year") + `<div class="d-year">
+      + figAt("year", { rounds: arr(Y.rounds).map(x => ({ t: L(x.t), made: x.made, bound: x.bound })),
+          tally: Y.tally ? { total: Y.tally.total, parts: arr(Y.tally.parts).map(x => ({ n: x.n, t: L(x.t) })) } : null })
+      + `<div class="d-year">
         ${L(Y.t) ? `<h3>${esc(L(Y.t))}</h3>` : ""}
         ${L(Y.why) ? `<p class="d-ywhy">${esc(L(Y.why))}</p>` : ""}
         ${has(Y.results) ? `<div class="d-res">${arr(Y.results).map(r => `<div><b>${esc(r.n || "")}</b><span>${esc(L(r.t))}</span>${L(r.d) ? `<small>${esc(L(r.d))}</small>` : ""}</div>`).join("")}</div>` : ""}
@@ -249,10 +260,10 @@
 
   function render() {
     if (!D) { page.innerHTML = `<div class="wrap"><p class="warn">${tx("這個方向的資料還沒寫。", "This direction has no data yet.")}</p></div>`; return; }
+    FIGN = 0;
     page.innerHTML = hero() + points() + how() + systems() + test() + worked() + examples() + igem() + year()
       + us() + whitelist() + done() + traps() + open() + paper() + week() + rubric() + findings() + more() + foot();
-    const p = document.title.split(" · ");
-    document.title = `${TITLE()} · ${p[p.length - 1]}`;
+    document.title = `${TITLE()} · ${tx("GEMS 2027 專案中心", "GEMS 2027 Project Hub")}`;
   }
   document.addEventListener("click", e => { const b = e.target.closest("[data-lang]"); if (b && (b.dataset.lang === "zh" || b.dataset.lang === "en")) { S.lang = b.dataset.lang; render(); } });
   render();

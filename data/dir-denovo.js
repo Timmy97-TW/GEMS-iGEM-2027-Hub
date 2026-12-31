@@ -11,7 +11,7 @@
 
 const DIR_DENOVO = {
   // Which figure sits in which section. The figures are drawn by assets/fig.js, in the reader's language.
-  figures: { how: "denovo-how", points: "denovo-funnel", year: "denovo-year" },
+  figures: { how: "denovo", year: "denovo-year" },
   id: "denovo",
   t: { zh: "De novo 蛋白質設計", en: "De novo protein design" },
 
@@ -268,6 +268,18 @@ const DIR_DENOVO = {
   // It is here because the question a student cannot answer from a review is "what would a year of this feel like" —
   // and because their first round returned nothing, which is the part a published paper never shows.
   year: {
+    // The two rounds and what the 35 designs actually came to, as numbers rather than prose, so the figure
+    // can draw the yield instead of restating the timeline. Both are from the team's own wiki records:
+    // 18 scored non-binding + 16 assays with no usable measurement + 1 binder = 35.
+    rounds: [
+      { t: { zh: "第一輪", en: "Round 1" }, made: 15, bound: 0 },
+      { t: { zh: "第二輪", en: "Round 2" }, made: 20, bound: 1 }
+    ],
+    tally: { total: 35, parts: [
+      { n: 18, t: { zh: "判定沒有結合", en: "Scored non-binding" } },
+      { n: 16, t: { zh: "數據不可用", en: "No usable measurement" } },
+      { n: 1, t: { zh: "結合", en: "Bound" } }
+    ] },
     team: "Lambert-GA", season: 2026,
     url: "https://2026.igem.wiki/lambert-ga/description/",
     t: { zh: "一支高中隊伍的一整年：用設計出來的小蛋白去擋蜜蜂的病毒",
@@ -287,7 +299,7 @@ const DIR_DENOVO = {
       { t: { zh: "被專家勸退之後才選定分子", en: "Pick the molecule only after being talked out of one" },
         d: { zh: "他們本來想做 nanobody。UCSF 的一位教授告訴他們，就算用電腦設計，實驗室「還是要做幾百到幾千個候選的庫」。他們因此改做 minibinder——設計工具比較成熟，也更耐熱。",
              en: "They first considered nanobodies. A professor at UCSF told them that even with computational design his lab still makes libraries of hundreds or thousands of candidates. So they switched to minibinders, which had better design tools and more heat stability." } },
-      { t: { zh: "第一輪：15 個設計，零個結合", en: "Round one: 15 designs, nothing bound" },
+      { flag: { zh: "失敗", en: "Nothing bound" }, t: { zh: "第一輪：15 個設計，零個結合", en: "Round one: 15 designs, nothing bound" },
         d: { zh: "他們找出目標表面上的熱點、做了 15 個候選，第一次實驗沒有任何一個確認結合。這一步沒有任何捷徑可以跳過。",
              en: "They picked hotspots on the target surface, made 15 candidates, and the first experimental round produced no confirmed binding. There is no way to skip this step." } },
       { t: { zh: "改電腦那一步，順手做出一個工具", en: "Fix the computer step, and build a tool doing it" },

@@ -677,8 +677,6 @@ details.past--gap { margin: 56px 0 0; }
 @media (max-width: 640px) { .ph--tight { padding: 34px 0 0; } .cred { margin-top: 24px; } }
 
 /* ---------- figures (assets/fig.js) ---------- */
-.hfig { background: var(--tile); border-radius: 26px; padding: 24px 22px 18px; margin: 0 0 26px; }
-.hfig svg { display: block; width: 100%; height: auto; }
 .hfig__s { overflow-x: auto; -webkit-overflow-scrolling: touch; }
 /* The mark that tells the three research directions apart before a word is read. */
 .list--g > li { display: grid; grid-template-columns: 34px 1fr; column-gap: 12px; align-items: start; }
@@ -686,7 +684,6 @@ details.past--gap { margin: 56px 0 0; }
 .list__g { grid-row: 1 / span 2; width: 34px; }
 .list__g svg { display: block; width: 100%; height: auto; }
 @media (max-width: 760px) {
-  .hfig { padding: 18px 12px 14px; border-radius: 22px; }
   .hfig__s { margin: 0 -4px; padding-bottom: 6px; }
   /* Below this width the labels would shrink past reading size, so the figure scrolls instead. */
   .hfig__s svg { min-width: 900px; }
@@ -695,3 +692,22 @@ details.past--gap { margin: 56px 0 0; }
 /* The swipe hint only appears where the figure actually scrolls. */
 .hfig__swipe { display: none; }
 @media (max-width: 760px) { .hfig__swipe { display: block; font-size: 12.5px; color: var(--ink3); margin-top: 10px; } }
+
+/* ---------- figures ---------- */
+/* No card: the figure sits on the page, with its caption under a hairline. The caption is the title and the
+   explanation, as text, so it can be selected, searched and read aloud -- the picture carries only marks. */
+.hfig { margin: 30px 0 34px; }
+.hfig svg { display: block; width: 100%; height: auto; }
+.hfig__s { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.hfig__cap { font-size: 13.5px; line-height: 1.6; color: var(--ink2); margin: 14px 0 0; padding-top: 14px; border-top: 1px solid var(--line); }
+.hfig__cap b { color: var(--ink); font-weight: 650; }
+/* The swipe hint only appears where the figure actually scrolls. */
+.hfig__swipe { display: none; }
+@media (max-width: 760px) {
+  .hfig { margin: 22px 0 26px; }
+  /* Below this width the labels would shrink past reading size, so the figure scrolls instead. */
+  .hfig__s { margin: 0 -4px; padding-bottom: 6px; }
+  .hfig__s svg { min-width: 900px; }
+  .hfig__swipe { display: block; font-size: 12.5px; color: var(--ink3); margin: 8px 0 0; }
+  .hfig__cap { font-size: 13px; margin-top: 10px; padding-top: 12px; }
+}

@@ -189,7 +189,7 @@
   const DEMO = QS.has("demo");
   const PUBLISH = "2027-01-30";   // the class where the first task list is shown
   const KEY = "gems27.tasks";
-  const readLang = () => { const q = QS.get("lang"); if (q === "en" || q === "zh") return q; try { return localStorage.getItem("lang") === "en" ? "en" : "zh"; } catch (e) { return "zh"; } };
+  const readLang = () => { const q = QS.get("lang"); if (q === "en" || q === "zh") return q; try { return localStorage.getItem("lang") === "zh" ? "zh" : "en"; } catch (e) { return "en"; } };
   let lang = readLang();
   const tx = (zh, en) => (lang === "zh" ? zh : en);
   const L = o => (o && typeof o === "object" ? o[lang] || o.zh || o.en || "" : o || "");

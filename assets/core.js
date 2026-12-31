@@ -16,7 +16,7 @@
   const RM = get(() => ROADMAP), RS = get(() => RESEARCH), SEA = get(() => SEASON) || {};
 
   // ---------- language: the hub's saved choice ----------
-  const readLang = () => { const q = QS.get("lang"); if (q === "en" || q === "zh") return q; try { return localStorage.getItem("lang") === "en" ? "en" : "zh"; } catch (e) { return "zh"; } };
+  const readLang = () => { const q = QS.get("lang"); if (q === "en" || q === "zh") return q; try { return localStorage.getItem("lang") === "zh" ? "zh" : "en"; } catch (e) { return "en"; } };
   const S = { lang: readLang(), pl: "*", hot: false, hit: "", open: "", gx: null, rq: QS.get("rq") || "", who: QS.get("who") || "", wk: "", q: "", n: 40 };
   const tx = (zh, en) => (S.lang === "zh" ? zh : en);
   const L = o => (o && typeof o === "object" ? o[S.lang] || o.zh || o.en || "" : o || "");

@@ -170,6 +170,7 @@ Four data files and three others are written by programs. Do not edit them by ha
 - `data/`: the content, Chinese and English side by side.
 - `assets/hub.js`, `assets/hub.css`: the nav, footer, search and shared styles, and the Today, Calendar, Homework, Team, Links, Reference and Growth pages.
 - `assets/<page>.js` and `.css`: one pair each for `tasks`, `me`, `weekly`, `project`, `training`, `lab`, `runs`, `deliverables`, `start`, `write`, `research` (the findings wall) and `direction` (the three direction pages, one script over three shells). Each exposes a helper (`HubTasks`, `HubWeekly`, …) that Today, the check scripts and the forms reuse, so a rule is written once.
+- `assets/fig.js`: every figure on the site. A figure is declared as data and drawn by one of a few shapes (funnel, flow, timeline, bars, grid, gate, vessels, spectrum, season, brief), which is what keeps fifteen figures from becoming fifteen styles. Figures are inline SVG drawn in the reader's language, so a diagram is never English on a Chinese page, and the ones that carry numbers read them from the data file the section below them uses, so a figure cannot drift from its page. Which figure sits in which section is declared in the data: `figures: { how, points, systems, year, rubric }` in `data/dir-*.js`, and `figure:` on a direction in `data/proposal.js`. A name the library does not have simply draws nothing, so the prose always stands alone. `tools/check-figs.js` builds every figure in both languages and fails on a name nothing asks for or a page that loads the library too late.
 - `assets/core.js`, `assets/core.css`: the Roadmap page. `assets/board.js`, `assets/board.css`, `assets/board-spec.js`: the contribution board.
 - `assets/cal.js`: the one list of dated things and the `.ics` writer, shared by the pages and `tools/build-ics.js`.
 - `assets/present.js`, `assets/present.css`: projector mode.
@@ -177,7 +178,9 @@ Four data files and three others are written by programs. Do not edit them by ha
 - `.github/workflows/`: `check.yml` (runs `check-all.js`), `calendar-ics.yml` (rebuilds the calendar files), `sync-season.yml` (the nightly sync).
 - `manifest.webmanifest` and the icons in `assets/`: "Add to Home Screen".
 
-The only external requests are Drive photo thumbnails on a person's page of the board, and only when the data is real (not mock).
+The only external requests are Drive photo thumbnails on a person's page of the board, and only when the data is real (not mock). No figure is an external image: every one is drawn by `assets/fig.js` from the repository's own data, so nothing on this site depends on a file somebody else is hosting, and nothing we did not make is republished here.
+
+A figure is 1120 units wide. Below 760px it scrolls sideways at a legible size with a swipe hint rather than shrinking its labels past reading size, because most students read this on a phone.
 
 When a script, style or data file changes, raise its `?v=` number in every HTML file that loads it, so phones do not mix old and new files. `check-all.js` fails when two pages disagree.
 

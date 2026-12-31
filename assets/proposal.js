@@ -46,8 +46,7 @@
     // t is the label on the rubric sheet: one string, shown as written in both languages
     const rows = items("rows", x => (str(x.t) ? { t: str(x.t), zh: str(x.zh), ask: bi(x.ask) } : say(x.id, "t", "沒有英文標題，這一列沒有顯示。", "has no English label; the row is not shown.")));
     const directions = items("directions", x => titled(x, { note: bi(x.note),
-      fig: /^assets\/[\w.-]+\.svg$/.test(x.fig || "") ? x.fig : (x.fig != null && x.fig !== "" && say(x.id, "fig", "不是 assets/ 裡的 .svg 檔，沒有顯示。", "is not an .svg file in assets/; it is not shown."), ""),
-      figAlt: bi(x.figAlt),
+      figure: str(x.figure),
       ref: url(x.ref) || (x.ref != null && x.ref !== "" && say(x.id, "ref", "不是 https:// 開頭的網址，沒有顯示。", "is not an https:// address; it is not shown."), "") }));
     const ex = r.example && typeof r.example === "object" ? r.example : {}, cells = {};
     (Array.isArray(ex.cells) ? ex.cells : []).forEach((c, i) => { const at = `example.cells[${i}]`, o = c && typeof c === "object" ? c : {}, v = bi(o.v);
@@ -113,6 +112,16 @@
       <p class="pp-d"><time datetime="${n.date}">${esc(mdw(n.date))}</time>${has(n.t) ? ` · ${esc(L(n.t))}` : ""}</p>${foot}</article>`;
   }
 
+  // Figures come from assets/fig.js, drawn in the reader's language. A name that is not a figure draws
+  // nothing, so the prose and the rows around it are always the page's real content.
+  function pfigData(name, data) {
+    const F = (typeof HubFig === "object" && HubFig) ? HubFig : null;
+    if (!F || !name || !F.has(name)) return "";
+    const svg = F.svg(name, lang, data); if (!svg) return "";
+    return `<figure class="pp-fig"><div class="pp-fig__s">${svg}</div><figcaption class="pp-fig__swipe">${tx("← 左右滑動看完整張圖", "Swipe sideways for the whole figure")}</figcaption></figure>`;
+  }
+  const pfig = name => pfigData(name, undefined);
+
   function page(d, NOW) {
     const dDue = d.due ? diff(NOW, d.due.date) : null, dAnn = d.announce ? diff(NOW, d.announce.date) : null;
     const eyebrow = dDue == null ? tx("定題前要交", "To hand in before the topic is fixed")
@@ -138,12 +147,13 @@
         <ol class="pp-parts">${d.sections.map((s, i) => `<li id="${esc(s.id)}"><i class="tn">${i + 1}</i><div><h3>${esc(L(s.t))}</h3>${has(s.d) ? `<p>${esc(L(s.d))}</p>` : ""}</div></li>`).join("")}</ol></section>` : ""}
       ${d.rows.length ? `<section class="pp-sec" id="rubric">${h2(tx("Rubric 表格", "The rubric"), tx(`${d.rows.length} 列`, plural(d.rows.length, "row", "rows")))}
         <p class="pp-sub">${tx("英文是表格上的原字。每一列下面那行，是這一格在問什麼。", "The English label is the one printed on the sheet. The line under it says what the row is asking for.")}</p>
+        ${pfigData("rubric13", { rows: d.rows.map((x, i) => ({ row: num(i), short: lang === "zh" && x.zh ? x.zh : x.t })) })}
         <ol class="pp-rows">${d.rows.map((x, i) => `<li id="${esc(x.id)}"><code>${num(i)}</code><div><h3>${esc(x.t)}${x.zh && lang === "zh" ? `<span lang="zh-Hant">${esc(x.zh)}</span>` : ""}</h3>${has(x.ask) ? `<p>${esc(L(x.ask))}</p>` : ""}
           ${d.example.cells[x.id] ? `<a class="pp-to" href="#ex-${esc(x.id)}">${tx("看範例這一格", "See this row in the example")} ↓</a>` : ""}</div></li>`).join("")}</ol></section>` : ""}
       ${d.directions.length ? `<section class="pp-sec" id="directions">${h2(tx("題目方向", "Topic directions"), tx(`${d.directions.length} 個`, `${d.directions.length}`))}
         ${has(d.dirNote) ? `<p class="pp-note">${esc(L(d.dirNote))}</p>` : ""}
-        <ul class="pp-dirs">${d.directions.map(x => `<li id="${esc(x.id)}"${x.fig ? ' class="has-fig"' : ""}><code>${esc(x.id)}</code><h3>${esc(L(x.t))}</h3>${has(x.note) ? `<p>${esc(L(x.note))}</p>` : ""}
-          ${x.fig ? `<a class="pp-figl" href="${esc(x.fig)}?v=1"${EXT}><img class="pp-fig" src="${esc(x.fig)}?v=1" alt="${esc(L(x.figAlt))}" width="1120" height="430" loading="lazy" decoding="async"><span>${tx("點圖放大", "Tap to enlarge")}</span></a>` : ""}
+        <ul class="pp-dirs">${d.directions.map(x => `<li id="${esc(x.id)}"${x.figure ? ' class="has-fig"' : ""}><code>${esc(x.id)}</code><h3>${esc(L(x.t))}</h3>${has(x.note) ? `<p>${esc(L(x.note))}</p>` : ""}
+          ${pfig(x.figure)}
           ${x.ref ? `<a class="pp-ref" href="${esc(x.ref)}"${EXT}>${tx("參考文獻", "Reference")} · ${esc(host(x.ref))} ↗</a>` : ""}</li>`).join("")}</ul></section>` : ""}
       ${nCells ? `<section class="pp-sec" id="example">${h2(tx("一份填好的範例", "One filled-in example"), tx(`${nCells} 格`, plural(nCells, "cell", "cells")))}
         ${has(d.example.note) ? `<p class="pp-note"><b>${tx("只是範例", "Example only")}</b>${esc(L(d.example.note))}</p>` : ""}

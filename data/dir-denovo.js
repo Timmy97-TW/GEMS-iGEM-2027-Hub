@@ -10,6 +10,8 @@
 // Written 2026-12-28.
 
 const DIR_DENOVO = {
+  // Which figure sits in which section. The figures are drawn by assets/fig.js, in the reader's language.
+  figures: { how: "denovo-how", points: "denovo-funnel", year: "denovo-year" },
   id: "denovo",
   t: { zh: "De novo 蛋白質設計", en: "De novo protein design" },
 
@@ -151,10 +153,7 @@ const DIR_DENOVO = {
       { t: { zh: "5. 訂基因、讓大腸桿菌做、量它", en: "5. Order the genes, let E. coli make them, measure" },
         d: { zh: "合成基因轉進大腸桿菌、親和層析純化、跑 assay。鋅酵素那篇的讀數就是螢光受質水解後的訊號，盤式讀數儀就能測。",
              en: "Synthetic genes into E. coli, affinity purification, then the assay. In the zinc enzyme paper the readout was fluorescence from a hydrolysed substrate, read on a plate reader." } }
-    ],
-    fig: "assets/fig-denovo-how.svg",
-    figAlt: { zh: "五格流程圖：選一把鎖、畫出做事的原子、長出骨架再填胺基酸、用預測篩選、訂基因做出來測。下半是鋅酯酶第一輪的真實漏斗：5,120 條骨架、訂 96 個基因、86 個表現且可溶、5 個有活性，最好的 16,000 M⁻¹ s⁻¹。",
-              en: "A five-step diagram: pick the lock, draw the atoms that do the work, grow a backbone and fill in the residues, filter by prediction, order genes and measure. Below it, the real funnel from round 1 of the zinc esterase: 5,120 backbones, 96 genes ordered, 86 expressed and soluble, 5 with activity, the best at 16,000 M⁻¹ s⁻¹." }
+    ]
   },
 
   examples: [

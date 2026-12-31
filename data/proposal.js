@@ -203,11 +203,7 @@ const PROPOSAL = {
         zh: "在電腦上設計一個全新的蛋白，讓細胞做出來，再測它有沒有用。沒有一把舊鑰匙開得了這個鎖，就重新配一把。論文裡已經做到的三件事：打開一個免疫感測器、只在兩個指定標記同時出現時才認出那顆細胞、切開一個測試分子。技術是支架，鎖由你選。",
         en: "Design a new protein on a computer, let cells make it, then test whether it works. When none of the old keys fits the lock, you cut a new one. Three things papers have already shown in lab studies: switching on an immune sensor, picking out a cell only when two chosen markers are both on it, and cutting a test molecule. The technique is scaffolding; you choose the lock."
       },
-      fig: "assets/fig-denovo.svg",
-      figAlt: {
-        zh: "四個步驟：選一個目標、設計一個蛋白、讓細菌做出來、測它合不合。下面三張卡：打開免疫感測器 TLR3、兩個標記同時出現才認出細胞、AI 設計的酶切開一個測試分子。",
-        en: "Four steps: pick a target, design a protein, bacteria make it, test the fit. Below, three cards: switching on the immune sensor TLR3; a switch that needs two markers on one cell; AI-designed enzymes cutting a test molecule."
-      },
+      figure: "denovo-brief",
       ref: "https://www.nature.com/articles/s41586-026-10328-7"
     },
     {
@@ -217,15 +213,12 @@ const PROPOSAL = {
         zh: "用光控制細胞。光可以指定時間和位置、可以調強弱、關掉之後還能再開，而且不干擾細胞原本的訊號。這篇回顧整理微生物工程裡已經做出來的應用：化學品和蛋白生產、細胞生理研究、細菌療法。",
         en: "Control cells with light. Light can be aimed in time and space, turned up or down, and switched off and on again, without crossing the cell's own signals. This review collects what has already been built in microbial engineering: chemical and protein production, studies of cell physiology, and bacterial therapeutics."
       },
-      fig: "assets/fig-opto.svg",
-      figAlt: {
-        zh: "四個步驟：照光、細胞裡的感光蛋白反應、基因打開、再關掉。下面三張卡：生產化學品和蛋白、研究細胞生理、細菌療法與微生物和宿主的互動。",
-        en: "Four steps: shine light, a photoreceptor responds, genes switch on, switch it off again. Below, three cards: chemical and protein production; studies of cell physiology; bacterial therapeutics and microbe–host interactions."
-      },
+      figure: "opto-brief",
       ref: "https://www.annualreviews.org/content/journals/10.1146/annurev-chembioeng-092120-092340"
     },
     {
       id: "D3",
+      figure: "ideas-brief",
       t: { zh: "自由題目", en: "Free topic" },
       note: {
         zh: "不限方向，但 rubric 的每一格都要填得一樣紮實。",

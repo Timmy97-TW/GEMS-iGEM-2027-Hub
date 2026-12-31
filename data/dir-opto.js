@@ -11,6 +11,8 @@
 // Written 2026-12-28.
 
 const DIR_OPTO = {
+  // Which figure sits in which section. The figures are drawn by assets/fig.js, in the reader's language.
+  figures: { how: "opto-how", points: "opto-depth", systems: "opto-spectrum" },
   id: "opto",
   t: { zh: "光遺傳學", en: "Optogenetics" },
 
@@ -127,10 +129,7 @@ const DIR_OPTO = {
       { t: { zh: "5. 在你真正要用的時期再量一次", en: "5. Measure again in the phase you will actually use" },
         d: { zh: "最容易跳過、也最貴的一步。CcaSR v3.0 就是在這裡死掉的：對數期量到 310 倍，大家都以為沒事，直到有人在穩定期量了一次。你打算在哪個時期用，就要在那個時期驗證。",
              en: "The step that is easiest to skip and most expensive to skip. This is where CcaSR v3.0 died: 310-fold in exponential phase, everyone satisfied, until somebody measured in stationary phase. Validate in the condition you intend to use." } }
-    ],
-    fig: "assets/fig-opto-how.svg",
-    figAlt: { zh: "五個步驟：選顏色、建菌株、蓋燈、先量關的時候、在真正要用的時期再量一次。前三步是藍色（你在建東西），後兩步是綠色（你在量東西）。下方四格是裝置實際要做對的規格：波長（綠光 520 nm 開、紅光 660 nm 關）、強度（0.1 到 100 µmol/m²/s，最佳在 7）、排程（10 分鐘週期、85% 亮）、硬體（LPA，400 美元以下，24 孔，一天組好）。",
-              en: "Five steps: pick a colour, build the strain, build the light, measure the OFF state first, then test in the phase you will really use. The first three are blue because you are building something; the last two are green because you are measuring it. Below, the four things the rig has to get right: wavelength (520 nm green on, 660 nm red off), intensity (0.1 to 100 µmol/m²/s, best yield at 7), schedule (10-minute period, 85% on) and hardware (the Light Plate Apparatus, under $400, 24 wells, one day to build)." }
+    ]
   },
 
   systems: [

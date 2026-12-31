@@ -163,6 +163,15 @@
   // The three directions. Each tile leads to that direction's own page (d-<id>.html), which holds the key
   // points, the assigned review and the worked examples; the deck itself is the small link underneath.
   // Read by name, not off window: a top-level const is a lexical binding and never a property of window.
+  // Figures come from assets/fig.js and are drawn in S.lang. A missing library draws nothing.
+  const FIG = () => (typeof HubFig === "object" && HubFig ? HubFig : null);
+  function fig(name, data) {
+    const F = FIG(); if (!F || !F.has(name)) return "";
+    const svg = F.svg(name, S.lang, data); if (!svg) return "";
+    return `<figure class="f-fig"><div class="f-fig__s">${svg}</div><figcaption class="f-fig__swipe">${tx("← 左右滑動看完整張圖", "Swipe sideways for the whole figure")}</figcaption></figure>`;
+  }
+  const glyph = (kind, c) => { const F = FIG(); return F && F.glyph ? F.glyph(kind, c) : ""; };
+
   const DIRS = () => { const g = f => { try { return f(); } catch (e) { return null; } };
     return { denovo: g(() => DIR_DENOVO), opto: g(() => DIR_OPTO), ideas: g(() => DIR_IDEAS) }; };
   function decks(sm) {
@@ -172,6 +181,7 @@
       <div class="h2row"><h2 class="h2">${tx("三個方向", "Three directions")}</h2><span class="f-note">${tx("點進去看那個方向在做什麼", "Open one to see what it is")}</span></div>
       <div class="f-decks">${sm.byDeck.map(k => { const d = dir[k.id];
         return `<article class="f-deck"><a class="f-deck__go" href="${esc(keep(`d-${k.id}.html`))}">
+          <span class="f-deck__g">${glyph(k.id, k.c)}</span>
           <i style="--c:${esc(k.c)}" aria-hidden="true"></i><h3>${esc(L(k.t))}</h3>
           ${d && L(d.line) ? `<p>${esc(L(d.line))}</p>` : ""}
           <b>${k.n}</b><span>${k.n ? tx("個發現", plural(k.n, "finding", "findings")) : tx("還沒有人貼", "nothing yet")}</span>
@@ -188,9 +198,9 @@
     return `<section class="sec" id="how"><div class="wrap">
       <h2 class="h2">${tx("怎麼加一張", "How to add one")}</h2>
       <p class="sub">${tx("「我讀了一篇論文」不算。要講出你想通了什麼，以及我們現在可以做什麼。", "“I read a paper” is not enough. Say what you figured out and what the team can do now.")}</p>
+      ${fig("attr-loop")}
       <ol class="f-steps">${steps.map(([t, d], i) => `<li><b>${i + 1}</b><h3>${esc(t)}</h3><p>${esc(d)}</p></li>`).join("")}</ol>
-      ${D.kinds.length ? `<h3 class="f-k">${tx("它為團隊做了什麼？選一個", "What did it do for the team? Pick one")}</h3>
-      <ul class="f-kinds">${D.kinds.map(k => `<li><b>${esc(L(k.t))}</b>${k.d ? `<span>${esc(L(k.d))}</span>` : ""}</li>`).join("")}</ul>` : ""}
+      ${fig("finding-kinds", { kinds: D.kinds.map(k => ({ t: L(k.t), d: L(k.d) })) })}
       </div></section>`;
   }
 

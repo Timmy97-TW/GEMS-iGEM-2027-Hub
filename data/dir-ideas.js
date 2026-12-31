@@ -10,6 +10,8 @@
 // Text is { zh: "…", en: "…" }, or one plain string when it reads the same in both languages.
 // Written 2026-12-28.
 const DIR_IDEAS = {
+  // Which figure sits in which section. The figures are drawn by assets/fig.js, in the reader's language.
+  figures: { how: "ideas-how", rubric: "rubric13" },
   id: "ideas",
   t: { zh: "問題與自己的想法", en: "Problems and your own ideas" },
 
@@ -85,9 +87,7 @@ const DIR_IDEAS = {
         t: { zh: "6 · 砍到一個構築、一個量測", en: "6 · Cut it to one construct and one measurement" },
         d: { zh: "把剩下的都刪掉。一個質體、一個圖表，就夠撐一份提案。其他的寫進 Roadmap 的「之後」，不要寫進今年。", en: "Delete the rest. One plasmid and one graph is enough to carry a proposal. Everything else goes into the \"later\" column of the roadmap, not into this year." }
       }
-    ],
-    fig: "assets/fig-ideas-how.svg",
-    figAlt: { zh: "一個漏斗：六層愈來愈窄的方塊，從「把你在意的事寫成一句話」一路收到「砍到八個月做得完的大小」，最後落在一個紫色的方塊：一個構築、一個量測。", en: "A funnel: six bars, each narrower than the last, from naming the thing you care about down to what eight months allows, ending in one violet box reading one construct, one measurement." }
+    ]
   },
 
   worked: [
@@ -330,54 +330,67 @@ const DIR_IDEAS = {
   rubric: [
     {
       row: "R01",
+      short: { zh: "做什麼、怎麼做、給誰", en: "What, how, for whom" },
       d: { zh: "收斂的最後一句就是 R01：做什麼、用什麼方法、給誰用。前面兩個例子的 end 那一行，就是這一格該長的樣子。", en: "The last line of the narrowing is R01: what you make, how, and who it is for. The \"end\" line of each worked example above is the shape this row should take." }
     },
     {
       row: "R02",
+      short: { zh: "生物與安全", en: "Organism and safety" },
       d: { zh: "第 5 步選生物的時候順手查白名單，寫下菌株名稱（例如 E. coli K-12 衍生株）、只在實驗室培養、不野放。查過白名單這件事本身就要寫進去。", en: "Check the White List while you choose the organism in step 5, then write the strain (for example an E. coli K-12 derivative), that it is cultured only in the lab, and that nothing is released. Say that you checked." }
     },
     {
       row: "R03",
+      short: { zh: "時間表", en: "Timeline" },
       d: { zh: "把 how 的六個步驟翻譯成時間：基因到手 → 選殖 → 表現確認 → 第一條曲線 → 加條件 → 收尾。每個階段寫一行，加上月份。", en: "Turn the six steps into time: gene in hand, cloning, expression confirmed, first curve, more conditions, write-up. One line and a month each." }
     },
     {
       row: "R04",
+      short: { zh: "構築與量測方法", en: "Construct and methods" },
       d: { zh: "第 6 步砍剩下的那一個構築和那一個量測，就是 R04。方法要寫具體名稱（Gibson、SDS-PAGE、A620、Kovac's），不要寫「分子生物學技術」。", en: "The one construct and one measurement left after step 6 is R04. Name the actual methods (Gibson, SDS-PAGE, A620, Kovac's), not \"molecular biology techniques\"." }
     },
     {
       row: "R05",
+      short: { zh: "買、自己做、借", en: "Buy, build, borrow" },
       d: { zh: "分成買、自己做、借三欄。借的那一欄，每一項後面標「已聯絡 / 尚未聯絡」。借不到就做不下去的，用粗體標出來。", en: "Three columns: buy, build, borrow. In the borrow column mark each item \"asked\" or \"not asked yet\", and bold anything the project dies without." }
     },
     {
       row: "R06",
+      short: { zh: "最接近的論文", en: "The closest paper" },
       d: { zh: "第 4 步查 PubMed 和專利的結果寫在這裡：最接近的那篇做了什麼，你和它差在哪一個變數。只寫差異，不要寫形容詞。", en: "What you found on PubMed and in patents in step 4 goes here: what the closest paper did, and which single variable differs in yours. Differences only, no adjectives." }
     },
     {
       row: "R07",
+      short: { zh: "最接近的 iGEM 隊伍", en: "The closest iGEM team" },
       d: { zh: "第 4 步查 iGEM 和 Registry 的結果寫在這裡：查了哪幾年、最接近的是哪幾隊、他們做了什麼、你做什麼。Registry 零件頁上「被幾個 part 用過」那個數字很好用。", en: "What you found in the iGEM results and the Registry in step 4 goes here: which years you searched, the closest teams, what they did, what you are doing. The \"used in N parts\" number on a Registry page is useful here." }
     },
     {
       row: "R08",
+      short: { zh: "失敗了還剩什麼", en: "What survives failure" },
       d: { zh: "回答一個問題：關鍵實驗七月失敗，九月你拿什麼上台？通常答案是那條特性曲線、那個 part、那幾場訪談。先寫得出來，再開始做。", en: "Answer one question: if the key experiment fails in July, what do you stand up with in September? Usually a characterisation curve, a part, a handful of interviews. Be able to write it before you start." }
     },
     {
       row: "R09",
+      short: { zh: "想拿哪個獎", en: "Which prize you aim at" },
       d: { zh: "從你的量測回推：做得乾淨的劑量–反應曲線指向 Best Measurement；自製讀取器指向 Best Hardware；改掉設計的訪談指向 Best Integrated Human Practices。每個獎寫一句話，說清楚憑什麼是你。", en: "Work backwards from your measurement: a clean dose–response curve points at Best Measurement, a home-made reader at Best Hardware, an interview that changed the design at Best Integrated Human Practices. One line each on why it would be you." }
     },
     {
       row: "R10",
+      short: { zh: "要去問誰", en: "Who you will ask" },
       d: { zh: "寫出你打算去找誰、要問什麼、他的回答有可能改掉設計的哪一部分。第三項才是這一格真正在問的事。", en: "Name who you will approach, what you will ask, and which part of the design their answer could change. The third item is what this row is really asking." }
     },
     {
       row: "R11",
+      short: { zh: "撐住題目的兩篇", en: "The two papers it stands on" },
       d: { zh: "第 2 步和第 3 步各一篇：一篇講那個缺口，一篇講那個抓手。附連結。這兩篇要撐得住整個題目。", en: "One paper from step 2 and one from step 3: one for the gap, one for the handle. With links. These two have to carry the whole topic." }
     },
     {
       row: "R12",
+      short: { zh: "誰會變好、好多少", en: "Who gains, and by how much" },
       d: { zh: "用第 1 步的數字回答「誰會變好、好多少」。沒有數字就去找一個，找不到就誠實說找不到——例一的 AST-120 就是最好的示範。", en: "Answer \"who gets better and by how much\" with the number from step 1. If there is no number, go and find one; if there is none to find, say so. AST-120 in example 1 is the model answer." }
     },
     {
       row: "R13",
+      short: { zh: "離能用還差幾步", en: "How far from usable" },
       d: { zh: "離真的能用還差幾步，每一步卡在哪。這一格誠實寫不扣分，反而是整份提案最能看出你有沒有讀懂文獻的一格。", en: "How many steps from real use, and what blocks each one. An honest answer costs nothing here, and this row shows better than any other whether you understood what you read." }
     }
   ],

@@ -46,7 +46,17 @@
 
   const h2 = (t, note) => `<div class="h2row"><h2 class="h2">${esc(t)}</h2>${note ? `<span class="d-note">${esc(note)}</span>` : ""}</div>`;
   const sec = (id, body) => (body ? `<section class="sec"${id ? ` id="${id}"` : ""}><div class="wrap">${body}</div></section>` : "");
-  const cite = (c, u) => (isStr(c) ? (url(u) ? `<a class="d-cite" href="${esc(url(u))}"${EXT}>${esc(c)} ↗</a>` : `<span class="d-cite">${esc(c)}</span>`) : "");
+  const cite = (c, u) => (isStr(c) ? (url(u) ? `<a class="d-cite" href="${esc(url(u))}"${EXT}>${esc(c)} \u2197</a>` : `<span class="d-cite">${esc(c)}</span>`) : "");
+  // Figures come from assets/fig.js, which draws them in S.lang. A name that is not a figure draws nothing,
+  // so the prose around it is always the page's real content and a figure is always an addition to it.
+  const FIG = () => (typeof HubFig === "object" && HubFig ? HubFig : null);
+  const figs = () => (D && D.figures && typeof D.figures === "object" ? D.figures : {});
+  function fig(name, data) {
+    const F = FIG(); if (!F || !isStr(name) || !F.has(name)) return "";
+    const svg = F.svg(name, S.lang, data); if (!svg) return "";
+    return `<figure class="d-fig"><div class="d-fig__s">${svg}</div><figcaption class="d-fig__swipe">${tx("← 左右滑動看完整張圖", "Swipe sideways for the whole figure")}</figcaption></figure>`;
+  }
+  const figAt = (slot, data) => fig(figs()[slot], data);
 
   // ---------- hero ----------
   function hero() {
@@ -76,22 +86,21 @@
   // ---------- key points ----------
   const points = () => !has(D.points) ? "" : sec("points", h2(tx("重點", "Key points"), tx("每一條都有出處", "Every one has a source"))
     + `<ol class="d-points">${arr(D.points).map(p => `<li>${isStr(p.n) ? `<b class="d-n">${esc(p.n)}</b>` : ""}
-      <div><h3>${esc(L(p.t))}</h3>${L(p.d) ? `<p>${esc(L(p.d))}</p>` : ""}${cite(p.src, p.url)}</div></li>`).join("")}</ol>`);
+      <div><h3>${esc(L(p.t))}</h3>${L(p.d) ? `<p>${esc(L(p.d))}</p>` : ""}${cite(p.src, p.url)}</div></li>`).join("")}</ol>`
+    + figAt("points"));
 
   // ---------- how it works ----------
   function how() {
     const H = D.how; if (!H || !has(H.steps)) return "";
-    const fig = isStr(H.fig) ? H.fig : "";
-    // A figure that cannot be loaded takes its whole block off the page: the steps below say the same thing in
-    // words, and a broken-image icon on a student's phone reads as a broken site.
+    // The steps below say the same thing in words, so a figure that does not draw costs the page nothing.
     return sec("how", h2(tx("怎麼做", "How it works"))
-      + (fig ? `<figure class="d-fig"><img src="${esc(fig)}" alt="${esc(L(H.figAlt))}" loading="lazy" onerror="this.closest('.d-fig').remove()">${L(H.figAlt) ? `<figcaption>${esc(L(H.figAlt))}</figcaption>` : ""}</figure>` : "")
+      + figAt("how", { steps: arr(H.steps).map(x => L(x.t)) })
       + `<ol class="d-steps">${arr(H.steps).map((s, i) => `<li><b>${i + 1}</b><h3>${esc(L(s.t))}</h3>${L(s.d) ? `<p>${esc(L(s.d))}</p>` : ""}</li>`).join("")}</ol>`);
   }
 
   // ---------- light systems (optogenetics) ----------
   const systems = () => !has(D.systems) ? "" : sec("systems", h2(tx("可以用的系統", "Systems you could use"), tx("每一個都有一個會壞的地方", "Each one has something that breaks it"))
-    + `<div class="d-grid">${arr(D.systems).map(s => `<article class="d-card">
+    + figAt("systems") + `<div class="d-grid">${arr(D.systems).map(s => `<article class="d-card">
       <header><h3>${esc(s.name || L(s.t))}</h3>${L(s.light) ? `<span class="d-pill">${esc(L(s.light))}</span>` : ""}</header>
       ${isStr(s.n) ? `<b class="d-n">${esc(s.n)}</b>` : ""}
       ${L(s.does) ? `<p>${esc(L(s.does))}</p>` : ""}
@@ -176,6 +185,7 @@
   const week = () => !has(D.week) ? "" : sec("week", h2(tx("這週就可以做的", "What to do this week"))
     + `<ol class="d-week">${arr(D.week).map(x => `<li>${esc(L(x))}</li>`).join("")}</ol>`);
   const rubric = () => !has(D.rubric) ? "" : sec("rubric", h2(tx("這些會填進 rubric 哪幾格", "Which rubric rows this fills"))
+    + figAt("rubric", { rows: arr(D.rubric).map(r => ({ row: r.row, short: L(r.short) })) })
     + `<ul class="d-rub">${arr(D.rubric).map(r => `<li><a href="${esc(keep("proposal.html#" + encodeURIComponent(r.row || "")))}"><code>${esc(r.row || "")}</code><span>${esc(L(r.d))}</span></a></li>`).join("")}</ul>`);
 
   // ---------- findings on this direction ----------
@@ -199,7 +209,7 @@
     const Y = D.year; if (!Y || !has(Y.steps)) return "";
     const who = [Y.team, Y.season].filter(Boolean).join(" ");
     return sec("year", h2(tx("一支隊伍的一整年", "One team's whole year"), who)
-      + `<div class="d-year">
+      + figAt("year") + `<div class="d-year">
         ${L(Y.t) ? `<h3>${esc(L(Y.t))}</h3>` : ""}
         ${L(Y.why) ? `<p class="d-ywhy">${esc(L(Y.why))}</p>` : ""}
         ${has(Y.results) ? `<div class="d-res">${arr(Y.results).map(r => `<div><b>${esc(r.n || "")}</b><span>${esc(L(r.t))}</span>${L(r.d) ? `<small>${esc(L(r.d))}</small>` : ""}</div>`).join("")}</div>` : ""}
@@ -217,6 +227,7 @@
     const col = (title, list, k) => !has(list) ? "" : `<div class="d-wl__c d-wl__c--${k}">${title ? `<h4>${esc(title)}</h4>` : ""}
       <ul>${arr(list).map(x => `<li><b>${esc(L(x.t))}</b>${L(x.d) ? `<span>${esc(L(x.d))}</span>` : ""}</li>`).join("")}</ul></div>`;
     return sec("whitelist", h2(L(W.t) || tx("White List", "The White List"), isDate(W.asof) ? tx(`查於 ${md(W.asof)}`, `Checked ${md(W.asof)}`) : "")
+      + fig("whitelist-gate")
       + `${L(W.d) ? `<p class="sub">${esc(L(W.d))}</p>` : ""}
       ${L(W.hs) ? `<div class="d-hard"><small>${tx("對高中隊伍來說", "For a high-school team")}</small><p>${esc(L(W.hs))}</p></div>` : ""}
       ${L(W.how) ? `<p class="d-wlhow"><small>${tx("這兩欄怎麼讀", "How to read the two columns")}</small>${esc(L(W.how))}</p>` : ""}

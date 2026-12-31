@@ -109,7 +109,18 @@
 #page .pp-when .pp-soon { margin: auto 0 0; padding-top: 16px; font-size: 13.5px; color: var(--ink3); }
 #page .tile--dark .pp-soon { color: rgba(255, 255, 255, .62); }
 
-#page .pp-figl { display: block; margin: 16px 0 4px; }
-#page .pp-fig { display: block; width: 100%; max-width: 1120px; height: auto; border: 1px solid var(--line); border-radius: 14px; background: #fff; }
-#page .pp-figl span { display: none; }
-@media (max-width: 759px) { #page .pp-figl span { display: block; font-size: 13.5px; color: var(--ink3); margin-top: 6px; } }
+
+#page .pp-fig { margin: 16px 0 4px; background: var(--card, #F5F5F7); border: 1px solid var(--line); border-radius: 18px; padding: 20px 18px 14px; }
+#page .pp-fig svg { display: block; width: 100%; height: auto; }
+#page .pp-fig__s { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
+/* Below this width the labels would shrink past reading size, so the figure scrolls instead. */
+@media (max-width: 759px) {
+  #page .pp-fig { padding: 16px 10px 12px; border-radius: 16px; }
+  #page .pp-fig__s { margin: 0 -4px; padding-bottom: 6px; }
+  #page .pp-fig__s svg { min-width: 900px; }
+}
+
+/* The swipe hint only appears where the figure actually scrolls. */
+.pp-fig__swipe { display: none; }
+@media (max-width: 760px) { .pp-fig__swipe { display: block; font-size: 12.5px; color: var(--ink3); margin-top: 10px; } }

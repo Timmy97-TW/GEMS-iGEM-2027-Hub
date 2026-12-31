@@ -675,3 +675,23 @@ details.past--gap { margin: 56px 0 0; }
 .cred__go a { color: var(--blue); font-size: 14.5px; }
 .cred__go a:hover { text-decoration: underline; text-underline-offset: 3px; }
 @media (max-width: 640px) { .ph--tight { padding: 34px 0 0; } .cred { margin-top: 24px; } }
+
+/* ---------- figures (assets/fig.js) ---------- */
+.hfig { background: var(--tile); border-radius: 26px; padding: 24px 22px 18px; margin: 0 0 26px; }
+.hfig svg { display: block; width: 100%; height: auto; }
+.hfig__s { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+/* The mark that tells the three research directions apart before a word is read. */
+.list--g > li { display: grid; grid-template-columns: 34px 1fr; column-gap: 12px; align-items: start; }
+.list--g > li > p, .list--g > li > small { grid-column: 2; }
+.list__g { grid-row: 1 / span 2; width: 34px; }
+.list__g svg { display: block; width: 100%; height: auto; }
+@media (max-width: 760px) {
+  .hfig { padding: 18px 12px 14px; border-radius: 22px; }
+  .hfig__s { margin: 0 -4px; padding-bottom: 6px; }
+  /* Below this width the labels would shrink past reading size, so the figure scrolls instead. */
+  .hfig__s svg { min-width: 900px; }
+}
+
+/* The swipe hint only appears where the figure actually scrolls. */
+.hfig__swipe { display: none; }
+@media (max-width: 760px) { .hfig__swipe { display: block; font-size: 12.5px; color: var(--ink3); margin-top: 10px; } }

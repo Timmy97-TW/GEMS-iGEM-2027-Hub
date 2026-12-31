@@ -372,7 +372,7 @@
     const body = list.length
       ? `<ul class="list">${list.slice(0, 3).map(f => `<li><p><a href="research.html#${esc(f.id)}"><b>${esc(L(f.head))}</b></a></p><small>${[f.by, md(f.wk)].filter(Boolean).map(esc).join(" · ")}</small></li>`).join("")}</ul>`
         + `<p class="note">${tx(`本週 ${sm.week} 個 · 累計 ${sm.total} 個，${sm.people} 個人`, `${sm.week} this week · ${sm.total} in all, by ${sm.people} ${plural(sm.people, "person", "people")}`)}</p>`
-      : `<ul class="list">${sm.byDeck.map(k => `<li><p><a href="d-${esc(k.id)}.html"><b>${esc(L(k.t))}</b></a></p><small>${k.n ? tx(`${k.n} 個發現`, `${k.n} ${plural(k.n, "finding", "findings")}`) : tx("還沒有人貼", "nothing yet")}</small></li>`).join("")}</ul>`
+      : `<ul class="list list--g">${sm.byDeck.map(k => `<li><span class="list__g">${hglyph(k.id, k.c)}</span><p><a href="d-${esc(k.id)}.html"><b>${esc(L(k.t))}</b></a></p><small>${k.n ? tx(`${k.n} 個發現`, `${k.n} ${plural(k.n, "finding", "findings")}`) : tx("還沒有人貼", "nothing yet")}</small></li>`).join("")}</ul>`
         + `<p class="note">${tx("讀到有用的東西就做一張卡：你弄懂了什麼、團隊因此可以做什麼。", "Read something useful, then make a card: what you figured out and what the team can do about it.")}</p>`;
     return tile(tx("研究發現", "Findings"), more("research.html", sm.total ? tx(`${sm.total} 個`, `${sm.total}`) : tx("三個方向", "Three directions")), body, "o3");
   };
@@ -657,7 +657,20 @@
   }
   const sheetClose = () => { const el = $("#sheet"); if (!el || !el.classList.contains("is-open")) return; el.classList.remove("is-open"); const b = $(`[data-ev="${S.ev}"]`); S.ev = ""; try { history.replaceState(null, "", location.pathname + location.search); } catch (x) {} if (b) b.focus(); };
 
-  P.calendar = [() => head([longDate(TODAY)], tx("行事曆", "Calendar"), ""), () => {
+  const seasonFig = () => {
+    if (!PHASES.length) return "";
+    const nice = { phase: "phase", crunch: "crunch", trip: "trip", break: "break" };
+    const bands = BANDS.filter(b => nice[b.kind]).map(b => ({ kind: b.kind, s: b.s, e: b.e, n: L(b.n) }));
+    // Which dates get pinned is a judgement, so data/season.js makes it: a node with pin:true. Without any,
+    // the figure draws the band alone rather than guessing.
+    const gates = NODES.filter(n => n.pin && n.date >= KICK).map(n => ({ d: n.date, t: L(n.t), sub: md(n.date) }));
+    return hfig("season", { bands, gates, today: TODAY >= KICK && TODAY <= LAST ? TODAY : "",
+      todayLabel: tx("今天", "today"),
+      kick: tx("整個賽季", "THE WHOLE SEASON"), title: tx("我們走到哪裡了", "Where we are"),
+      sub: tx("每一段是一個階段，直線是不能動的日期。", "Each block is a phase; each line is a date that cannot move."),
+      foot: tx("八月以後的日期暫定。詳細的里程碑在 Roadmap。", "Dates after August are provisional. The milestones themselves are on the Roadmap.") });
+  };
+  P.calendar = [() => head([longDate(TODAY)], tx("行事曆", "Calendar"), ""), () => sec(seasonFig()), () => {
     const kinds = calKinds(), groups = CGROUPS.filter(g => g !== "all" && EV.some(e => e.group.includes(g)));
     const tasks = [...new Set(EV.flatMap(e => (e.task ? [e.task, e.taskP] : [])).filter(Boolean))].sort();
     const mon = weekOf(S.cd), n = EV.filter(shown).length, step = { list: tx("四週", "four weeks"), month: tx("一個月", "month"), week: tx("一週", "week") }[S.cv];
@@ -720,6 +733,16 @@
   // Where credit is actually recorded, drawn above the board into <section id="pre"> on attributions.html.
   // It is the first thing on the page while the board is still empty, because at that point the page's job is
   // not to show a record but to tell a student how one gets made. Once the board has weeks, this moves below it.
+  // Figures come from assets/fig.js, drawn in S.lang. A name that is not a figure draws nothing, so every
+  // figure on these pages is an addition to prose that already stands on its own.
+  const FIGLIB = () => (typeof HubFig === "object" && HubFig ? HubFig : null);
+  function hfig(name, data) {
+    const F = FIGLIB(); if (!F || !name || !F.has(name)) return "";
+    const svg = F.svg(name, S.lang, data); if (!svg) return "";
+    return `<figure class="hfig"><div class="hfig__s">${svg}</div><figcaption class="hfig__swipe">${tx("← 左右滑動看完整張圖", "Swipe sideways for the whole figure")}</figcaption></figure>`;
+  }
+  const hglyph = (kind, c) => { const F = FIGLIB(); return F && F.glyph ? F.glyph(kind, c) : ""; };
+
   const creditsLede = () => {
     const F = ext("HubFindings"), fs = F ? safeCall(() => F.summary(TODAY)) : null;
     const weeks = BD && Array.isArray(BD.weeks) ? BD.weeks.length : 0;
@@ -736,6 +759,7 @@
       <h1 class="h1">${tx("你做的事，怎麼被記下來", "How what you do gets recorded")}</h1>
       <p class="lede">${tx("iGEM 要每一隊在 wiki 凍結前交一份 Attributions：誰做了什麼、哪裡有人幫忙。十月才回想，只會剩下模糊的功勞，對做最多的人最不公平。所以我們每週記。",
         "Before the wiki freezes, iGEM asks every team for an Attributions page: who did what, and where they had help. Reconstructing it in October leaves everyone with the same vague credit, which is least fair to whoever did the most. So we record it weekly.")}</p></div>
+      ${hfig("attr-loop")}
       <ul class="cred">${where.map(w => `<li><h3>${esc(w.t)}</h3><p>${esc(w.d)}</p>${w.n ? `<p class="cred__n">${esc(w.n)}</p>` : ""}${w.go ? `<p class="cred__go">${w.go}</p>` : ""}</li>`).join("")}</ul>
       <p class="note">${tx("這一頁不放成績、評語，也不放誰沒交。只有做了什麼。", "This page holds no grades, no reviews and no list of who has not handed in. Only what was done.")}${weeks ? "" : ` ${tx("下面的看板會在第一次週更之後出現。", "The board below fills in after the first weekly update.")}`}</p>`, "sec--first");
   };

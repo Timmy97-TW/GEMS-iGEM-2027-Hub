@@ -916,14 +916,6 @@
   const G = [
     ["site", ["本站的編號", "IDs on this site"], () => `<h2 class="h2">${tx("本站的編號", "IDs on this site")}<span class="tn">${SITE_IDS.length}</span></h2>
       <ul class="ids ids--site">${SITE_IDS.map(([c, zh, en, href]) => `<li><code>${c}</code><h3><a href="${href}">${tx(zh, en)}</a></h3></li>`).join("")}</ul>`],
-    ["ids", ["Hub 試算表的 ID", "Hub Sheet IDs"], () => { const ids = REF_IDS(), ch = sea("chains").filter(c => Array.isArray(c.ids)); return ids.length ? `<h2 class="h2">${tx("Hub 試算表的 ID", "Hub Sheet IDs")}<span class="tn">${ids.length}</span></h2>
-      ${ch.length ? `<div class="chains">${ch.map(c => `<p><b>${esc(L(c.name))}</b>${c.ids.map(x => `<code>${esc(x)}</code>`).join("<span>→</span>")}</p>`).join("")}</div>` : ""}
-      <ul class="ids">${ids.map(r => `<li><code>${esc(r[0])}</code><h3>${esc(L(r[1]))}</h3>${r[3] ? `<p>${esc(r[3])}</p>` : ""}</li>`).join("")}</ul>` : ""; }],
-    ["names", ["檔名", "File names"], () => { const parts = [["var(--blue)", "20270412", tx("日期", "Date"), tx("年月日八碼", "Eight digits")], ["var(--green)", "R0412", "ID", tx("屬於哪一筆紀錄", "The record it belongs to")], ["var(--violet)", "label", tx("標籤", "Label"), tx("幾個英文字，用連字號", "A few words, hyphenated")], ["var(--amber)", "v2", tx("版本", "Version"), tx("改了就加一，不寫 final", "Add one per change, never “final”")]];
-      return `<div class="h2row"><h2 class="h2">${tx("檔名", "File names")}</h2></div>
-      <div class="tile"><p class="name__ex">${parts.map(([c, ex]) => `<i style="--c:${c}">${ex}</i>`).join("<u>_</u>")}</p><div class="name__k">${parts.map(([c, , k, d]) => `<p><b><i style="--c:${c}"></i>${esc(k)}</b>${esc(d)}</p>`).join("")}</div></div>`; }],
-    ["tabs", ["Hub 分頁", "Hub tabs"], () => { const t = REF_TABS(); return t.length ? `<div class="h2row"><h2 class="h2">${tx("Hub 試算表的分頁", "Hub Sheet tabs")}<span class="tn">${t.length}</span></h2></div>
-      <ul class="ids ids--tab">${t.map(h => `<li><h3>${esc(h.tab)}</h3><p>${esc(L(h.why))}</p></li>`).join("")}</ul>` : ""; }],
     ["gates", ["關卡", "Gates"], () => { const g = REF_GATES(); return g.length ? `<h2 class="h2">${tx("關卡", "Gates")}<span class="tn">${g.length}</span></h2>
       <ol class="rules">${g.map(x => `<li><h3>${esc(L(x.t))}</h3><p>${esc(L(x.rule))}</p></li>`).join("")}</ol>` : ""; }],
     ["rules", ["規則", "Rules"], () => { const p = REF_RULES(); return p.length ? `<div class="h2row"><h2 class="h2">${tx("規則", "Rules")}<span class="tn">${p.length}</span></h2></div>
@@ -984,8 +976,6 @@
     ROS.forEach(p => add("member", p.n, "", "team.html#roster"));
     ASKS.forEach(a => add("ask", L(a.q), L(a.a), "team.html#ask", `${both(a.q)} ${both(a.a)}`));
     SITE_IDS.forEach(([c, zh, en, href]) => add("id", `${c} · ${tx(zh, en)}`, tx("本站的編號", "IDs on this site"), "guide.html#site", `${zh} ${en}`));
-    REF_IDS().forEach(r => add("id", `${r[0]} · ${L(r[1])}`, r[3] || tx("Hub 試算表", "Hub Sheet"), "guide.html#ids", both(r[1])));
-    REF_TABS().forEach(h => add("rec", h.tab, L(h.why), "guide.html#tabs", both(h.why)));
     REF_RULES().forEach(p => add("rule", L(p.t), L(p.d), "guide.html#rules", `${both(p.t)} ${both(p.d)}`));
     REF_GATES().forEach(g => add("rule", L(g.t), L(g.rule), "guide.html#gates", `${both(g.t)} ${both(g.rule)}`));
     return E;

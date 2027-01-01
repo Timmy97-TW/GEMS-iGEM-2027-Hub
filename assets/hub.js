@@ -200,7 +200,7 @@
   ].map(([k, href, zh, en]) => ({ k, href, zh, en }));
   const MORE = [
     ["weekly", "weekly.html", "週報", "Weekly"], ["start", "start.html", "從這裡開始", "Start here"], ["me", "me.html", "我的", "Mine"], ["roadmap", "roadmap.html", "Roadmap", "Roadmap"],
-    ["homework", "homework.html", "作業", "Homework"],
+    ["homework", "homework.html", "作業", "Homework"], ["class", "class.html", "課堂", "Class"],
     ["team", "team.html", "團隊", "Team"], ["guide", "guide.html", "參考", "Reference"], ["write", "write.html", "更新", "Update"]
   ].map(([k, href, zh, en]) => ({ k, href, zh, en }));
   // Pages that exist but hold nothing yet. They are not in the nav, the footer or the search: Today links to each one
@@ -826,7 +826,7 @@
 
   // ----- Attributions -----
   P.roadmap = []; P.research = [];   // rendered by assets/core.js into #core
-  P.project = []; P.proposal = []; P.tasks = []; P.weekly = []; P.training = []; P.lab = []; P.start = []; P.me = []; P.deliverables = []; P.runs = []; P.write = []; P.direction = [];   // each rendered by its own script (assets/<page>.js) into <section id="page">
+  P.project = []; P.proposal = []; P.tasks = []; P.weekly = []; P.training = []; P.lab = []; P.start = []; P.me = []; P.deliverables = []; P.runs = []; P.write = []; P.direction = []; P.class = [];   // each rendered by its own script (assets/<page>.js) into <section id="page">
   // Where credit is actually recorded, drawn above the board into <section id="pre"> on attributions.html.
   // It is the first thing on the page while the board is still empty, because at that point the page's job is
   // not to show a record but to tell a student how one gets made. Once the board has weeks, this moves below it.

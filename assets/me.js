@@ -137,7 +137,10 @@
     const mine = new Set(ts.map(t => t.id));
     const items = arr(post.next).filter(n => n && isText(n.t) && (n.task && mine.has(n.task) ? true : n.owner === "all" || (!n.owner && !n.task)));
     if (!items.length) return "";
+    const links = arr(safe(() => LINKS));
     return card(tx("本週要做的", "To do this week"), [`weekly.html#${esc(post.week)}`, tx("週報", "Weekly")], `<ul class="me-list">${items.map(n => { const done = !!safe(() => W.isDone(n)), own = n.task && mine.has(n.task);
+      const lk = !own && !done && n.link ? links.find(l => l && l.id === n.link && isText(l.t) && /^https:\/\/[^\s"'<>]+$/.test(l.url || "")) : null;
+      if (lk) return `<li class="me-check"><a href="${esc(lk.url)}" target="_blank" rel="noopener"><i class="me-tick" role="img" aria-label="${tx("還沒完成", "Not done")}"></i><span class="me-t">${esc(L(n.t))}</span><span class="me-m me-open">${esc(L(lk.t))} ↗</span></a></li>`;
       const body = `<i class="me-tick${done ? " is-on" : ""}" role="img" aria-label="${done ? tx("完成", "Done") : tx("還沒完成", "Not done")}"></i><span class="me-t${done ? " is-done" : ""}">${esc(L(n.t))}${own ? `<small class="me-mine">${tx("你的任務", "your task")}</small>` : ""}</span>${isDate(n.due) && !done ? `<span class="me-m"><time datetime="${n.due}">${(d => d === 0 ? tx("今天截止", "Due today") : tx(`${md(n.due)} 截止`, `Due ${md(n.due)}`) + (d < 0 ? tx(` · 逾期 ${-d} 天`, ` · ${-d} ${d === -1 ? "day" : "days"} overdue`) : ""))(diff(NOW, n.due))}</time></span>` : ""}`;
       return `<li class="me-check">${own ? `<a href="tasks.html#${esc(n.task)}">${body}</a>` : `<div>${body}</div>`}</li>`; }).join("")}</ul>`, "week");
   }
@@ -205,10 +208,10 @@
   function render() {
     if (!S.who || S.pick) { el.innerHTML = picker(); filterNames(); return; }
     const ts = part(myTasks) || [], up = part(() => upcoming(part(events) || [], ts)) || [];
-    const body = [part(() => nextCard(up[0])), part(() => tasksCard(ts)), part(() => weekCard(ts)), part(() => calendarCard(up.slice(1))), part(homeworkCard), part(trainingCard), part(startCard)].join("");
+    // What the member can act on comes first: to-dos, tasks, homework, the checklist. Dates and training follow.
+    const body = [part(() => nextCard(up[0])), part(() => weekCard(ts)), part(() => tasksCard(ts)), part(homeworkCard), part(startCard), part(() => calendarCard(up.slice(1))), part(trainingCard)].join("");
     el.innerHTML = `<div class="wrap"><div class="me-hero"><p class="eyebrow">${esc(mdw(NOW))}</p>
-        <div class="me-id"><h1 class="h1">${esc(S.who)}</h1><button class="me-swap" data-swap>${tx("換人", "Change")}</button></div>
-        ${H("HubTasks") && !ts.length ? `<p class="me-quiet">${tx("還沒有任務。", "No task yet.")}</p>` : ""}</div>
+        <div class="me-id"><h1 class="h1">${esc(S.who)}</h1><button class="me-swap" data-swap>${tx("換人", "Change")}</button></div></div>
       <div class="me-grid">${body}</div></div>`;
     carry();
   }

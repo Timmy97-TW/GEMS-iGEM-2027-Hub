@@ -837,3 +837,33 @@ html:lang(zh-Hant) .hm__h1 { letter-spacing: -.01em; line-height: 1.2; }
 .hm__goals .th { align-items: center; }
 
 .hm__dirs ~ .tile { grid-column: 1 / -1; }
+
+/* ---------- Growth (attributions.html): three routes as linked rows, and the folds under them ---------- */
+.gro { margin-top: 8px; border-bottom: 1px solid var(--line); }
+.gro > li { border-top: 1px solid var(--line); }
+.gro > li > * { display: grid; grid-template-columns: 9px minmax(0, 240px) minmax(0, 1fr) auto auto; gap: 6px 16px; align-items: baseline; padding: 16px 0; }
+.gro i { width: 9px; height: 9px; border-radius: 50%; align-self: center; }
+.gro b { font-size: 17px; font-weight: 600; }
+.gro span { font-size: 15px; color: var(--ink2); }
+.gro strong { font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.gro em { font-style: normal; font-size: 15px; color: var(--blue); white-space: nowrap; grid-column: 5; }
+.gro a:hover b { color: var(--blue); }
+details.lg.gro__why { margin-top: 0; border-top: 0; }
+details.lg.gro__why:last-child { border-bottom: 1px solid var(--line); }
+.gro__why > p, .gro__why dd { font-size: 15.5px; line-height: 1.6; color: var(--ink2); }
+.gro__why > p a { color: var(--blue); }
+.gro__why dl { margin: 18px 0; }
+.gro__why dt { font-size: 15.5px; font-weight: 600; margin-top: 12px; }
+.gro__fine { display: block; margin: 18px 0 0; }
+.gro__fine p { font-size: 14px; color: var(--ink3); margin-top: 6px; }
+body[data-page="credits"] #main details.lg:first-child { margin-top: 0; }
+body[data-page="credits"] #main details.lg > .out { margin-top: 4px; }
+@media (max-width: 720px) {
+  .gro > li > * { grid-template-columns: 9px minmax(0, 1fr) auto; padding: 14px 0; }
+  .gro span { grid-column: 2 / -1; }
+  .gro strong { grid-column: 2; }
+  .gro em { grid-column: 3; grid-row: 1; }
+}
+details.lg.gro__why, details.lg.gro__why:last-child { border-bottom: 0; }
+#pre:has(+ #board[hidden]) .sec { padding-bottom: 0; }
+#board[hidden] + #main > .sec:first-child { padding-top: 0; }

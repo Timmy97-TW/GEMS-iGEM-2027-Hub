@@ -1,5 +1,5 @@
-// Start here (start.html): the first-day checklist, the year in one strip, the weekly rhythm, where to find
-// things and who to ask. Renders into <section id="page">, outside hub.js's #main.
+// Start here (start.html): the first-day checklist with its ring, the year as one strip, the weekly cycle,
+// where to find things (folded) and who to ask. Renders into <section id="page">, outside hub.js's #main.
 // Data: data/start.js (START). Also read when present: SEASON (phases), LINKS (link ids). No requests.
 // The first half is DOM-free and ends in window.HubStart, so other pages can load this file for the data alone.
 (() => {
@@ -99,21 +99,81 @@
     attributions: ["貢獻與成長", "Growth"], homework: ["作業", "Homework"], links: ["連結", "Links"], team: ["團隊", "Team"], index: ["今天", "Today"], lab: ["Lab", "Lab"], training: ["訓練", "Training"] };
   const pageName = href => { const k = href.split(/[.?#]/)[0]; return PAGES[k] ? tx(...PAGES[k]) : k; };
 
-  // ---------- the year ----------
+  // ---------- the year: one picture ----------
+  // Wide screens get a strip: one column per phase, as wide as the phase is long but never narrower than its name,
+  // with the fixed dates flagged above it and today marked. Narrow screens get the same items down a rail.
+  // Plan entries with no date cannot sit on the strip, so they follow it as a short list.
   const phases = arr((get(() => SEASON) || {}).bands).filter(b => b && ["phase", "crunch", "trip"].includes(b.kind) && isDay(b.s) && isDay(b.e) && b.e >= b.s && b.n).sort((a, b) => a.s.localeCompare(b.s));
   const here = () => phases.find(p => TODAY >= p.s && TODAY <= p.e) || null;
   const year = () => {
     if (!phases.length && !D.plan.length) return "";
-    const y0 = phases.length ? phases[0].s : "", y1 = phases.length ? phases[phases.length - 1].e : "", span = phases.length ? diff(y0, y1) + 1 : 1;
-    const x = d => Math.max(0, Math.min(100, (diff(y0, d) / span) * 100)), cur = here(), inYear = phases.length && TODAY >= y0 && TODAY <= y1;
-    const bar = phases.length ? `<div class="s-bar" aria-hidden="true">${phases.map(p => `<i class="${p === cur ? "is-here" : p.e < TODAY ? "is-past" : ""}" style="left:${x(p.s).toFixed(2)}%;width:${Math.max(.8, x(p.e) - x(p.s) + 100 / span).toFixed(2)}%"></i>`).join("")}${inYear ? `<b class="${x(TODAY) < 8 ? "is-l" : x(TODAY) > 92 ? "is-r" : ""}" style="left:${x(TODAY).toFixed(2)}%"><span>${tx("今天", "Today")}</span></b>` : ""}</div>` : "";
-    const list = phases.length ? `<ol class="s-ph">${phases.map(p => `<li class="${p === cur ? "is-here" : p.e < TODAY ? "is-past" : ""}"><time>${esc(md(p.s))} – ${esc(md(p.e))}</time><p>${esc(L(p.n))}${p === cur ? `<b>${tx("你在這裡", "You are here")}</b>` : ""}</p></li>`).join("")}</ol>` : "";
-    const plan = D.plan.length ? `<ol class="s-ph s-plan">${D.plan.map(p => `<li class="${p.d && p.d < TODAY ? "is-past" : ""}"><time${p.d ? ` datetime="${p.d}"` : ""}>${esc(p.d ? md(p.d) : L(p.when))}</time><p>${esc(L(p.t))}</p></li>`).join("")}</ol>` : "";
-    return `<section class="s-sec"><h2>${tx("這一年", "The year")}</h2>${bar}
-      <div class="s-two">${list ? `<div><h3>${tx("階段", "Phases")}</h3>${list}</div>` : ""}${plan ? `<div><h3>${tx("已經定下來的事", "What is already set")}</h3>${plan}</div>` : ""}</div></section>`;
+    const cur = here(), dated = D.plan.filter(p => p.d).sort((a, b) => a.d.localeCompare(b.d)), loose = D.plan.filter(p => !p.d);
+    const state = p => (p === cur ? " is-here" : p.e < TODAY ? " is-past" : "");
+    let pic = "";
+    if (phases.length) {
+      const y0 = phases[0].s, y1 = phases[phases.length - 1].e, inYear = TODAY >= y0 && TODAY <= y1, on = dated.filter(p => p.d >= y0 && p.d <= y1);
+      const cols = [], cells = [];
+      phases.forEach((p, i) => { const gap = i ? diff(phases[i - 1].e, p.s) - 1 : 0; if (gap > 0) cols.push(`minmax(0,${gap}fr)`); cols.push(`minmax(min-content,${diff(p.s, p.e) + 1}fr)`);
+        cells.push(`<li class="${state(p).trim()}" data-s="${p.s}" data-e="${p.e}" style="grid-column:${cols.length}"><i></i><b>${esc(L(p.n))}</b><time>${esc(md(p.s))} – ${esc(md(p.e))}</time></li>`); });
+      const top = [...on.map(p => `<div class="s-fl${p.d < TODAY ? " is-past" : ""}" data-d="${p.d}"><span><time datetime="${p.d}">${esc(md(p.d))}</time>${esc(L(p.t))}</span></div>`),
+        inYear ? `<div class="s-fl is-today" data-d="${TODAY}"><span>${tx("今天", "Today")}</span></div>` : ""].join("");
+      const wide = `<div class="s-yr">${top ? `<div class="s-yr__top">${top}</div>` : ""}<ol class="s-yr__g" style="grid-template-columns:${cols.join(" ")}">${cells.join("")}</ol></div>`;
+      const rows = [...phases.map(p => ({ at: p.s, k: 1, h: `<li class="is-ph${state(p)}"><i></i><p>${esc(L(p.n))}</p><time>${esc(md(p.s))} – ${esc(md(p.e))}</time></li>` })),
+        ...on.map(p => ({ at: p.d, k: 0, h: `<li class="is-fl${p.d < TODAY ? " is-past" : ""}"><i></i><p>${esc(L(p.t))}</p><time datetime="${p.d}">${esc(md(p.d))}</time></li>` })),
+        ...(inYear ? [{ at: TODAY, k: 2, h: `<li class="is-today"><i></i><p><span>${tx("今天", "Today")}</span></p><time>${esc(md(TODAY))}</time></li>` }] : [])]
+        .sort((a, b) => a.at.localeCompare(b.at) || a.k - b.k);
+      pic = `${wide}<ol class="s-yv">${rows.map(r => r.h).join("")}</ol>`;
+      loose.unshift(...dated.filter(p => !on.includes(p)));
+    } else loose.unshift(...dated);
+    const rest = loose.length ? `<ul class="s-soon">${loose.map(p => `<li><time${p.d ? ` datetime="${p.d}"` : ""}>${esc(p.d ? md(p.d) : L(p.when))}</time><p>${esc(L(p.t))}</p></li>`).join("")}</ul>` : "";
+    return `<section class="s-sec" id="year"><h2>${tx("這一年", "The year")}</h2>${pic}${rest}</section>`;
+  };
+  // Puts the flags and today on the strip once it has been laid out. A flag hangs from a hairline at its date, to the
+  // right or, flipped, to the left. Every way of flipping is tried; the one that keeps the labels closest to the bar
+  // wins. A label never sits across another label or another flag's hairline.
+  const place = () => {
+    const yr = root.querySelector(".s-yr"), box = yr && yr.querySelector(".s-yr__top"); if (!box || !yr.offsetWidth) return;
+    const W = yr.clientWidth, GAP = 12, x0 = yr.getBoundingClientRect().left;
+    const segs = [...yr.querySelectorAll(".s-yr__g > li")].map(li => { const r = li.getBoundingClientRect(); return { s: li.dataset.s, e: li.dataset.e, l: r.left - x0, r: r.right - x0 }; });
+    const at = d => { for (let i = 0; i < segs.length; i++) { const g = segs[i], n = segs[i + 1];
+        if (d < g.s) return g.l;
+        if (d <= g.e) return g.l + (g.r - g.l) * (diff(g.s, d) + .5) / (diff(g.s, g.e) + 1);
+        if (n && d < n.s) return g.r + (n.l - g.r) * diff(g.e, d) / diff(g.e, n.s); }
+      return segs.length ? segs[segs.length - 1].r : 0; };
+    const els = [...box.querySelectorAll(".s-fl")], fixed = [], it = [];
+    els.forEach(el => {
+      const lab = el.firstElementChild, x = at(el.dataset.d), w = lab.offsetWidth, h = lab.offsetHeight;
+      el.classList.remove("is-r"); lab.style.marginLeft = ""; el.style.left = `${x.toFixed(1)}px`;
+      if (el.classList.contains("is-today")) { const l = Math.max(0, Math.min(W - w, x - w / 2)); lab.style.marginLeft = `${(l - x).toFixed(1)}px`; el.style.setProperty("--y", "7px"); fixed.push({ x, l, r: l + w, y: 7, b: 7 + h }); return; }
+      it.push({ el, x, o: [{ l: x, r: x + w, h, ok: x + w <= W }, { l: x - w, r: x, h, ok: x - w >= 0 }] });
+    });
+    const hit = (a, c) => a.l < c.r + GAP && c.l < a.r + GAP, under = (st, c) => st > c.l - 3 && st < c.r + 3;
+    // one way of flipping (bit i set = flag i flipped): each label's distance from the bar, or null if it cannot be drawn
+    const lay = mask => {
+      const c = it.map((t, i) => ({ ...t.o[mask >> i & 1], x: t.x, f: mask >> i & 1, y: -1 })), left = new Set(c.keys());
+      if (c.some(k => !k.ok)) return null;
+      while (left.size) {
+        // next: a label with no unplaced hairline running through it
+        const i = [...left].find(a => ![...left].some(o => o !== a && under(c[o].x, c[a]))); if (i == null) return null;
+        const k = c[i]; let y = 12, moved = true;
+        while (moved) { moved = false;
+          for (const r of [...fixed, ...c.filter(o => o.y >= 0)]) if ((hit(k, r) && y < r.b + 6 && r.y < y + k.h + 6) || (under(r.x, k) && y < r.b + 6)) { y = r.b + 6; moved = true; } }
+        if (c.some(o => o.y >= 0 && under(k.x, o) && o.y < y)) return null;   // this hairline would run through a placed label
+        k.y = y; k.b = y + k.h; left.delete(i);
+      }
+      return c;
+    };
+    let best = null, cost = 1e9;
+    for (let m = 0; m < 1 << Math.min(it.length, 10); m++) { const c = lay(m); if (!c) continue; const v = Math.max(0, ...c.map(k => k.b)) * 100 + c.reduce((n, k) => n + k.y / 10 + k.f, 0); if (v < cost) { cost = v; best = c; } }
+    if (!best) { let y = 12; best = it.map(t => { const k = { ...t.o[0], f: 0, y, b: y + t.o[0].h }; y = k.b + 6; return k; }); }   // nothing fits: stack them
+    best.forEach((k, i) => { it[i].el.classList.toggle("is-r", !!k.f); it[i].el.style.setProperty("--y", `${k.y}px`); });
+    box.style.height = `${Math.max(0, ...fixed.map(f => f.b), ...best.map(k => k.b))}px`;
   };
 
   // ---------- render ----------
+  const CHEV = '<svg class="s-chev" viewBox="0 0 12 12" aria-hidden="true"><path d="m3 4.5 3 3 3-3"/></svg>';
+  const open = new Set();   // which folds are open, so a tick (which redraws) does not close them
+  const fold = k => `data-k="${esc(k)}"${open.has(k) ? " open" : ""}`;
   const stepLink = s => {
     const k = s.link;
     if (k.kind === "page") return `<a class="s-go" href="${esc(keep(k.href))}">${esc(pageName(k.href))} →</a>`;
@@ -121,11 +181,13 @@
     if (k.kind === "closed") return `<span class="s-go is-closed">${esc(k.label ? L(k.label) : "")}${tx("（尚未開放）", " (not open yet)")}</span>`;
     return "";
   };
+  const ring = P => { const R = 52, C = 2 * Math.PI * R, f = P.total ? P.done / P.total : 0;
+    return `<div class="s-ring${P.total && P.done === P.total ? " is-full" : ""}" role="img" aria-label="${tx(`完成 ${P.done} / ${P.total}`, `${P.done} of ${P.total} done`)}"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="${R}"/>${P.done ? `<circle class="s-ring__on" cx="60" cy="60" r="${R}" stroke-dasharray="${(C * f).toFixed(2)} ${C.toFixed(2)}" transform="rotate(-90 60 60)"/>` : ""}</svg><p><b>${P.done}</b><span>/ ${P.total}</span></p></div>`; };
   // Instructors only (index.html?staff stores gems27.staff on this device): what the page left out of the data file, and why.
   const staffNote = (list, demo) => { let on = false; try { on = localStorage.getItem("gems27.staff") === "1"; } catch (e) {}
     const w = root.querySelector(".wrap"); if (!on || demo || !w || !list.length) return;
     w.insertAdjacentHTML("beforeend", `<details class="staff-note" id="problems"><summary>${tx(`${list.length} 筆資料有問題`, `${list.length} data problem${list.length === 1 ? "" : "s"}`)}</summary><ul>${list.map(p => `<li><b>${esc([p.id, p.field].filter(Boolean).join(" · "))}</b>${esc(L(p.why))}</li>`).join("")}</ul></details>`); };
-  const render = () => { draw(); staffNote(D.problems, false); };
+  const render = () => { draw(); staffNote(D.problems, false); place(); };
   const draw = () => {
     const P = progress(), have = new Set(P.ids), cur = here(), nextP = phases.find(p => p.s > TODAY), nextPlan = D.plan.find(p => p.d && p.d >= TODAY);
     const lede = [cur ? tx(`現在是 ${L(cur.n)}，到 ${md(cur.e)}。`, `Now: ${L(cur.n)}, until ${md(cur.e)}.`) : nextP ? tx(`下一個階段是 ${L(nextP.n)}，${md(nextP.s)} 開始。`, `Next phase: ${L(nextP.n)}, from ${md(nextP.s)}.`) : "",
@@ -133,14 +195,17 @@
     const empty = !D.steps.length && !D.rhythm.length && !D.where.length && !D.ask.length && !phases.length && !D.plan.length;
     if (empty) { root.innerHTML = `<div class="wrap"><header class="s-hero"><h1 class="h1">${tx("從這裡開始", "Start here")}</h1><p class="lede">${tx("還沒有內容。", "No content yet.")}</p></header></div>`; return; }
 
-    const steps = D.steps.length ? `<section class="s-first tile"><header><h2>${tx("第一天", "Day one")}</h2><span><b>${P.done}</b> / ${P.total}${P.done ? `<button class="s-reset" data-reset>${tx("重設", "Reset")}</button>` : ""}</span></header>
-      <ol class="s-steps">${D.steps.map(s => { const on = have.has(s.id);
-        return `<li class="${on ? "is-done" : ""}"><button role="checkbox" aria-checked="${on}" data-step="${esc(s.id)}">${CHECK(on)}<span><b>${esc(L(s.t))}</b>${s.d ? `<small>${esc(L(s.d))}</small>` : ""}</span></button>${stepLink(s)}</li>`; }).join("")}</ol>
-      <p class="s-fine">${tx("勾選只存在這台裝置。", "Ticks are saved on this device only.")}</p></section>` : "";
-    const rhythm = D.rhythm.length ? `<section class="s-sec"><h2>${tx("每一週", "Every week")}</h2><div class="s-rhy">${D.rhythm.map((r, i) => { const body = `<i>${i + 1}</i><h3>${esc(L(r.t))}</h3>${r.d ? `<p>${esc(L(r.d))}</p>` : ""}${r.to ? `<span>${esc(pageName(r.to))} →</span>` : ""}`;
-      return r.to ? `<a class="tile" href="${esc(keep(r.to))}">${body}</a>` : `<div class="tile">${body}</div>`; }).join("")}</div></section>` : "";
-    const where = D.where.length ? `<section class="s-sec"><h2>${tx("要找的東西在哪", "Where to find it")}</h2><ul class="s-map">${D.where.map(w => `<li><a href="${esc(keep(w.to))}"><span>${esc(L(w.q))}</span><b>${esc(pageName(w.to))} →</b></a></li>`).join("")}</ul></section>` : "";
-    const ask = D.ask.length ? `<section class="s-sec"><h2>${tx("該問誰", "Who to ask")}</h2><dl class="s-ask">${D.ask.map(a => `<div><dt>${esc(L(a.q))}</dt><dd>${esc(L(a.a))}</dd></div>`).join("")}</dl></section>` : "";
+    // A step with a description: the circle ticks it, the title unfolds the description. Without one, the whole row ticks.
+    const steps = D.steps.length ? `<section class="s-first tile" id="day-one"><header><h2>${tx("第一天", "Day one")}</h2>${ring(P)}
+        <p class="s-fine">${tx("勾選只存在這台裝置。", "Ticks are saved on this device only.")}${P.done ? `<button class="s-reset" data-reset>${tx("重設", "Reset")}</button>` : ""}</p></header>
+      <ol class="s-steps">${D.steps.map(s => { const on = have.has(s.id), t = esc(L(s.t));
+        return `<li class="${on ? "is-done" : ""}">${s.d
+          ? `<button role="checkbox" aria-checked="${on}" aria-label="${t}" data-step="${esc(s.id)}">${CHECK(on)}</button><details ${fold("step-" + s.id)}><summary><b>${t}${CHEV}</b></summary><p>${esc(L(s.d))}</p></details>`
+          : `<button class="is-wide" role="checkbox" aria-checked="${on}" data-step="${esc(s.id)}">${CHECK(on)}<b>${t}</b></button>`}${stepLink(s)}</li>`; }).join("")}</ol></section>` : "";
+    const rhythm = D.rhythm.length ? `<section class="s-sec" id="week"><h2>${tx("每一週", "Every week")}</h2><div class="s-cyc" style="--n:${D.rhythm.length}">${D.rhythm.length > 1 ? '<span class="s-loop" aria-hidden="true"></span>' : ""}<ol>${D.rhythm.map((r, i) =>
+      `<li><i>${i + 1}</i><div>${r.d ? `<details ${fold("week-" + i)}><summary><h3>${esc(L(r.t))}${CHEV}</h3></summary><p>${esc(L(r.d))}</p></details>` : `<h3>${esc(L(r.t))}</h3>`}${r.to ? `<a href="${esc(keep(r.to))}">${esc(pageName(r.to))} →</a>` : ""}</div></li>`).join("")}</ol></div></section>` : "";
+    const where = D.where.length ? `<details class="s-sec s-fold" id="where" ${fold("where")}><summary><h2>${tx("要找的東西在哪", "Where to find it")}</h2><span>${D.where.length}</span>${CHEV}</summary><ul class="s-map">${D.where.map(w => `<li><a href="${esc(keep(w.to))}"><span>${esc(L(w.q))}</span><b>${esc(pageName(w.to))} →</b></a></li>`).join("")}</ul></details>` : "";
+    const ask = D.ask.length ? `<section class="s-sec" id="ask"><h2>${tx("該問誰", "Who to ask")}</h2><dl class="s-ask">${D.ask.map(a => `<div><dt>${esc(L(a.q))}</dt><dd>${esc(L(a.a))}</dd></div>`).join("")}</dl></section>` : "";
 
     root.innerHTML = `<div class="wrap">
       <header class="s-hero">${D.asof ? `<p class="eyebrow">${tx(`資料截至 ${md(D.asof)}`, `Data as of ${md(D.asof)}`)}</p>` : ""}
@@ -149,6 +214,10 @@
     </div>`;
   };
 
+  root.addEventListener("toggle", e => { const k = e.target && e.target.dataset && e.target.dataset.k; if (k) { if (e.target.open) open.add(k); else open.delete(k); } }, true);
+  if (location.hash === "#where") open.add("where");
+  addEventListener("resize", place);
+  addEventListener("hashchange", () => { if (location.hash === "#where") { const d = document.getElementById("where"); if (d) d.open = true; } });
   root.addEventListener("click", e => {
     const b = e.target.closest("[data-step],[data-reset]"); if (!b) return;
     if ("reset" in b.dataset) { writeTicks([]); render(); const f = root.querySelector("[data-step]"); if (f) f.focus(); return; }

@@ -17,7 +17,7 @@
 
   // ---------- language: the hub's saved choice ----------
   const readLang = () => { const q = QS.get("lang"); if (q === "en" || q === "zh") return q; try { return localStorage.getItem("lang") === "zh" ? "zh" : "en"; } catch (e) { return "en"; } };
-  const S = { lang: readLang(), pl: "*", hot: false, hit: "", open: "", gx: null, rq: QS.get("rq") || "", who: QS.get("who") || "", wk: "", q: "", n: 40 };
+  const S = { lang: readLang(), pl: "*", hot: false, hit: "", open: "", gx: null, rq: QS.get("rq") || "", who: QS.get("who") || "", wk: "", q: "", n: 40, mo: {} };
   const tx = (zh, en) => (S.lang === "zh" ? zh : en);
   const L = o => (o && typeof o === "object" ? o[S.lang] || o.zh || o.en || "" : o || "");
   const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -108,8 +108,8 @@
         : h.now.length ? `${tx("現在", "Now")}<b>${esc(L(h.now[0].t))}</b>${h.now.length > 1 ? ` +${h.now.length - 1}` : ""}`
         : h.next ? `${tx(`${md(h.next.s)} 開始`, `From ${md(h.next.s)}`)}<b>${esc(L(h.next.t))}</b>` : "";
       return `${bad ? `<span class="c-bad">${bad}</span>` : ""}${what ? `<span>${what}</span>` : ""}`; };
-    const tiles = health.map(h => `<button class="c-pipe" data-pl="${h.p.k}"><h3>${esc(L(h.p))}<span>${h.done} / ${h.n}</span></h3>
-      <div class="c-prog" aria-hidden="true">${["done", "doing", "stuck", "todo"].map(k => { const n = h[k]; return n ? `<i style="flex:${n};--c:${ST[k][2]}"></i>` : ""; }).join("")}</div>
+    const tiles = health.map(h => `<button class="c-pipe" data-pl="${h.p.k}"><h3>${esc(L(h.p))}<span>${h.todo === h.n ? tx(`${h.n} 項`, `${h.n} ${plural(h.n, "task", "tasks")}`) : `${h.done} / ${h.n}`}</span></h3>
+      ${h.todo === h.n ? "" : `<div class="c-prog" aria-hidden="true">${["done", "doing", "stuck", "todo"].map(k => { const n = h[k]; return n ? `<i style="flex:${n};--c:${ST[k][2]}"></i>` : ""; }).join("")}</div>`}
       <p>${pipeLine(h)}</p></button>`).join("");
 
     // gantt geometry
@@ -135,16 +135,24 @@
 
     // milestones
     const nextN = allNodes.find(n => n.date >= NOW);
+    // Months fold under their heading. Open by default: from the month of the next milestone on, until five are showing.
+    // S.mo keeps what the reader opened or closed ("2027-03", and "2027-03<" for the part of an open month already past).
     const byMonth = [...new Set(allNodes.map(n => n.date.slice(0, 7)))];
-    const ms = byMonth.map(m => `<section><h3>${tx(`${m.slice(0, 4)} 年 ${+m.slice(5, 7)} 月`, `${MON[+m.slice(5, 7) - 1]} ${m.slice(0, 4)}`)}</h3><ol>${allNodes.filter(n => n.date.slice(0, 7) === m).map(n => {
-      const ts = tasks.filter(t => t.n === n.n), dv = dvLink(n);
-      return `<li id="${esc(n.n)}" class="${n.date < NOW ? "is-past" : ""}${n === nextN ? " is-next" : ""}${S.hit === n.n ? " is-hit" : ""}"><a class="ms-d" href="${esc(keep("calendar.html#" + encodeURIComponent(n.n)))}"><time datetime="${n.date}">${md(n.date)}</time>${n === nextN ? `<small>${tx("下一個", "Next")}</small>` : ""}</a><div><p>${esc(L(n.t))}<code>${esc(n.n)}</code></p>${L(n.pass) ? `<small>${esc(L(n.pass))}</small>` : ""}${ts.length || dv ? `<p class="ms-t">${ts.map(t => `<a href="#${esc(t.id)}" title="${esc(L(t.t))}"><code>${esc(t.id)}</code>${chip(t.st, late(t))}</a>`).join("")}${dv}</p>` : ""}</div></li>`; }).join("")}</ol></section>`).join("");
+    const item = n => { const ts = tasks.filter(t => t.n === n.n), dv = dvLink(n);
+      return `<li id="${esc(n.n)}" class="${n.date < NOW ? "is-past" : ""}${n === nextN ? " is-next" : ""}${S.hit === n.n ? " is-hit" : ""}"><a class="ms-d" href="${esc(keep("calendar.html#" + encodeURIComponent(n.n)))}"><time datetime="${n.date}">${md(n.date)}</time>${n === nextN ? `<small>${tx("下一個", "Next")}</small>` : ""}</a><div><p>${esc(L(n.t))}<code>${esc(n.n)}</code></p>${L(n.pass) ? `<small>${esc(L(n.pass))}</small>` : ""}${ts.length || dv ? `<p class="ms-t">${ts.map(t => `<a href="#${esc(t.id)}" title="${esc(L(t.t))}"><code>${esc(t.id)}</code>${chip(t.st, late(t))}</a>`).join("")}${dv}</p>` : ""}</div></li>`; };
+    let shown = 0;
+    const ms = byMonth.map(m => {
+      const ns = allNodes.filter(n => n.date.slice(0, 7) === m), past = ns.filter(n => n.date < NOW), up = ns.filter(n => n.date >= NOW), dl = ns.filter(n => n.lane === "deadline").length;
+      const auto = up.length > 0 && shown < 5; if (auto) shown += up.length;
+      const open = m in S.mo ? S.mo[m] : auto, pk = m + "<";
+      return `<details data-mo="${m}"${open ? " open" : ""}${up.length ? "" : ' class="is-past"'}><summary><h3>${tx(`${m.slice(0, 4)} 年 ${+m.slice(5, 7)} 月`, `${MON[+m.slice(5, 7) - 1]} ${m.slice(0, 4)}`)}</h3><span>${ns.length}</span>${dl ? `<span class="ms-dl"><i></i>${tx(`iGEM 截止 ${dl}`, `${dl} iGEM ${plural(dl, "deadline", "deadlines")}`)}</span>` : ""}</summary>
+        ${past.length && up.length ? `<details data-mo="${pk}"${S.mo[pk] ? " open" : ""} class="ms-was"><summary>${tx(`已過 ${past.length} 個`, `${past.length} past`)}</summary><ol>${past.map(item).join("")}</ol></details><ol>${up.map(item).join("")}</ol>` : `<ol>${ns.map(item).join("")}</ol>`}</details>`; }).join("");
 
     const nStuck = tasks.filter(t => t.st === "stuck").length, nLate = tasks.filter(late).length, nDone = tasks.filter(t => t.st === "done").length, nNow = tasks.filter(live).length;
     const dNext = nextN ? diff(NOW, nextN.date) : null;
     const stats = !tasks.length ? "" : `<div class="c-stats">
-        <div class="c-stat"><small>${tx("完成", "Done")}</small><b>${nDone}<span> / ${tasks.length}</span></b></div>
-        <div class="c-stat"><small>${tx("現在排到", "Scheduled now")}</small><b>${nNow}</b></div>
+        ${nDone ? `<div class="c-stat"><small>${tx("完成", "Done")}</small><b>${nDone}<span> / ${tasks.length}</span></b></div>` : ""}
+        ${nNow ? `<div class="c-stat"><small>${tx("現在排到", "Scheduled now")}</small><b>${nNow}<span> / ${tasks.length}</span></b></div>` : ""}
         ${nStuck ? `<div class="c-stat"><small>${tx("卡住", "Stuck")}</small><b style="color:var(--stuck)">${nStuck}</b></div>` : ""}
         ${nLate ? `<div class="c-stat"><small>${tx("逾期", "Overdue")}</small><b>${nLate}</b></div>` : ""}
         ${nextN ? `<a class="c-stat" href="${esc(keep("calendar.html#" + encodeURIComponent(nextN.n)))}"><small>${tx("下一個里程碑", "Next milestone")}</small><b>${dNext === 0 ? tx("今天", "Today") : `${dNext}<span> ${tx("天後", plural(dNext, "day", "days"))}</span>`}</b><span>${md(nextN.date)} · ${esc(L(nextN.t))}</span></a>` : ""}
@@ -158,9 +166,9 @@
       <div class="c-bar"><div class="c-seg">${[["*", tx("全部", "All")], ...health.map(h => [h.p.k, L(h.p)])].map(([k, l]) => `<button data-set-pl="${k}" aria-pressed="${S.pl === k}">${esc(l)}</button>`).join("")}</div>
         ${nStuck || nLate || S.hot ? `<button class="c-tog" data-hot aria-pressed="${S.hot}">${tx("卡住和逾期", "Stuck and overdue")}</button>` : ""}</div>
       <div class="c-leg">${present.map(k => `<span><i style="--c:${ST[k][2]}"${k === "todo" ? ' class="todo"' : ""}></i>${esc(stName(k))}</span>`).join("")}${nLate ? `<span><i class="ring"></i>${tx("逾期", "Overdue")}</span>` : ""}${nodes.some(n => n.lane !== "deadline") ? `<span><i class="dia"></i>${tx("里程碑", "Milestone")}</span>` : ""}${nodes.some(n => n.lane === "deadline") ? `<span><i class="dia is-dl"></i>${tx("iGEM 截止", "iGEM deadline")}</span>` : ""}</div>
-      <div class="gantt"><div class="g-in">${head}${rows}</div></div>` : `<p class="c-none">${tx("還沒有任務。", "No tasks yet.")}</p>`}
-      <h2 class="c-h" id="milestones">${tx("里程碑", "Milestones")}<span>${allNodes.length || ""}</span></h2>
-      <div class="ms">${ms || `<p class="c-none">${tx("還沒有里程碑。", "No milestones yet.")}</p>`}</div>
+      <div class="gantt"><div class="g-in">${head}${rows}</div></div>` : ""}
+      ${ms ? `<h2 class="c-h" id="milestones">${tx("里程碑", "Milestones")}<span>${allNodes.length}</span></h2>` : ""}
+      <div class="ms">${ms}</div>
     </div>`;
     // keep the chart where the reader left it; the first time, bring "now" into view
     const gw = root.querySelector(".gantt"); if (gw) gw.scrollLeft = S.gx == null ? Math.max(0, (x(NOW) / 100) * gw.scrollWidth - gw.clientWidth * .45) : S.gx;
@@ -287,6 +295,8 @@
     else if ("more" in d) { S.n += 40; render(); }
   });
   root.addEventListener("input", e => { if ("q" in e.target.dataset) { S.q = e.target.value; S.n = 40; const pos = e.target.selectionStart; render(); const i = root.querySelector("[data-q]"); if (i) { i.focus(); try { i.setSelectionRange(pos, pos); } catch (x) {} } } });
+  // a month the reader opened or closed stays that way through a redraw
+  root.addEventListener("toggle", e => { const d = e.target; if (d.dataset && d.dataset.mo) S.mo[d.dataset.mo] = d.open; }, true);
   const HOV = "[data-task],[data-node],.vbars [data-wk]";
   const tipOn = e => { const el = e.target.closest && e.target.closest(HOV); if (!el) return;
     if (el.dataset.wk) { if (root._wk) root._wk(el.dataset.wk); return; }
@@ -309,6 +319,7 @@
     if (hit && (S.hit !== id || (row && (S.pl !== "*" || S.hot)))) { S.hit = id; if (row) { S.pl = "*"; S.hot = false; } render(); t = document.getElementById(id); if (!t) return; }
     if (row) { const gw = root.querySelector(".gantt"), bar = t.querySelector(".g-bar"), lab = t.querySelector(".g-lab");
       if (gw && bar && lab) gw.scrollLeft = Math.max(0, bar.offsetLeft - (gw.clientWidth - lab.offsetWidth) * .2); }
+    for (let d = t.closest("details"); d; d = d.parentElement.closest("details")) { d.open = true; if (d.dataset.mo) S.mo[d.dataset.mo] = true; }   // a folded month opens for its milestone
     t.scrollIntoView({ block: row ? "center" : "start" });
   };
   render();

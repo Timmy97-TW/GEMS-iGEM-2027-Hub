@@ -192,18 +192,24 @@
     ].filter(Boolean).join('<i class="w-dot"> · </i>');
     return `<li class="w-do${done ? " is-done" : ""}">${CHECK(done)}<div><p><span class="w-sr">${done ? tx("已完成：", "Done: ") : tx("未完成：", "Open: ")}</span>${esc(L(n.t))}</p>${meta ? `<small>${meta}</small>` : ""}</div></li>`;
   };
-  const noticeItem = (n, withDate) => `<li class="w-nt">
-    <p class="w-tag">${[withDate ? `<a href="#${n.week}" data-go="${n.week}"><time datetime="${n.d}">${ymd(n.d)}</time></a>` : "", n.pin ? `<b>${tx("置頂", "Pinned")}</b>` : "", TAG[n.tag] ? esc(tx(...TAG[n.tag])) : ""].filter(Boolean).join('<i class="w-dot"> · </i>')}</p>
-    <p>${esc(L(n.t))}</p>${n.body ? `<small>${esc(L(n.body))}</small>` : ""}
-    ${n.to ? `<a class="w-go" href="${esc(keep(n.to))}"${/^https:/.test(n.to) ? EXT : ""}>${tx("去看", "Open")} ${/^https:/.test(n.to) ? "↗" : "→"}</a>` : ""}</li>`;
+  // A notice is one line: its tag, then the sentence. The paragraph and the link wait behind it.
+  const TAGC = { team: "#2887FF", schedule: "#FF9F0A", homework: "#00B87A", system: "#8E8E93", igem: "#7C5CFF" };
+  const noticeItem = (n, withDate) => {
+    const ext = /^https:/.test(n.to || ""), arrow = ext ? "↗" : "→";
+    const tag = `<span class="w-tag">${withDate ? `<a href="#${n.week}" data-go="${n.week}"><time datetime="${n.d}">${ymd(n.d)}</time></a>` : ""}${TAG[n.tag] ? `<span><i style="--c:${TAGC[n.tag]}"></i>${esc(tx(...TAG[n.tag]))}</span>` : ""}${n.pin && !withDate ? `<b>${tx("置頂", "Pinned")}</b>` : ""}</span>`;
+    const head = `${tag}<b class="w-nt__t">${esc(L(n.t))}</b>`;
+    if (n.body) return `<li class="w-nt"><details><summary>${head}<i class="w-chev" aria-hidden="true"></i></summary><div class="w-nt__b"><p>${esc(L(n.body))}</p>${n.to ? `<a class="w-go" href="${esc(keep(n.to))}"${ext ? EXT : ""}>${tx("去看", "Open")} ${arrow}</a>` : ""}</div></details></li>`;
+    return `<li class="w-nt">${n.to ? `<a class="w-nt__row" href="${esc(keep(n.to))}"${ext ? EXT : ""}>${head}<i class="w-arr" aria-hidden="true">${arrow}</i></a>` : `<div class="w-nt__row">${head}</div>`}</li>`;
+  };
+  const pinFirst = list => list.slice().sort((a, b) => (b.pin === true) - (a.pin === true));
   const block = (title, right, body, cls) => `<section class="w-blk ${cls}"><header><h3>${esc(title)}</h3>${right ? `<span>${right}</span>` : ""}</header>${body}</section>`;
   const blocks = (p, live) => {
     const nDone = p.next.filter(W.isDone).length;
     return [
-      p.next.length ? block(live ? tx("本週要做的", "To do this week") : tx("那一週要做的", "To do that week"), nDone ? tx(`${nDone} / ${p.next.length} 完成`, `${nDone} of ${p.next.length} done`) : tx(`${p.next.length} 項`, `${p.next.length}`), `<ul class="w-list">${p.next.map(n => doItem(n, live)).join("")}</ul>`, "w-blk--next") : "",
-      p.decided.length ? block(tx("決定", "Decided"), `${p.decided.length}`, `<ul class="w-list">${p.decided.map(d => `<li><p>${esc(L(d.t))}</p>${d.why ? `<small>${esc(L(d.why))}</small>` : ""}</li>`).join("")}</ul>`, "w-blk--dec") : "",
-      p.did.length ? block(tx("這週做了什麼", "What happened"), `${p.did.length}`, `<ul class="w-list w-list--plain">${p.did.map(d => `<li><p>${esc(L(d))}</p></li>`).join("")}</ul>`, "w-blk--did") : "",
-      p.notice.length ? block(tx("公告", "Notices"), `${p.notice.length}`, `<ul class="w-list">${p.notice.map(n => noticeItem(n, false)).join("")}</ul>`, "w-blk--nt") : ""
+      p.next.length ? block(live ? tx("本週要做的", "To do this week") : tx("那一週要做的", "To do that week"), nDone ? tx(`${nDone} / ${p.next.length} 完成`, `${nDone} of ${p.next.length} done`) : "", `<ul class="w-list">${p.next.map(n => doItem(n, live)).join("")}</ul>`, "w-blk--next") : "",
+      p.decided.length ? block(tx("決定", "Decided"), "", `<ul class="w-list">${p.decided.map(d => `<li><p>${esc(L(d.t))}</p>${d.why ? `<small>${esc(L(d.why))}</small>` : ""}</li>`).join("")}</ul>`, "w-blk--dec") : "",
+      p.did.length ? block(tx("這週做了什麼", "What happened"), "", `<ul class="w-list w-list--plain">${p.did.map(d => `<li><p>${esc(L(d))}</p></li>`).join("")}</ul>`, "w-blk--did") : "",
+      p.notice.length ? block(tx("公告", "Notices"), "", `<ul class="w-list w-nts">${pinFirst(p.notice).map(n => noticeItem(n, false)).join("")}</ul>`, "w-blk--nt") : ""
     ].join("");
   };
   const credit = p => [p.by ? `${tx("紀錄：", "Notes by ")}${esc(p.by === "staff" ? tx("老師", "Staff") : p.by)}` : "", p.slides ? `<a href="${esc(p.slides)}"${EXT}>${tx("課堂投影片", "Class slides")} ↗</a>` : ""].filter(Boolean).join('<i class="w-dot"> · </i>');
@@ -212,25 +218,30 @@
   const title = p => (p.theme ? L(p.theme) : tx(`${md(p.week)} 週報`, `Weekly, ${md(p.week)}`));
 
   // ---------- the season as a strip of weeks ----------
-  const strip = posts => {
+  // The page's figure: every Saturday of the season in one row. A week with a post is filled and opens that post;
+  // the post being read is blue; this week wears a ring.
+  const strip = (posts, shown) => {
     const nodes = arr((get(() => SEASON) || {}).nodes).map(n => n && n.date).filter(isDay).sort();
     const first = [nodes[0], posts[posts.length - 1].week].filter(Boolean).sort()[0];
     const last = [nodes[nodes.length - 1], posts[0].until, TODAY].filter(Boolean).sort().pop();
     const thisWk = sat(TODAY), due = add(thisWk, -7), OFF = W.off();
-    let passed = 0, have = 0;
+    let passed = 0, have = 0, gaps = 0;
     const months = [];
     for (let w = sat(first), guard = 0; w <= sat(last) && guard < 120; w = add(w, 7), guard++) {
       const p = posts.find(x => w >= x.week && w <= x.until), m = w.slice(0, 7), o = p ? null : OFF.find(x => x.week === w);
       if (!o && (w <= due || (p && w <= thisWk))) { passed++; if (p) have++; }
       const state = p ? "on" : o ? "off" : w <= due ? "gap" : "wait";
+      if (state === "gap") gaps++;
       const label = `${mdw(w)}${p ? `：${title(p)}` : o ? `：${o.t ? L(o.t) : tx("停課", "No class")}` : w <= due ? tx("：沒有週報", ": no post") : ""}`;
-      const cell = p ? `<a class="w-wk is-on${w === thisWk ? " is-now" : ""}" href="#${p.week}" data-go="${p.week}" title="${esc(label)}" aria-label="${esc(label)}"></a>`
-        : `<i class="w-wk is-${state}${w === thisWk ? " is-now" : ""}" title="${esc(label)}"></i>`;
+      const cls = `w-wk is-${state}${w === thisWk ? " is-now" : ""}${p && p.week === shown ? " is-shown" : ""}`, in_ = `<i></i><span>${+w.slice(8)}</span>`;
+      const cell = p ? `<a class="${cls}" href="#${p.week}" data-go="${p.week}" title="${esc(label)}" aria-label="${esc(label)}"${p.week === shown ? ' aria-current="true"' : ""}>${in_}</a>`
+        : `<span class="${cls}" title="${esc(label)}">${in_}</span>`;
       if (!months.length || months[months.length - 1].m !== m) months.push({ m, cells: [] });
       months[months.length - 1].cells.push(cell);
     }
-    return `<div class="w-season"><div class="w-strip" role="group" aria-label="${tx("整季每一週有沒有週報", "Which weeks of the season have a post")}">${months.map((g, i) => `<div class="w-mon"><span>${i === 0 || g.m.slice(5) === "01" ? `${g.m.slice(0, 4)} ` : ""}${tx(`${+g.m.slice(5)} 月`, MON[+g.m.slice(5) - 1])}</span><div>${g.cells.join("")}</div></div>`).join("")}</div>
-      <p class="w-leg"><span><i class="w-wk is-on"></i>${tx("有週報", "Post")}</span><span><i class="w-wk is-gap"></i>${tx("沒有", "None")}</span>${OFF.length ? `<span><i class="w-wk is-off"></i>${tx("停課", "No class")}</span>` : ""}<span><i class="w-wk is-wait is-now"></i>${tx("這一週", "This week")}</span><span class="w-leg__n">${tx(`過了 ${passed} 週，${have} 週有週報`, `${have} of ${passed} weeks so far have a post`)}</span></p></div>`;
+    const key = (c, t) => `<span><i class="w-key ${c}"></i>${t}</span>`;
+    return `<figure class="w-season"><div class="w-strip" role="group" aria-label="${tx("整季每一週有沒有週報", "Which weeks of the season have a post")}">${months.map((g, i) => `<div class="w-mon" style="flex-grow:${g.cells.length}"><span>${(y => (y && g.cells.length < 3 ? `<b>’${g.m.slice(2, 4)}</b>` : `${y ? `<b>${g.m.slice(0, 4)}</b> ` : ""}${tx(`${+g.m.slice(5)} 月`, MON[+g.m.slice(5) - 1])}`))(i === 0 || g.m.slice(5) === "01")}</span><div>${g.cells.join("")}</div></div>`).join("")}</div>
+      <figcaption class="w-leg">${key("is-shown", tx("正在看", "Shown"))}${key("is-on", tx("有週報", "Post"))}${gaps ? key("is-gap", tx("沒有", "None")) : ""}${OFF.length ? key("is-off", tx("停課", "No class")) : ""}${key("is-now", tx("這一週", "This week"))}<span class="w-leg__n"><b>${have}</b> / ${passed} ${tx("週有週報", "weeks posted")}</span></figcaption></figure>`;
   };
 
   // ---------- render ----------
@@ -239,7 +250,9 @@
   const staffNote = (list, demo) => { let on = false; try { on = localStorage.getItem("gems27.staff") === "1"; } catch (e) {}
     const w = root.querySelector(".wrap"); if (!on || demo || !w || !list.length) return;
     w.insertAdjacentHTML("beforeend", `<details class="staff-note" id="problems"><summary>${tx(`${list.length} 筆資料有問題`, `${list.length} data problem${list.length === 1 ? "" : "s"}`)}</summary><ul>${list.map(p => `<li><b>${esc([p.id, p.field].filter(Boolean).join(" · "))}</b>${esc(L(p.why))}</li>`).join("")}</ul></details>`); };
-  const render = () => { draw(); staffNote(W.problems(), DEMO); };
+  // On a narrow screen the strip scrolls sideways: open it with the week being read near the left edge.
+  const aim = () => { const st = root.querySelector(".w-strip"), c = st && (st.querySelector(".is-shown") || st.querySelector(".is-now")); if (c && st.scrollWidth > st.clientWidth) st.scrollLeft = Math.max(0, c.offsetLeft - st.offsetLeft - st.clientWidth / 3); };
+  const render = () => { draw(); aim(); staffNote(W.problems(), DEMO); };
   const draw = () => {
     const posts = W.posts(), cur = W.current(TODAY);
     if (!cur) { root.innerHTML = `<div class="wrap"><header class="w-hero"><p class="eyebrow">${tx("週報", "Weekly")}</p><p class="lede">${tx("還沒有週報。", "No weekly post yet.")}</p></header></div>`; return; }
@@ -251,9 +264,12 @@
       ${rest.filter(p => p.week.slice(0, 7) === m).map(p => `<details class="w-post${S.hit === p.week ? " is-hit" : ""}" id="${p.week}"${S.open.has(p.week) ? " open" : ""}>
         <summary><time datetime="${p.week}">${esc(p.until > p.week ? `${md(p.week)} – ${md(p.until)}` : md(p.week))}</time><span><b>${esc(title(p))}</b><small>${esc(counts(p))}</small></span><i class="w-chev" aria-hidden="true"></i></summary>
         <div class="w-body">${p.note ? `<p class="w-note">${esc(L(p.note))}</p>` : ""}<div class="w-grid">${blocks(p, false)}</div>${credit(p) ? `<p class="w-credit">${credit(p)}</p>` : ""}</div></details>`).join("")}</section>`).join("");
-    const decList = decs.length ? `<ul class="w-log">${decs.map(d => `<li><a href="#${d.week}" data-go="${d.week}"><time datetime="${d.week}">${ymd(d.week)}</time></a><div><p>${esc(L(d.t))}</p>${d.why ? `<small>${esc(L(d.why))}</small>` : ""}</div></li>`).join("")}</ul>` : `<p class="w-empty">${tx("還沒有決定。", "No decisions yet.")}</p>`;
-    const pinList = pins.length ? `<ul class="w-list w-pins">${pins.map(n => noticeItem(n, true)).join("")}</ul>` : `<p class="w-empty">${tx("沒有置頂公告。", "No pinned notice.")}</p>`;
-    const tabs = [["all", tx("每一週", "Every week"), posts.length], ["decided", tx("所有決定", "Decisions"), decs.length], ["pinned", tx("置頂公告", "Pinned notices"), pins.length]];
+    const decList = `<ul class="w-log">${decs.map(d => `<li><a href="#${d.week}" data-go="${d.week}"><time datetime="${d.week}">${ymd(d.week)}</time></a><div><p>${esc(L(d.t))}</p>${d.why ? `<small>${esc(L(d.why))}</small>` : ""}</div></li>`).join("")}</ul>`;
+    const pinList = `<ul class="w-list w-nts w-pins">${pins.map(n => noticeItem(n, true)).join("")}</ul>`;
+    // A tab with nothing behind it is not drawn; one tab alone is a plain heading.
+    const tabs = [["all", tx("之前幾週", "Earlier weeks"), rest.length], ["decided", tx("所有決定", "Decisions"), decs.length], ["pinned", tx("置頂公告", "Pinned notices"), pins.length]].filter(t => t[2]);
+    if (!tabs.some(t => t[0] === S.view)) S.view = tabs.length ? tabs[0][0] : "all";
+    const shown = S.view === "all" && S.hit && rest.some(p => p.week === S.hit) ? S.hit : cur.week;
 
     root.innerHTML = `<div class="wrap">
       <header class="w-hero" id="${cur.week}">
@@ -263,11 +279,12 @@
         ${flags.length ? `<p class="w-flags">${flags.map(f => `<span>${esc(f)}</span>`).join("")}</p>` : ""}
         ${credit(cur) ? `<p class="w-credit">${credit(cur)}</p>` : ""}
       </header>
+      ${strip(posts, shown)}
       <div class="w-grid w-grid--now">${blocks(cur, true)}</div>
-      <div class="w-all" id="all">
-        <div class="w-bar"><h2>${tx("整季", "The season")}</h2><div class="w-seg" role="group" aria-label="${tx("篩選", "Filter")}">${tabs.map(([k, l, n]) => `<button data-view="${k}" aria-pressed="${S.view === k}">${esc(l)}<span class="w-n">${n}</span></button>`).join("")}</div></div>
-        ${S.view === "decided" ? decList : S.view === "pinned" ? pinList : `${strip(posts)}${archive || `<p class="w-empty">${tx("還沒有更早的週報。", "No earlier posts yet.")}</p>`}`}
-      </div>
+      ${tabs.length ? `<div class="w-all" id="all">
+        <div class="w-bar"><h2>${tabs.length > 1 ? tx("整季", "The season") : esc(tabs[0][1])}</h2>${tabs.length > 1 ? `<div class="w-seg" role="group" aria-label="${tx("篩選", "Filter")}">${tabs.map(([k, l, n]) => `<button data-view="${k}" aria-pressed="${S.view === k}">${esc(l)}<span class="w-n">${n}</span></button>`).join("")}</div>` : ""}</div>
+        ${S.view === "decided" ? decList : S.view === "pinned" ? pinList : archive}
+      </div>` : `<div id="all"></div>`}
     </div>`;
   };
 
@@ -275,7 +292,7 @@
   const go = (week, smooth) => {
     const cur = W.current(TODAY);
     if (!W.posts().some(p => p.week === week)) return;
-    if (!cur || cur.week !== week) { S.view = "all"; S.open.add(week); S.hit = week; }
+    if (!cur || cur.week !== week) { S.view = "all"; S.open.add(week); S.hit = week; } else S.hit = "";
     render();
     const el = document.getElementById(week);
     if (el) el.scrollIntoView({ block: "start", behavior: smooth && !calm() ? "smooth" : "auto" });

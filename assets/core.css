@@ -127,8 +127,21 @@
 #core .tip span { color: var(--ink2); display: block; }
 
 /* milestone list */
-#core .ms { margin-top: 18px; display: grid; gap: 22px; }
-#core .ms h3 { font-size: 15px; color: var(--ink2); font-weight: 600; margin-bottom: 4px; }
+/* a month is a hairline row that opens; the count and the deadline dot say what is inside while it is shut */
+#core .ms { margin-top: 18px; border-bottom: 1px solid var(--line); }
+#core .ms > details { border-top: 1px solid var(--line); }
+#core .ms summary { display: flex; align-items: center; gap: 12px; padding: 14px 0; cursor: pointer; list-style: none; font-size: 13.5px; color: var(--ink3); font-variant-numeric: tabular-nums; }
+#core .ms summary::-webkit-details-marker { display: none; }
+#core .ms summary::after { content: ""; width: 7px; height: 7px; margin: -3px 4px 0 auto; border-right: 1.5px solid var(--ink3); border-bottom: 1.5px solid var(--ink3); transform: rotate(45deg); transition: transform .2s; }
+#core .ms details[open] > summary::after { transform: rotate(225deg); margin-top: 4px; }
+#core .ms summary:hover h3 { color: var(--blue); }
+#core .ms h3 { font-size: 16px; color: var(--ink); font-weight: 600; }
+#core .ms > details.is-past > summary h3 { color: var(--ink3); }
+#core .ms-dl { display: inline-flex; align-items: center; gap: 6px; }
+#core .ms-dl i { width: 7px; height: 7px; border-radius: 1px; transform: rotate(45deg); background: var(--stuck); }
+#core .ms > details[open] { padding-bottom: 10px; }
+#core .ms .ms-was > summary { padding: 6px 0 10px; font-size: 13px; }
+#core .ms .ms-was > summary::after { margin-left: 0; }
 #core .ms-d { align-self: start; }
 #core .ms-d small { display: block; font-size: 12px; font-weight: 600; color: #0052C2; margin: 0; }
 #core .ms-t { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; margin-top: 6px; font-size: 12.5px !important; font-weight: 400 !important; color: var(--ink2); }
@@ -208,7 +221,12 @@
   #core .c-stats, #core .c-pipes { grid-template-columns: 1fr 1fr; }
   #core .c-stats > :last-child:nth-child(odd), #core .c-pipes > :last-child:nth-child(odd) { grid-column: 1 / -1; }
   #core .c-stat b { font-size: 28px; }
-  #core .g-row, #core .g-sec { grid-template-columns: 150px minmax(0, 1fr); }
-  #core .g-in { min-width: 700px; }
+  /* phone: a narrower name column and no ID line (the ID is in the detail a bar opens), so more of the year is on screen */
+  #core .g-row, #core .g-sec { grid-template-columns: 128px minmax(0, 1fr); }
+  #core .g-in { min-width: 640px; }
+  #core .g-lab { padding-left: 14px; padding-right: 8px; font-size: 12.5px; }
+  #core .g-row .g-lab small { display: none; }
+  #core .g-row:not(.g-head) { min-height: 40px; }
+  #core .ms li { grid-template-columns: 62px minmax(0, 1fr); gap: 10px; }
   #core .rank a { grid-template-columns: 18px 26px minmax(0, 1fr) 60px 24px; }
 }

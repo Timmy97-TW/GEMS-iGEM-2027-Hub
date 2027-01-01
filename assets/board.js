@@ -187,7 +187,7 @@
   // overview: one screen for parents, students and teachers
   const vHome = () => {
     const last = D.weeks[D.weeks.length - 1];
-    if (!last) return `<p class="bnote">${tx("還沒有任何一週的紀錄。", "No weeks recorded yet.")}</p>`;
+    if (!last) return "";
     const li = D.weeks.length - 1, N = D.people.length, mk = p => wkMark(p.id, last);
     const attHere = D.att.filter(a => a.wk === last && here(a.s)).length, attAll = D.att.filter(a => a.wk === last).length;
     const lastEs = D.entries.filter(e => e.wk === last), wrote = new Set(lastEs.map(e => e.p)).size;
@@ -208,10 +208,7 @@
       [tx("學生", "Students"), tx("「隊員」看你和全隊的距離；「創造價值」看什麼算 ★。", "People shows where you stand against the team. Value shows what counts as ★."), `<button data-tab="people">${tx("隊員", "People")}</button><button data-tab="value">${tx("創造價值", "Value")}</button>`],
       [tx("老師與組長", "Teachers and leads"), tx("「要跟進」列出沒寫、等核定和常不在的人；「每週」看每個週六的全貌。", "Follow up lists who has not written, what waits for a lead and who is often away. Weekly shows every Saturday."), `<a href="#bd-follow">${tx("要跟進", "Follow up")}</a><button data-tab="week">${tx("每週", "Weekly")}</button>`]];
 
-    return `<div class="aud">${aud.map(([h, p, go]) => `<div><h4>${h}</h4><p>${p}</p>${go ? `<span class="aud__go">${go}</span>` : ""}</div>`).join("")}</div>
-      <div class="key">${"voqb".split("").filter(k => LV[k]).map(k => `<div class="key__i key--${k}"><i class="lv lv--${k}">${LV[k].g}</i><div><b>${esc(L(LV[k]))}</b><p>${esc(LK(LV[k], "def"))}</p></div><strong>${W[k]}<small>${tx("分", W[k] === 1 ? "pt" : "pts")}</small></strong></div>`).join("")}</div>
-      <p class="keyn">${tx("只算已核定的紀錄。◆ 和 ● 由組長在週日核定；★ 由組長提名、老師確認；○ 只有老師記。", "Only confirmed entries count. Leads confirm ◆ and ● on Sunday; a ★ is nominated by the lead and confirmed by an instructor; only instructors record ○.")}</p>
-
+    return `${heat()}
       <div class="panel lastsat">
         <div class="ptitle"><span>${tx(`最近一個週六 · ${md(last)}`, `Last Saturday · ${md(last)}`)}</span><button class="lnk" data-gowk="${li}">${tx("這一週的紀錄 →", "That week's entries →")}</button></div>
         <div class="nums">${nums.map(([l, v]) => `<div><small>${l}</small><strong>${v}</strong></div>`).join("")}</div>
@@ -220,10 +217,37 @@
       </div>
 
       <div class="duo">
-        <div class="panel"><div class="ptitle"><span>${tx("整季，每個週六", "The season, Saturday by Saturday")}</span><span>${tx("點一欄看那一週", "Tap a column for that week")}</span></div>${seasonChart()}</div>
+        <div class="panel"><div class="ptitle"><span>${tx("整季，每個週六", "The season, Saturday by Saturday")}</span></div>${seasonChart()}</div>
         ${follow(last)}
       </div>
+      <details class="fold"><summary>${tx("等級與分數", "Levels and points")}</summary>
+      <div class="key">${"voqb".split("").filter(k => LV[k]).map(k => `<div class="key__i key--${k}"><i class="lv lv--${k}">${LV[k].g}</i><div><b>${esc(L(LV[k]))}</b><p>${esc(LK(LV[k], "def"))}</p></div><strong>${W[k]}<small>${tx("分", W[k] === 1 ? "pt" : "pts")}</small></strong></div>`).join("")}</div>
+      <p class="keyn">${tx("只算已核定的紀錄。◆ 和 ● 由組長在週日核定；★ 由組長提名、老師確認；○ 只有老師記。", "Only confirmed entries count. Leads confirm ◆ and ● on Sunday; a ★ is nominated by the lead and confirmed by an instructor; only instructors record ○.")}</p></details>
+      <details class="fold"><summary>${tx("家長、學生、老師各看哪裡", "Where parents, students and teachers look")}</summary>
+        <ul class="aud">${aud.map(([h, p, go]) => `<li><h4>${h}</h4><p>${p}</p>${go ? `<span class="aud__go">${go}</span>` : ""}</li>`).join("")}</ul></details>
       ${faq()}`;
+  };
+  // The overview opens on a picture: one row per group, one square per Saturday, darker for more entries that week.
+  // Every square is a count of rows in BOARD_DATA.entries; a group or a week with none simply stays pale.
+  const heat = () => {
+    const ws = D.weeks, rows = [...GROUPS, OTHER].map(g => ({ g, ids: new Set(D.people.filter(p => (g.k === "_" ? !G[p.g] || p.g === "all" : p.g === g.k)).map(p => p.id)) }));
+    const known = new Set(D.people.map(p => p.id));
+    const n = {}, tot = ws.map(() => 0); D.entries.forEach(e => { const i = ws.indexOf(e.wk), r = rows.find(x => x.ids.has(e.p)) || (known.has(e.p) ? null : rows[rows.length - 1]);
+      if (i < 0 || !r) return; n[r.g.k + i] = (n[r.g.k + i] || 0) + 1; tot[i]++; });
+    const live = rows.filter(r => r.ids.size || ws.some((_, i) => n[r.g.k + i])), max = Math.max(1, ...Object.values(n));
+    if (!D.entries.length || !live.length) return "";
+    const wrote = new Set(D.entries.map(e => e.p)).size, stars = D.entries.filter(e => e.lv === "v" && counted(e)).length;
+    let pm = ""; const months = ws.map(w => { const m = w.slice(0, 7); if (m === pm) return "<span></span>"; pm = m; return `<span>${esc(mon(m))}</span>`; }).join("");
+    const sq = (r, i) => { const c = n[r.g.k + i] || 0, a = c ? 0.16 + 0.84 * (c / max) : 0;
+      return `<button class="hs__c${i === ws.length - 1 ? " hs__c--last" : ""}" data-gowk="${i}" style="--a:${a.toFixed(2)}" title="${esc(`${md(ws[i])} · ${L(r.g)} · ${c} ${tx("筆", c === 1 ? "entry" : "entries")}`)}" aria-label="${esc(`${md(ws[i])} ${L(r.g)} ${c}`)}"></button>`; };
+    const big = [[D.entries.length, tx("筆紀錄", D.entries.length === 1 ? "entry" : "entries")], [`${wrote}<em> / ${D.people.length}</em>`, tx("人寫過", "people have written")], ...(stars ? [[stars, tx("個已核定的 ★", "confirmed ★")]] : []), [ws.length, tx("個週六", ws.length === 1 ? "Saturday" : "Saturdays")]];
+    return `<div class="panel hs"><div class="hs__n">${big.map(([v, l]) => `<div><strong>${v}</strong><small>${l}</small></div>`).join("")}</div>
+      <div class="hs__s"><div class="hs__g" style="--n:${ws.length}" role="group" aria-label="${tx("每組每個週六的紀錄筆數", "Entries per group on each Saturday")}">
+        <span></span><div class="hs__m">${months}</div>
+        ${live.map(r => `<b style="--gc:${r.g.c}"><i></i>${esc(L(r.g))}</b><div class="hs__r">${ws.map((_, i) => sq(r, i)).join("")}</div>`).join("")}
+        <b class="hs__t">${tx("全隊", "Team")}</b><div class="hs__r hs__r--t">${tot.map(t => `<span>${t || ""}</span>`).join("")}</div>
+      </div></div>
+      <div class="hs__k"><span>${tx("少", "Fewer")}</span>${[0.16, 0.44, 0.72, 1].map(a => `<i style="--a:${a}"></i>`).join("")}<span>${tx("多", "More")}</span></div></div>`;
   };
   const seasonChart = () => {
     const ws = D.weeks, N = Math.max(1, D.people.length), cw = 12, gap = 3, H = 150, t = 6, b = 22, Wd = ws.length * (cw + gap);
@@ -397,7 +421,7 @@
 
   // weekly grid and feed
   const vWeek = () => {
-    if (!D.weeks.length) return `<p class="bnote">${tx("還沒有任何一週的紀錄。", "No weeks recorded yet.")}</p>`;
+    if (!D.weeks.length) return "";
     if (S.wk < 0 || S.wk >= D.weeks.length) S.wk = D.weeks.length - 1;
     const wk = D.weeks[S.wk], gi = p => { const i = GROUPS.findIndex(g => g.k === p.g); return i < 0 ? 99 : i; };
     const ppl = [...D.people].sort((a, b) => gi(a) - gi(b) || (a.n ? 0 : 1) - (b.n ? 0 : 1) || String(a.n || a.id).localeCompare(String(b.n || b.id)));
@@ -565,7 +589,6 @@
     if (D.updated && !isNaN(Date.parse(D.updated))) { const t = new Date(Date.parse(D.updated) + 8 * 36e5).toISOString(); upd = `${md(t.slice(0, 10))} ${t.slice(11, 16)}`; }   // Taipei time
     const eb = [RAW.season ? tx(`${RAW.season} 賽季`, `${RAW.season} season`) : "", tx(`${D.people.length} 位隊員`, `${D.people.length} members`), upd ? tx(`更新於 ${upd}`, `Updated ${upd}`) : ""].filter(Boolean);
     h.innerHTML = `<div class="bd-hero"><p class="eyebrow">${eb.map(esc).join(" · ")}</p><h1 class="h1">${tx("誰做了什麼", "Who did what")}</h1>
-      <p class="lede">${tx("每個週六，每個人寫下自己做了什麼；組長週日核定，週日晚上更新到這裡。學生、老師和家長看到的是同一份紀錄。", "Every Saturday each student writes down what they did. Leads confirm on Sunday and this page updates that night. Students, teachers and parents all see the same record.")}</p>
       ${RAW.mock === true ? `<p class="bd-mock">${tx("示範用：這是虛構的一季，人名和紀錄都是編的。", "Demo only: an invented season. Every name and entry is made up.")}</p>` : ""}
       <div class="bd-find"><input class="q bd-q" id="bd-find" type="search" value="${esc(S.find)}" placeholder="${tx("找隊員：打名字", "Find a member: type a name")}" autocomplete="off" aria-label="${tx("找隊員", "Find a member")}"><div class="hits" id="bd-hits"></div></div></div>`;
     hits();
@@ -616,6 +639,9 @@
   const toBody = () => { const b = document.getElementById("bd-body"); if (b && b.getBoundingClientRect().top < 0) b.scrollIntoView({ block: "start" }); };
 
   try { load(RAW); } catch (e) { if (window.console) console.error("[board]", e); unread(); return; }
+  // Before the first weekly update there is no board to show: no title, no tabs, no empty state. It draws itself once
+  // BOARD_DATA has a week (or an entry, which carries its own week).
+  if (!D.weeks.length) { root.innerHTML = ""; root.hidden = true; return; }
   root.innerHTML = `<div class="wrap"><div id="bd-head"></div><div id="bd-body"></div></div><div class="bd-scrim" data-close></div><aside class="bd-dr" id="bd-dr" aria-hidden="true" aria-label="${tx("詳細", "Details")}"></aside>`;
   render();
 

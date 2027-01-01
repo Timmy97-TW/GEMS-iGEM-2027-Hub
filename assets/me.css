@@ -57,8 +57,9 @@
 #page .me-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--c); margin-right: 8px; vertical-align: 1px; }
 
 /* weekly to-dos: a read-only tick */
-#page .me-check > a, #page .me-check > div { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 0 10px; align-items: start; }
+#page .me-list > .me-check > a, #page .me-list > .me-check > div { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 0 10px; align-items: start; }
 #page .me-check .me-m { grid-column: 2; }
+#page .me-check .me-open { color: var(--blue); }
 #page .me-tick { width: 20px; height: 20px; margin-top: 2px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--ink4); background: #fff; position: relative; }
 #page .me-tick.is-on { background: var(--done); box-shadow: none; }
 #page .me-tick.is-on::after { content: ""; position: absolute; left: 6.5px; top: 4px; width: 5px; height: 9px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); }

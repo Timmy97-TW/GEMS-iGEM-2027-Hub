@@ -417,70 +417,121 @@
           <div class="vc__ft">${av(p)}<button data-who="${esc(p.id)}">${esc(nameOf(p))}</button>${evLink(e)}<small>${e.task ? esc(e.task) + " · " : ""}${md(e.wk)}</small></div></article>`; }).join("") || `<p class="bnote">${tx("這一類還沒有。", "None of this kind yet.")}</p>`}</div>`;
   };
 
+  // ---------- pictures shared by People, Roles and the member page ----------
+  const hasPts = () => memo("hasPts", () => D.entries.some(counted));
+  const grpOf = p => (p.g !== "all" && G[p.g]) || OTHER;
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const firstNote = () => tx("第一個週六核定之後，這裡開始有點。", "First points appear after the first confirmed Saturday.");
+  // Before there is anything to plot: the team as a calm grid. Every face opens that member's page.
+  const teamGrid = (ppl, note) => {
+    const gs = [...GROUPS, OTHER].map(g => ({ g, ps: ppl.filter(p => grpOf(p).k === g.k).sort(byName) })).filter(x => x.ps.length);
+    let i = 0;
+    return `<div class="tg">${note ? `<p class="tg__n"><span aria-hidden="true">${"voq".split("").filter(k => LV[k]).map(k => `<i class="lv lv--${k}">${LV[k].g}</i>`).join("")}</span>${note}</p>` : ""}
+      ${gs.map(({ g, ps }) => `${gs.length > 1 ? `<h5 class="tg__h" style="--gc:${g.c}"><i></i>${esc(L(g))}<small>${ps.length}</small></h5>` : ""}
+        <div class="tg__l">${ps.map(p => `<button data-who="${esc(p.id)}" style="--i:${i++}">${av(p)}<span>${esc(nameOf(p))}</span></button>`).join("")}</div>`).join("")}</div>`;
+  };
+  // The chart's own label: one dark pill that follows the pointer or the keyboard focus.
+  const tipOn = g => { const box = g.closest(".bsc"), tip = box && box.querySelector(".bsc__tip"); if (!tip) return;
+    tip.textContent = g.dataset.tip || ""; tip.hidden = false;
+    const a = g.getBoundingClientRect(), b = box.getBoundingClientRect(), half = tip.offsetWidth / 2;
+    tip.style.left = clamp(a.left + a.width / 2 - b.left, half, Math.max(half, b.width - half)) + "px"; tip.style.top = (a.top - b.top - 6) + "px"; };
+  const tipOff = () => root.querySelectorAll(".bsc__tip").forEach(t => { t.hidden = true; });
+  const dotOf = e => (e.target && e.target.closest ? e.target.closest(".bsc .dot") : null);
+  root.addEventListener("pointerover", e => { const g = dotOf(e); if (g) tipOn(g); });
+  root.addEventListener("pointerout", e => { if (dotOf(e)) tipOff(); });
+  root.addEventListener("focusin", e => { const g = dotOf(e); if (g) tipOn(g); });
+  root.addEventListener("focusout", e => { if (dotOf(e)) tipOff(); });
+  root.addEventListener("keydown", e => { const g = dotOf(e); if (g && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); g.dispatchEvent(new MouseEvent("click", { bubbles: true })); } });
+
   // people: where everyone stands against the team
   const vPeople = () => {
     const groups = GROUPS.filter(g => D.people.some(p => p.g === g.k));
     if (!groups.some(g => g.k === S.grp)) S.grp = "all";
     const ppl = D.people.filter(p => S.grp === "all" || p.g === S.grp), w8 = W8();
+    const seg = groups.length > 1 ? `<div class="seg">${[["all", "全部", "All"], ...groups.map(g => [g.k, g.zh, g.en, g.c])].map(([k, z, e, c]) => `<button data-grp="${esc(k)}" aria-pressed="${S.grp === k}"${c ? ` style="--c:${c}"` : ""}>${c ? "<i></i>" : ""}${esc(tx(z, e))}</button>`).join("")}</div>` : "";
+    if (!hasPts()) return `<div class="vh"><div><h3>${tx("全隊", "The team")}<small class="vh__n">${ppl.length}</small></h3></div>${seg}</div>
+      <div class="panel">${teamGrid(ppl, firstNote())}</div>`;
     const es = pid => (D.byP[pid] || []).filter(e => counted(e) && (S.range === "all" || w8.has(e.wk)));
-    const score = pid => es(pid).reduce((s, e) => s + W[e.lv], 0);
-    const ranked = [...ppl].sort((a, b) => score(b.id) - score(a.id)), max = Math.max(1, ...ranked.map(p => score(p.id)));
-    return `<div class="vh"><div><h3>${tx("每個人的位置", "Where each person stands")}</h3><p>${tx("越往右上，近 8 個週六已核定的 ★ 和 ◆ 越多。虛線是全隊中間值。", "Further up and right means more confirmed ★ and ◆ over the last 8 Saturdays. Dashed lines are the team median.")}</p></div>
-      ${groups.length > 1 ? `<div class="seg">${[["all", "全部", "All"], ...groups.map(g => [g.k, g.zh, g.en, g.c])].map(([k, z, e, c]) => `<button data-grp="${esc(k)}" aria-pressed="${S.grp === k}"${c ? ` style="--c:${c}"` : ""}>${c ? "<i></i>" : ""}${esc(tx(z, e))}</button>`).join("")}</div>` : ""}</div>
+    const sc = Object.fromEntries(ppl.map(p => [p.id, es(p.id).reduce((s, e) => s + W[e.lv], 0)]));
+    const ranked = [...ppl].sort((a, b) => sc[b.id] - sc[a.id] || byName(a, b)), max = Math.max(1, ...ranked.map(p => sc[p.id]));
+    const place = p => (sc[p.id] ? 1 + ranked.filter(x => sc[x.id] > sc[p.id]).length : "");      // ties share a place
+    return `<div class="vh"><div><h3>${tx("每個人的位置", "Where each person stands")}</h3></div>${seg}</div>
       <div class="ppl">
-        <div><div class="panel ladder"><div class="ptitle"><span>${tx("近 8 個週六", "Last 8 Saturdays")}</span><span class="leg">${groups.map(g => `<span><i class="sw" style="background:${g.c};border-radius:50%"></i>${esc(L(g))}</span>`).join("")}</span></div>${scatter(ppl)}</div>${closeCard(ppl)}</div>
+        <div><div class="panel ladder"><div class="ptitle"><span>${tx("近 8 個週六", "Last 8 Saturdays")}</span></div>${scatter(ppl)}</div>${closeCard(ppl)}</div>
         <div class="panel"><div class="ptitle"><span>${tx("分數", "Points")}</span><span class="seg">${[["8", "近 8 週", "8 weeks"], ["all", "整季", "Season"]].map(([k, z, e]) => `<button data-range="${k}" aria-pressed="${S.range === k}">${tx(z, e)}</button>`).join("")}</span></div>
-          <div class="rank">${ranked.map((p, i) => `<button data-who="${esc(p.id)}"><span class="n">${i + 1}</span>${av(p)}<span class="nm">${esc(nameOf(p))}</span>${ptsBar(es(p.id), max)}<span class="p">${score(p.id)}</span></button>`).join("") || `<p class="bnote">${tx("沒有人。", "Nobody here.")}</p>`}</div>
+          <div class="rank rank--go">${ranked.map((p, i) => `<button data-who="${esc(p.id)}" style="--i:${i}"><span class="n">${place(p)}</span>${av(p)}<span class="nm">${esc(nameOf(p))}</span>${ptsBar(es(p.id), max)}<span class="p">${sc[p.id]}</span></button>`).join("") || `<p class="bnote">${tx("沒有人。", "Nobody here.")}</p>`}</div>
           <div class="leg" style="margin-top:14px">${["v", "o", "q"].filter(k => LV[k]).map(k => `<span><i class="sw" style="background:var(--${k})"></i>${esc(L(LV[k]))} ×${W[k]}</span>`).join("")}</div></div>
       </div>`;
   };
+  const pips = (k, n) => (n && LV[k] ? `<span class="pip pip--${k}">${LV[k].g.repeat(Math.min(n, 6))}${n > 6 ? `<small>+${n - 6}</small>` : ""}</span>` : "");
   const closeCard = ppl => {
     const ref = teamRef();
     const sc = c => c.v * (W.v || 0) + c.o * (W.o || 0);
     const top = ppl.map(p => ({ p, c: stats(p.id).c8 })).filter(x => x.c.v + x.c.o).sort((a, b) => sc(b.c) - sc(a.c)).slice(0, 8);
+    if (!top.length) return "";
     return `<div class="panel"><div class="ptitle"><span>${tx("近 8 週 ★◆ 最多", "Most ★◆ in 8 weeks")}</span><span>${tx(`中間值 ★ ${ref.mv} · ◆ ${ref.mo}`, `Median ★ ${ref.mv} · ◆ ${ref.mo}`)}</span></div>
-      <div class="rank">${top.map(({ p, c }) => `<button class="top8" data-who="${esc(p.id)}">${av(p)}<span class="nm">${esc(nameOf(p))}</span>${roleBadge(p)}<span class="sv">★ ${c.v} · ◆ ${c.o}</span></button>`).join("") || `<p class="bnote">${tx("近 8 週還沒有已核定的 ★ 或 ◆。", "No confirmed ★ or ◆ in the last 8 weeks.")}</p>`}</div></div>`;
+      <div class="rank">${top.map(({ p, c }) => `<button class="top8" data-who="${esc(p.id)}" aria-label="${esc(`${nameOf(p)} · ★ ${c.v} · ◆ ${c.o}`)}">${av(p)}<span class="nm">${esc(nameOf(p))}</span>${roleBadge(p)}<span class="sv" title="★ ${c.v} · ◆ ${c.o}" aria-hidden="true">${pips("v", c.v)}${pips("o", c.o)}</span></button>`).join("")}</div></div>`;
   };
+  // ★ against ◆ over the last 8 Saturdays. People who share a point sit in a small tidy cluster beside it, never on top of each
+  // other. `ppl` is who to show in colour; when that is a group, the rest of the team stays on the chart as small grey dots.
   const scatter = ppl => {
-    const W_ = 560, H_ = 400, m = { l: 44, r: 16, t: 16, b: 44 };
-    const cs = D.people.map(p => stats(p.id).c8), xm = Math.max(4, ...cs.map(c => c.o)), ym = Math.max(3, ...cs.map(c => c.v));
+    const all = D.people, on = new Set(ppl.map(p => p.id)), cs = all.map(p => stats(p.id).c8);
+    if (!cs.some(c => c.v + c.o)) return teamGrid(ppl, hasPts() ? tx("近 8 個週六還沒有已核定的 ★ 或 ◆。", "No confirmed ★ or ◆ in the last 8 Saturdays yet.") : firstNote());
+    const W_ = 560, H_ = 400, m = { l: 44, r: 20, t: 20, b: 44 };
+    const xm = Math.max(4, ...cs.map(c => c.o)), ym = Math.max(3, ...cs.map(c => c.v));
     const X = v => m.l + (Math.min(v, xm) / xm) * (W_ - m.l - m.r), Y = v => H_ - m.b - (Math.min(v, ym) / ym) * (H_ - m.t - m.b);
-    const ref = teamRef(), step = n => Math.max(1, Math.ceil(n / 8));
-    const grid = Array.from({ length: Math.floor(xm / step(xm)) + 1 }, (_, i) => i * step(xm)).map(i => `<text x="${X(i)}" y="${H_ - m.b + 18}" text-anchor="middle" font-size="11" fill="#8E8E93">${i}</text>`).join("") +
-      Array.from({ length: Math.floor(ym / step(ym)) + 1 }, (_, i) => i * step(ym)).map(i => `<text x="${m.l - 12}" y="${Y(i) + 4}" text-anchor="end" font-size="11" fill="#8E8E93">${i}</text><line x1="${m.l}" x2="${W_ - m.r}" y1="${Y(i)}" y2="${Y(i)}" stroke="rgba(0,0,0,.06)"/>`).join("");
-    const zones = `<line x1="${X(ref.mo)}" x2="${X(ref.mo)}" y1="${m.t}" y2="${H_ - m.b}" stroke="#8E8E93" stroke-dasharray="4 4"/><line x1="${m.l}" x2="${W_ - m.r}" y1="${Y(ref.mv)}" y2="${Y(ref.mv)}" stroke="#8E8E93" stroke-dasharray="4 4"/>
-      <text class="zone-l" x="${X(ref.mo) + 6}" y="${m.t + 12}" fill="#636366">${tx("全隊中間值", "Team median")}</text>`;
-    const pos = {}, dots = ppl.map(p => { const c = stats(p.id).c8, key = `${c.o},${c.v}`, k = (pos[key] = (pos[key] || 0) + 1);
-      const ang = k * 2.4, rad = k > 1 ? 11 * Math.sqrt(k - 1) : 0, x = X(c.o) + Math.cos(ang) * rad, y = Y(c.v) + Math.sin(ang) * rad * 0.8;
-      return `<g class="dot" data-who="${esc(p.id)}" transform="translate(${x.toFixed(1)},${y.toFixed(1)})"><title>${esc(nameOf(p))} · ★${c.v} ◆${c.o}</title>
-        <circle class="dc" r="12" fill="${gcol(p)}" stroke="#fff" stroke-width="2"/><text text-anchor="middle" dy="3.5" font-size="8.5" font-weight="700" fill="#fff">${esc(p.ini || "")}</text></g>`; }).join("");
-    return `<svg viewBox="0 0 ${W_} ${H_}" role="img" aria-label="${tx("每人近 8 週的 ★ 與 ◆", "Each member's ★ and ◆ over 8 weeks")}">${grid}${zones}
-      <text x="${(W_ + m.l) / 2}" y="${H_ - 6}" text-anchor="middle" font-size="12" fill="#636366">◆ ${esc(L(LV.o))} →</text>
-      <text transform="translate(12,${(H_ - m.b + m.t) / 2}) rotate(-90)" text-anchor="middle" font-size="12" fill="#636366">★ ${esc(L(LV.v))} →</text>${dots}</svg>`;
+    const ref = teamRef(), step = n => Math.max(1, Math.ceil(n / 8)), ticks = n => Array.from({ length: Math.floor(n / step(n)) + 1 }, (_, i) => i * step(n));
+    const grid = ticks(xm).map(i => `<text class="sc-ax" x="${X(i)}" y="${H_ - m.b + 18}" text-anchor="middle">${i}</text><line class="sc-gl" x1="${X(i)}" x2="${X(i)}" y1="${m.t}" y2="${H_ - m.b}"/>`).join("") +
+      ticks(ym).map(i => `<text class="sc-ax" x="${m.l - 12}" y="${Y(i) + 4}" text-anchor="end">${i}</text><line class="sc-gl" x1="${m.l}" x2="${W_ - m.r}" y1="${Y(i)}" y2="${Y(i)}"/>`).join("");
+    const zones = `${ref.mo ? `<line class="sc-md" x1="${X(ref.mo)}" x2="${X(ref.mo)}" y1="${m.t}" y2="${H_ - m.b}"/>` : ""}${ref.mv ? `<line class="sc-md" x1="${m.l}" x2="${W_ - m.r}" y1="${Y(ref.mv)}" y2="${Y(ref.mv)}"/>` : ""}
+      ${ref.mo || ref.mv ? `<text class="zone-l" x="${ref.mo ? X(ref.mo) + 6 : W_ - m.r - 4}" y="${ref.mo ? m.t + 10 : Y(ref.mv) - 6}"${ref.mo ? "" : ' text-anchor="end"'} fill="#636366">${tx("全隊中間值", "Team median")}</text>` : ""}`;
+    // Everyone starts on their own point; dots that touch are nudged apart, a little at a time, and pulled back toward home.
+    const r = all.length > 45 ? 7.5 : 10, lo = { x: m.l + r, y: m.t + r }, hi_ = { x: W_ - m.r - r, y: H_ - m.b - r }, seen = {};
+    const ds = all.map((p, i) => { const c = cs[i], k = c.o + "," + c.v, j = (seen[k] = (seen[k] || 0) + 1) - 1, d = j ? 3 * Math.sqrt(j) : 0;
+      return { p, c, hx: X(c.o), hy: Y(c.v), x: X(c.o) + Math.cos(j * 2.39996) * d, y: Y(c.v) - Math.abs(Math.sin(j * 2.39996)) * d }; });
+    for (let it = 0; it < 260; it++) { const pull = it < 200 ? 0.04 : 0;                 // the last passes only separate
+      for (let i = 0; i < ds.length; i++) for (let j = i + 1; j < ds.length; j++) { const a = ds[i], b = ds[j], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 0.01, gap = 2 * r + 1.5 - d;
+        if (gap > 0) { const ux = dx / d, uy = dy / d; a.x -= ux * gap / 2; a.y -= uy * gap / 2; b.x += ux * gap / 2; b.y += uy * gap / 2; } }
+      ds.forEach(d => { d.x = clamp(d.x + (d.hx - d.x) * pull, lo.x, hi_.x); d.y = clamp(d.y + (d.hy - d.y) * pull, lo.y, hi_.y); });
+    }
+    const back = [], front = [];
+    ds.forEach(({ p, c, x, y }, n) => { const hi = on.has(p.id), tip = `${nameOf(p)} · ★ ${c.v} · ◆ ${c.o}`;
+      (hi ? front : back).push(`<g class="dot${hi ? "" : " dot--dim"}" data-who="${esc(p.id)}" data-tip="${esc(tip)}" tabindex="0" role="button" aria-label="${esc(tip)}" transform="translate(${x.toFixed(1)},${y.toFixed(1)})">
+        <g class="dot__in" style="--i:${n}"><circle class="sc-c" r="${hi ? r : (r * 0.7).toFixed(1)}"${hi ? ` fill="${gcol(p)}"` : ""}/>${hi && r > 9 ? `<text text-anchor="middle" dy="2.7" font-size="7.5">${esc(p.ini || "")}</text>` : ""}</g></g>`); });
+    const gl = k => `<tspan fill="var(--${k})">${LV[k].g}</tspan> ${esc(L(LV[k]))} →`;
+    return `<div class="bsc"><svg viewBox="0 0 ${W_} ${H_}" role="group" aria-label="${tx("每人近 8 週的 ★ 與 ◆", "Each member's ★ and ◆ over 8 weeks")}">${grid}${zones}
+      <text class="sc-t" x="${(W_ + m.l) / 2}" y="${H_ - 6}" text-anchor="middle">${gl("o")}</text>
+      <text class="sc-t" transform="translate(12,${(H_ - m.b + m.t) / 2}) rotate(-90)" text-anchor="middle">${gl("v")}</text>${back.join("")}${front.join("")}</svg><div class="bsc__tip" role="status" hidden></div></div>`;
   };
 
-  // roles and bridge seats
+  // roles as a staircase of seats, then the bridge seats as routes through the areas
+  const roleSeats = r => { const n = String(r.n_en || "").trim();                 // the spec's own count: "1", "1 per group", or open-ended
+    return /per group/i.test(n) ? GROUPS.map(g => g) : /^\d+$/.test(n) ? Array.from({ length: +n }, () => null) : null; };
   const vRoles = () => {
-    const lift = { support: 0, member: 28, vice: 56, lead: 84, pl: 112 };
-    return `<div class="vh"><div><h3>${tx("角色", "Roles")}</h3><p>${tx("沒有固定門檻。PI 和老師看近幾個月的 ★ 與 ◆、負責過的任務、出席和紀錄來決定。", "There are no fixed thresholds. The PI and instructors decide from recent ★ and ◆, the tasks a student owned, attendance and records.")}</p></div></div>
-      <div class="stairs">${LADDER.filter(k => RO[k]).map(k => { const r = RO[k], hs = D.people.filter(p => p.role === k);
-        return `<div class="role r-${k}" style="margin-top:${112 - lift[k]}px"><div class="role__h"><small>${esc(LK(r, "n"))}</small><b>${esc(L(r))}</b><span>${esc(S.lang === "zh" ? r.en : r.zh)}</span></div>
-          <div class="role__b"><ul>${arr(r["own_" + S.lang] || r.own_zh).map(x => `<li>${esc(x)}</li>`).join("")}</ul>
-            <div class="holders">${hs.map(p => `<button data-who="${esc(p.id)}" aria-label="${esc(nameOf(p))}">${av(p)}</button>`).join("")}</div>
-            <div class="role__by">${esc(LK(r, "by"))}</div></div></div>`; }).join("")}</div>
-      <div class="climb"><span>${tx("投入較少", "Less time")}</span><span>${tx("帶整個專案", "Leads the project")}</span></div>
-      ${vBridges()}`;
+    const open = g => `<span class="rs rs--open"${g ? ` style="--gc:${g.c}"` : ""}><i aria-hidden="true"></i><small>${g ? esc(L(g)) : tx("空缺", "Open")}</small></span>`;
+    const sit = (p, lab) => `<button class="rs" data-who="${esc(p.id)}" aria-label="${esc(nameOf(p))}">${av(p)}${lab ? `<small>${esc(lab)}</small>` : ""}</button>`;
+    const rung = (k, i) => { const r = RO[k], hs = D.people.filter(p => p.role === k).sort(byName), seats = roleSeats(r), left = [...hs];
+      const body = seats ? seats.map(g => { const j = left.findIndex(p => !g || p.g === g.k), p = j < 0 ? null : left.splice(j, 1)[0]; return p ? sit(p, g ? L(g) : nameOf(p)) : open(g); }).join("") + left.map(p => sit(p, nameOf(p))).join("")
+        : hs.map(p => sit(p)).join("");
+      return `<div class="rung rung--${k}" style="--s:${i}"><div class="rung__h"><b>${esc(L(r))}</b><small>${esc(LK(r, "n"))}</small>
+          <details><summary>${tx("負責什麼", "What they own")}</summary><ul>${arr(r["own_" + S.lang] || r.own_zh).map(x => `<li>${esc(x)}</li>`).join("")}</ul><p>${esc(LK(r, "by"))}</p></details></div>
+        <div class="rung__s${seats ? "" : " rung__s--many"}">${body || `<span class="rung__0">${tx("還沒有人", "Nobody yet")}</span>`}</div>${hs.length ? `<strong class="rung__n">${hs.length}</strong>` : ""}</div>`; };
+    const ks = LADDER.filter(k => RO[k]);
+    return `<div class="vh"><div><h3>${tx("角色", "Roles")}</h3></div><span class="rkey"><span class="rs rs--open"><i aria-hidden="true"></i></span>${tx("空缺的座位", "Open seat")}</span></div>
+      <div class="rungs">${ks.map((k, i) => rung(k, i)).reverse().join("")}</div>
+      ${vBridges()}
+      <details class="fold fold--top"><summary>${tx("角色怎麼決定", "How roles are decided")}</summary><p class="fold__p">${tx("沒有固定門檻。PI 和老師看近幾個月的 ★ 與 ◆、負責過的任務、出席和紀錄來決定。", "There are no fixed thresholds. The PI and instructors decide from recent ★ and ◆, the tasks a student owned, attendance and records.")}</p></details>
+      <details class="fold"><summary>${tx("跨區座位怎麼算", "How bridge seats work")}</summary><p class="fold__p">${tx("一個座位是一位把工作從一區帶到下一區的學生。座位是掛在角色上的標記，不是另一個階級。目前的人選依紀錄推算：在這條路線上有紀錄的區最多的人，至少兩區。", "A seat is one student who carries work from one area into the next. It is a badge on a role, not a rank. The current holder is worked out from the entries: whoever has entries in the most areas along the route, two at least.")}</p></details>`;
   };
   const vBridges = () => {
     const seats = bridgeSeats();
-    return `<div class="vh" style="margin-top:48px"><div><h3>${tx("跨區座位", "Bridge seats")}</h3><p>${tx("一個座位是一位把工作從一區帶到下一區的學生。座位是掛在角色上的標記，不是另一個階級。目前的人選依紀錄推算。", "A seat is one student who carries work from one area into the next. It is a badge on a role, not a rank. The current holder is worked out from the entries.")}</p></div></div>
-      <div class="bridges">${BR.map(b => { const s = seats[b.k];
-        return `<div class="br"><div class="br__h"><b>${esc(L(b))}</b><small>${esc(S.lang === "zh" ? b.en : b.zh)}</small></div>
-          <div class="chain">${b.areas.map((k, i) => `<em>${i ? `<i aria-hidden="true">→</i>` : ""}<span>${esc(areaName(k))}</span></em>`).join("")}</div>
-          <p>${esc(LK(b, "own"))}</p>
-          <div><h5>${tx("先學會", "Learn first")}</h5><ul>${arr(b["learn_" + S.lang] || b.learn_zh).map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>
-          ${s ? `<div class="br__who">${av(s.p)}<button data-who="${esc(s.p.id)}">${esc(nameOf(s.p))}</button><small>${s.n} / ${b.areas.length} ${tx("區", "areas")}</small></div>`
-            : `<div class="br__who br__who--open"><span>${tx("空缺", "Open")}</span><small>${tx("還沒有人在兩區以上有紀錄", "Nobody has entries in two of these areas")}</small></div>`}</div>`; }).join("")}</div>`;
+    return `<div class="vh" style="margin-top:48px"><div><h3>${tx("跨區座位", "Bridge seats")}</h3></div></div>
+      <div class="brs">${BR.map(b => { const s = seats[b.k], have = s ? coverage(s.p.id) : new Set();
+        return `<div class="br2"><b class="br2__t">${esc(L(b))}</b>
+          <ol class="route">${b.areas.map(k => `<li class="${have.has(k) ? "on" : ""}"><i aria-hidden="true"></i><button data-area="${esc(k)}">${esc(areaName(k))}</button></li>`).join("")}</ol>
+          ${s ? `<div class="br2__who">${av(s.p)}<button data-who="${esc(s.p.id)}">${esc(nameOf(s.p))}</button><small>${s.n} / ${b.areas.length}</small></div>`
+            : `<div class="br2__who br2__who--open"><span class="rs rs--open"><i aria-hidden="true"></i></span><span>${tx("空缺", "Open")}</span></div>`}
+          <details><summary>${tx("先學會", "Learn first")}</summary><p>${esc(LK(b, "own"))}</p><ul>${arr(b["learn_" + S.lang] || b.learn_zh).map(x => `<li>${esc(x)}</li>`).join("")}</ul></details></div>`; }).join("")}</div>`;
   };
 
   // weekly: a strip of Saturdays, a picture of the chosen one, its entries, then the whole season as a grid
@@ -539,7 +590,8 @@
 
   // ================= drawers =================
   const close = () => `<button class="bd-x" data-close aria-label="${tx("關閉", "Close")}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON.x}</svg></button>`;
-  const meter = (lab, val, max, txt, color) => `<div class="meter"><span>${lab}</span><span class="mbar"><i style="width:${Math.min(1, max ? val / max : 0) * 100}%;background:${color}"></i></span><span>${txt}</span></div>`;
+  // `mark` (0 to 1) puts a tick on the bar, used for the team median.
+  const meter = (lab, val, max, txt, color, mark) => `<div class="meter"><span>${lab}</span><span class="mbar"><i style="width:${Math.min(1, max ? val / max : 0) * 100}%;background:${color}"></i>${mark > 0 && mark <= 1 ? `<u style="left:${(mark * 100).toFixed(1)}%"></u>` : ""}</span><span>${txt}</span></div>`;
   // ---------- growth: confirmed points added up week by week, against the team median ----------
   const growth = pid => memo("g:" + pid, () => {
     const cum = id => { const by = {}; let t = 0; (D.byP[id] || []).filter(counted).forEach(e => { by[e.wk] = (by[e.wk] || 0) + W[e.lv]; }); return D.weeks.map(w => (t += by[w] || 0)); };
@@ -557,7 +609,7 @@
     return `<svg class="bd-grow" viewBox="0 0 ${Wd} ${Hd}" role="img" aria-label="${esc(tx(`${name} 的累積分數 ${lastMe}，全隊中間值 ${lastMid}`, `${name}: ${lastMe} points so far; team median ${lastMid}`))}">
       ${ticks.map(v => `<line x1="${l}" x2="${Wd - r}" y1="${Y(v)}" y2="${Y(v)}" class="gl"/><text x="${Wd - r + 4}" y="${Y(v) + 4}" class="ax">${v}</text>`).join("")}
       <text x="${l}" y="${Hd - 4}" class="ax">${md(D.weeks[0])}</text><text x="${Wd - r}" y="${Hd - 4}" class="ax" text-anchor="end">${md(D.weeks[n - 1])}</text>
-      <path d="${path(g.mid)}" class="ln ln--mid"/><path d="${path(g.me)}" class="ln ln--me"/>
+      <path d="${path(g.me)}L${X(n - 1).toFixed(1)},${Y(0).toFixed(1)}L${X(0).toFixed(1)},${Y(0).toFixed(1)}Z" class="ar--me"/><path d="${path(g.mid)}" class="ln ln--mid"/><path d="${path(g.me)}" class="ln ln--me" pathLength="1"/>
       <circle cx="${X(n - 1)}" cy="${Y(lastMe)}" r="4" class="pt--me"/>
       <text x="${Wd - r + 34}" y="${yMe + 4}" class="lb lb--me">${esc(tx("本人", "Them"))} ${lastMe}</text>
       <text x="${Wd - r + 34}" y="${yMid + 4}" class="lb">${esc(tx("中間值", "Median"))} ${lastMid}</text>
@@ -574,8 +626,34 @@
   };
   const photosOf = es => es.filter(e => Array.isArray(e.ph)).flatMap(e => e.ph.filter(goodId).map(id => ({ id, e })));
   const researchOf = pid => { const R = typeof RESEARCH === "object" && RESEARCH && Array.isArray(RESEARCH.cards) ? RESEARCH : null; return R ? R.cards.filter(c => c && c.p === pid) : null; };
+  // ---------- the member page opens on a picture: level mix, the season's Saturdays, areas covered ----------
+  const ring = (c, mid, unit, label) => {
+    const ks = "voqb".split("").filter(k => c[k]), tot = ks.reduce((s, k) => s + c[k], 0), R = 44, C = 2 * Math.PI * R, gap = ks.length > 1 ? 3 : 0; let off = 0;
+    const segs = ks.map(k => { const len = (c[k] / tot) * C, s = `<circle r="${R}" cx="60" cy="60" stroke="var(--${k})" stroke-dasharray="${Math.max(1, len - gap).toFixed(1)} ${C.toFixed(1)}" stroke-dashoffset="${(-off).toFixed(1)}"/>`; off += len; return s; }).join("");
+    return `<svg class="lvr" viewBox="0 0 120 120" role="img" aria-label="${esc(label)}"><circle class="lvr__t" r="${R}" cx="60" cy="60"/><g class="lvr__s" transform="rotate(-90 60 60)">${segs}</g>
+      <text x="60" y="${unit ? 64 : 69}" class="lvr__n">${mid}</text>${unit ? `<text x="60" y="81" class="lvr__u">${unit}</text>` : ""}</svg>`;
+  };
+  const lvCounts = c => `<div class="cnt">${["v", "o", "q", "b"].filter(k => LV[k]).map(k => `<div title="${esc(L(LV[k]))}"><i class="lv lv--${k}">${LV[k].g}</i>${c[k]}</div>`).join("")}</div>`;
+  const weekStrip = pid => `<div class="wstrip" role="img" aria-label="${tx("每個週六", "Saturday by Saturday")}">${D.weeks.map(w => { const m = wkMark(pid, w);
+    return `<i class="ws ws--${m.k}${m.pend ? " ws--pend" : ""}" title="${md(w)}${markName(m) ? " · " + esc(markName(m)) : ""}"></i>`; }).join("")}</div>`;
+  const ownedBy = pid => { const ts = D.tasks.filter(t => t.owner === pid);
+    return ts.length ? `<div class="pic__r"><small>${tx("負責的任務", "Tasks they own")} · ${ts.length}</small><div class="acs">${ts.map(t => `<button class="ac" data-task="${esc(t.id)}"><i style="background:${STC[stOf(t)]}"></i>${esc(t.t)}</button>`).join("")}</div></div>` : ""; };
+  const researchCard = pid => { const rc = researchOf(pid); if (!rc) return ""; const rqs = new Set(rc.map(c => c.rq).filter(Boolean));
+    return `<div class="dcard"><h4><span>${tx("研究貢獻", "Research")}</span><span>${tx(`${rc.length} 份來源・${rqs.size} 個研究問題`, `${rc.length} sources · ${rqs.size} questions`)}</span></h4>
+      ${rc.length ? `<ul class="bd-rc">${rc.slice(-3).reverse().map(c => `<li><small>${md(c.wk)}${c.rq ? ` · ${esc(c.rq)}` : ""}</small>${esc(c.take || c.src)}</li>`).join("")}</ul><p class="dr__more"><a href="research.html?who=${esc(pid)}#cards">${tx("看全部 →", "See all →")}</a></p>` : `<p class="bnote">${tx("還沒有研究卡。每週表單的「研究」部分填一筆就會出現在這裡。", "No research cards yet. Fill in the research part of the weekly form.")}</p>`}</div>`; };
   const personDrawer = pid => {
     const p = per(pid), s = stats(pid), es = s.es, hasAtt = s.a.length > 0, hasHrs = s.hs.length > 0, N = D.people.length;
+    const head = `${close()}
+      <div class="dr__h">${av(p, "av--lg")}<div><h3>${esc(nameOf(p))}</h3><p>${roleBadge(p)}<span style="font-size:13px;color:var(--ink3)">${esc(G[p.g] ? L(G[p.g]) : "")}${p.n ? `${G[p.g] ? " · " : ""}${esc(p.id)}` : ""}</span><button class="cpy" data-copy="${esc(pid)}">${ico("link")}${tx("複製這一頁的連結", "Copy link to this page")}</button></p></div></div>`;
+    const key = `<p class="dr__key">${"voqb".split("").filter(k => LV[k]).map(k => `${LV[k].g} ${esc(L(LV[k]))} ${ptsU(W[k])}`).join(" · ")}${tx("。淡色加虛線框的是還沒核定。", ". Faded with a dotted frame means not confirmed yet.")}</p>`;
+    // Nothing written, no roll call, no hours: say so once, calmly, instead of a page of zeros.
+    if (!es.length && !hasAtt && !hasHrs) return `${head}
+      <div class="dr__b">
+        <div class="dcard pic pic--0"><div class="pic__top">${ring({}, "voq".split("").filter(k => LV[k]).map(k => LV[k].g).join(" "), "", tx("還沒有紀錄", "No entries yet"))}
+          <div><b class="pic__0">${tx("還沒有紀錄", "No entries yet")}</b><p class="bnote">${tx("第一個週六核定之後，這一頁開始有內容。", "This page fills in after the first confirmed Saturday.")}</p></div></div>
+          ${D.weeks.length ? weekStrip(pid) : ""}${ownedBy(pid)}</div>
+        ${researchCard(pid)}${key}
+      </div>`;
     const ref = teamRef(), seats = bridgeSeats(), seatB = BR.find(b => seats[b.k] && seats[b.k].p.id === pid);
     const seatNow = seatB && seatGap(pid, seatB), grow = growSeat(pid, seatB && seatB.k);
     const R = ranks(), ra = R.all.by[pid] || { n: 0, r: N }, r8 = R.w8.by[pid] || { n: 0, r: N }, top5 = R.w8.sorted[Math.min(4, R.w8.sorted.length - 1)] || 0;
@@ -588,33 +666,34 @@
         return `<li><small>${md(w)}</small>${lvTag(e)}<p><b>${t ? `${esc(t.id)} · ${esc(t.t)}` : e.task ? esc(e.task) : esc(areaName(e.area))}</b>${esc(e.what)}<br>${vtChip(e)}${flags(e)}${evLink(e)}</p>${photosOf([e]).length ? `<div class="bd-phs bd-phs--s">${photosOf([e]).map(x => photo(x.id, md(w))).join("")}</div>` : ""}</li>`; }).join(""); }).reverse().join("");
     const hmax = Math.max(1, ...s.hs.map(h => (+h.on || 0) + (+h.off || 0)));
     const sum = [
-      [tx("整季分數", "Season points"), ra.n, tx(`第 ${ra.r} / ${N} 名`, `#${ra.r} of ${N}`)],
       ...(hasAtt ? [[tx("出席", "Attendance"), pct(s.att), tx(`${nHere} / ${s.a.length} 個週六`, `${nHere} of ${s.a.length} Saturdays`), attLow(s.att)],
         [tx("有寫紀錄", "Wrote it down"), nWrote, tx(`到場 ${nHere} 次中`, `of ${nHere} times there`)]] : [[tx("紀錄", "Entries"), es.length, ""]]),
       ...(hasHrs ? [[tx("時數", "Hours"), `${s.on + s.off}<small>h</small>`, tx(`實體 ${s.on}・線上 ${s.off}`, `${s.on} on site, ${s.off} online`)]] : [])];
     const gap8 = r8.r <= 5 ? tx("在前 5 名。", "In the top 5.") : tx(`和第 5 名差 ${top5 - r8.n} 分。`, `${ptsU(top5 - r8.n)} behind fifth place.`);
-    return `${close()}
-      <div class="dr__h">${av(p, "av--lg")}<div><h3>${esc(nameOf(p))}</h3><p>${roleBadge(p)}<span style="font-size:13px;color:var(--ink3)">${esc(G[p.g] ? L(G[p.g]) : "")}${p.n ? `${G[p.g] ? " · " : ""}${esc(p.id)}` : ""}</span><button class="cpy" data-copy="${esc(pid)}">${ico("link")}${tx("複製這一頁的連結", "Copy link to this page")}</button></p></div></div>
+    const ac = {}; es.filter(contrib).forEach(e => { ac[e.area] = (ac[e.area] || 0) + 1; });
+    const aks = Object.keys(ac).sort((a, b) => ac[b] - ac[a]), amax = Math.max(1, ...aks.map(k => ac[k]));
+    const pts = ptsOf(es);
+    return `${head}
       <div class="dr__b">
+        <div class="dcard pic"><div class="pic__top">${ring(s.c, pts, tx("分", pts === 1 ? "pt" : "pts"), tx(`整季已核定 ${pts} 分`, `${ptsU(pts)} confirmed this season`))}
+          <div>${ra.n ? `<p class="pic__rk">${tx(`整季第 ${ra.r} / ${N} 名`, `#${ra.r} of ${N} this season`)}</p>` : ""}${lvCounts(s.c)}
+            ${pend || redo ? `<p class="dr__more">${[pend ? tx(`另有 ${pend} 筆等組長核定`, `${pend} more waiting for the lead`) : "", redo ? tx(`${redo} 筆被退回重做`, `${redo} sent back`) : ""].filter(Boolean).join(tx("，", ", "))}${tx("。", ".")}</p>` : ""}</div></div>
+          ${D.weeks.length ? `<div class="pic__r"><small>${tx("週六", "Saturdays")} · ${wroteW.size} / ${D.weeks.length}</small>${weekStrip(pid)}</div>` : ""}
+          ${aks.length ? `<div class="pic__r"><small>${tx("做過的工作區", "Areas covered")} · ${aks.length}</small><div class="abars">${aks.map(k => `<button data-area="${esc(k)}"${AR[k] ? "" : " disabled"}><span>${esc(areaName(k))}</span><span class="abar"><i style="width:${(ac[k] / amax) * 100}%"></i></span><b>${ac[k]}</b></button>`).join("")}</div></div>` : ""}
+          ${ownedBy(pid)}</div>
         <div class="sumx">${sum.map(([l, v, sub, low]) => `<div><small>${l}</small><strong class="${low ? "low" : ""}">${v}</strong>${sub ? `<span>${sub}</span>` : ""}</div>`).join("")}</div>
-        <div class="dcard"><h4><span>${tx("近 8 個週六，和全隊比", "Last 8 Saturdays, against the team")}</span><span>${tx("中間值", "Median")} ★ ${ref.mv} · ◆ ${ref.mo}</span></h4>
-          <p class="gap">${tx(`近 8 週 ${r8.n} 分，第 ${r8.r} / ${N} 名。`, `${ptsU(r8.n)} in 8 weeks, #${r8.r} of ${N}. `)}${gap8}</p>
-          <div class="meters">${meter("★", s.c8.v, ref.xv, `${s.c8.v} / ${tx("最多", "top")} ${ref.xv}`, "var(--v)")}${meter("◆", s.c8.o, ref.xo, `${s.c8.o} / ${tx("最多", "top")} ${ref.xo}`, "var(--o)")}
+        <div class="dcard"><h4><span>${tx("近 8 個週六", "Last 8 Saturdays")}</span><span><i class="mtick" aria-hidden="true"></i>${tx("中間值", "Median")} ★ ${ref.mv} · ◆ ${ref.mo}</span></h4>
+          ${r8.n ? `<p class="gap">${tx(`近 8 週 ${r8.n} 分，第 ${r8.r} / ${N} 名。`, `${ptsU(r8.n)} in 8 weeks, #${r8.r} of ${N}. `)}${gap8}</p>` : ""}
+          <div class="meters">${meter("★", s.c8.v, ref.xv, `${s.c8.v} / ${tx("最多", "top")} ${ref.xv}`, "var(--v)", ref.mv / ref.xv)}${meter("◆", s.c8.o, ref.xo, `${s.c8.o} / ${tx("最多", "top")} ${ref.xo}`, "var(--o)", ref.mo / ref.xo)}
             ${hasAtt ? meter(tx("出席", "Attend."), s.att8 || 0, 1, pct(s.att8 || 0), "var(--green)") + (s.log8 != null ? meter(tx("有寫", "Wrote"), s.log8, 1, pct(s.log8), "var(--teal)") : "") : ""}</div>
           ${seatNow ? `<div class="seat"><small>${tx("目前的跨區座位", "Current bridge seat")}</small><span><b>${esc(L(seatNow.b))}</b> · ${seatNow.have.length} / ${seatNow.b.areas.length} ${tx("區", "areas")}${seatNow.miss.length ? tx("；還缺 ", "; missing ") + areaList(seatNow.miss) : ""}</span></div>` : ""}
           ${grow ? `<div class="seat"><small>${tx("可以補的座位", "Seat they could grow into")}</small><span><b>${esc(L(grow.b))}</b> · ${tx("已有", "Has")} ${areaList(grow.have)}${tx("；還缺 ", "; missing ")}${areaList(grow.miss)}</span></div>` : ""}</div>
-        <div class="dcard"><h4><span>${tx("成長：整季累積的已核定分數", "Growth: confirmed points over the season")}</span><span>${tx("和全隊中間值比", "against the team median")}</span></h4>${growthSVG(pid, nameOf(p))}
-          <div class="leg" style="margin-top:6px"><span><i class="sw" style="background:var(--o)"></i>${esc(nameOf(p))}</span><span><i class="sw" style="background:var(--ink4)"></i>${tx("全隊中間值", "Team median")}</span></div></div>
-        ${(() => { const rc = researchOf(pid); if (!rc) return ""; const rqs = new Set(rc.map(c => c.rq).filter(Boolean));
-          return `<div class="dcard"><h4><span>${tx("研究貢獻", "Research")}</span><span>${tx(`${rc.length} 份來源・${rqs.size} 個研究問題`, `${rc.length} sources · ${rqs.size} questions`)}</span></h4>
-            ${rc.length ? `<ul class="bd-rc">${rc.slice(-3).reverse().map(c => `<li><small>${md(c.wk)}${c.rq ? ` · ${esc(c.rq)}` : ""}</small>${esc(c.take || c.src)}</li>`).join("")}</ul><p class="dr__more"><a href="research.html?who=${esc(pid)}#cards">${tx("看全部 →", "See all →")}</a></p>` : `<p class="bnote">${tx("還沒有研究卡。每週表單的「研究」部分填一筆就會出現在這裡。", "No research cards yet. Fill in the research part of the weekly form.")}</p>`}</div>`; })()}
+        <div class="dcard"><h4><span>${tx("整季累積的已核定分數", "Confirmed points over the season")}</span></h4>${growthSVG(pid, nameOf(p))}</div>
+        ${researchCard(pid)}
         ${(() => { const ps = photosOf(es).reverse(); if (!ps.length && !p.pf) return "";
           return `<div class="dcard"><h4><span>${tx("照片", "Photos")}</span><span>${tx(`${ps.length} 張，存在 Drive`, `${ps.length} in Drive`)}</span></h4>
             ${ps.length ? `<div class="bd-phs">${ps.slice(0, 12).map(x => photo(x.id, `${md(x.e.wk)} · ${x.e.what}`)).join("")}</div>` : ""}
             <p class="dr__more">${p.pf && goodId(p.pf) ? `<a href="https://drive.google.com/drive/folders/${esc(p.pf)}" target="_blank" rel="noopener noreferrer">${tx("打開 Drive 照片資料夾 ↗", "Open the Drive photo folder ↗")}</a> · ` : ""}${tx("照片只存在 Drive，要用團隊帳號登入才看得到。", "Photos live only in Drive; sign in with a team account to see them.")}</p></div>`; })()}
-        <div class="dcard"><h4><span>${tx("整季，已核定", "Season, confirmed")}</span><span>${ptsU(ptsOf(es))}</span></h4>${ptsBar(es)}
-          <div class="cnt">${["v", "o", "q", "b"].filter(k => LV[k]).map(k => `<div title="${esc(L(LV[k]))}"><i class="lv lv--${k}">${LV[k].g}</i>${s.c[k]}</div>`).join("")}</div>
-          ${pend || redo ? `<p class="dr__more">${[pend ? tx(`另有 ${pend} 筆等組長核定`, `${pend} more waiting for the lead`) : "", redo ? tx(`${redo} 筆被退回重做`, `${redo} sent back`) : ""].filter(Boolean).join(tx("，", ", "))}${tx("。", ".")}</p>` : ""}</div>
         ${hasAtt || hasHrs ? `<div class="dcard"><h4><span>${tx("出席與時數", "Attendance and hours")}</span>${hasAtt ? `<span>${tx(`請假 ${s.E}・缺席 ${s.A}・遲到 ${s.Lt}`, `Excused ${s.E}, absent ${s.A}, late ${s.Lt}`)}</span>` : ""}</h4>
           ${hasAtt ? `<div class="astrip" aria-label="${tx("每週出席", "Attendance by week")}">${s.a.map(a => `<i class="s-${esc(a.s)}" title="${md(a.wk)} · ${{ P: tx("出席", "Present"), L: tx("遲到", "Late"), E: tx("請假", "Excused"), A: tx("缺席", "Absent") }[a.s] || esc(a.s)}"></i>`).join("")}</div>
             <div class="leg" style="margin-top:8px"><span><i class="sw" style="background:var(--green)"></i>${tx("出席", "Present")}</span><span><i class="sw" style="background:var(--amber)"></i>${tx("遲到", "Late")}</span><span><i class="sw" style="background:var(--ink4)"></i>${tx("請假", "Excused")}</span><span><i class="sw" style="background:#fff;border:1.5px solid #E89A9A"></i>${tx("缺席", "Absent")}</span></div>` : ""}
@@ -622,7 +701,7 @@
             return `<div title="${mon(h.month)} · ${tx(`實體 ${on}、線上 ${off} 小時`, `${on} h on site, ${off} h online`)}"><b>${on + off}</b><span class="mb">${on ? `<i class="on" style="height:${(on / hmax) * 100}%"></i>` : ""}${off ? `<i class="off" style="height:${(off / hmax) * 100}%"></i>` : ""}</span>${mon(h.month)}</div>`; }).join("")}</div>
           <div class="leg" style="margin-top:10px"><span><i class="sw" style="background:var(--blue)"></i>${tx("實體時數", "On site")}</span><span><i class="sw" style="background:var(--sky)"></i>${tx("線上時數", "Online")}</span></div>` : ""}</div>` : ""}
         <div class="dcard"><h4><span>${tx("每週做了什麼", "What they did, week by week")}</span><span>${es.length} ${tx("筆", es.length === 1 ? "entry" : "entries")}</span></h4>${tl ? `<ol class="tl">${tl}</ol>` : `<p class="bnote">${tx("還沒有紀錄。", "No entries yet.")}</p>`}</div>
-        <p class="dr__key">${"voqb".split("").filter(k => LV[k]).map(k => `${LV[k].g} ${esc(L(LV[k]))} ${ptsU(W[k])}`).join(" · ")}${tx("。淡色加虛線框的是還沒核定。", ". Faded with a dotted frame means not confirmed yet.")}</p>
+        ${key}
       </div>`;
   };
   const taskDrawer = tid => {

@@ -6,6 +6,43 @@
 #page .wr-hero { padding: 64px 0 8px; }
 #page .wr-hero .lede { max-width: 46em; }
 
+/* hub health: one number, a dot per check, then one line per thing with the way to fix it. Colour is only in the number and the dots. */
+#page .wr-hl { margin-top: 28px; background: var(--tile); border-radius: 20px; padding: 24px 28px 14px; display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 20px 40px; align-items: start; --ink3: #6B6B70; }
+#page .wr-hl h2 { font-size: 14px; font-weight: 600; color: var(--ink); margin: 0; letter-spacing: 0; }
+#page .wr-hl__n { margin-top: 14px; }
+#page .wr-hl__n b { display: block; font-size: 72px; line-height: 1; font-weight: 700; letter-spacing: -.035em; font-variant-numeric: tabular-nums; }
+#page .wr-hl__n.is-over b { color: var(--red); }
+#page .wr-hl__n.is-soon b { color: var(--amber); }
+#page .wr-hl__n.is-ok b { color: var(--green); }
+#page .wr-hl__n span { display: block; font-size: 15px; color: var(--ink2); margin-top: 6px; }
+#page .wr-hl__dots { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; }
+#page .wr-hl i { width: 8px; height: 8px; border-radius: 50%; background: var(--ink4); flex: none; }
+#page .wr-hl i.is-over, #page .wr-hl li.is-over > i { background: var(--red); }
+#page .wr-hl i.is-soon, #page .wr-hl li.is-soon > i { background: var(--amber); }
+#page .wr-hl i.is-ok, #page .wr-hl li.is-ok > i { background: var(--green); }
+#page .wr-hl__body { min-width: 0; }
+#page .wr-hl :is(h3, summary) { font-size: 13px; font-weight: 600; color: var(--ink2); margin: 0; padding: 0 0 8px; }
+#page .wr-hl :is(h3, summary) small { font-size: 13px; font-weight: 400; color: var(--ink3); margin-left: 8px; font-variant-numeric: tabular-nums; }
+#page .wr-hl ul { list-style: none; margin: 0 0 18px; padding: 0; }
+#page .wr-hl li { display: grid; grid-template-columns: 8px minmax(0, 1fr) auto auto; gap: 2px 14px; align-items: center; min-height: 52px; padding: 9px 0; border-top: 1px solid var(--line); font-size: 15px; line-height: 1.4; }
+#page .wr-hl li > span { grid-column: 2; overflow-wrap: anywhere; }
+#page .wr-hl time { grid-column: 3; font-size: 14px; color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; }
+#page .wr-hl time small { font-size: 13px; color: var(--ink3); margin-left: 8px; }
+#page .wr-hl__go { grid-column: 4; display: inline-flex; align-items: center; justify-content: center; height: 34px; min-width: 132px; padding: 0 14px; border-radius: 999px; background: #fff; color: var(--ink); font-size: 13.5px; font-weight: 500; white-space: nowrap; }
+#page .wr-hl__go:hover { background: var(--ink); color: #fff; }
+#page .wr-hl details { margin-bottom: 10px; }
+#page .wr-hl summary { cursor: pointer; list-style: none; display: inline-flex; align-items: center; padding: 6px 0; }
+#page .wr-hl summary::-webkit-details-marker { display: none; }
+#page .wr-hl summary::after { content: ""; width: 6px; height: 6px; margin-left: 10px; border-right: 1.5px solid var(--ink3); border-bottom: 1.5px solid var(--ink3); transform: rotate(-45deg); transition: transform .2s; }
+#page .wr-hl details[open] summary::after { transform: rotate(45deg); }
+#page .wr-hl details ul { margin: 8px 0 8px; }
+#page .wr-hl details li { min-height: 0; font-size: 14.5px; color: var(--ink2); }
+#page .wr-hl + .wr-rt { margin-top: 24px; }
+/* the homepage tile, as the weekly-links form will make it */
+#page .wr-tile { padding: 12px; }
+#page .wr-tile .wd { border-radius: 20px; }
+#page .wr-tile .wr-more { padding: 10px 4px 0; }
+
 /* the weekly routine: three jumps, each with what the data says now */
 #page .wr-rt { margin-top: 28px; }
 #page .wr-rt h2 { font-size: 14px; font-weight: 600; color: var(--ink); margin: 0 0 10px; }
@@ -108,6 +145,15 @@
 @media (max-width: 900px) {
   #page .wr-cols { grid-template-columns: minmax(0, 1fr); gap: 28px; }
   #page .wr-side { position: static; max-height: none; overflow: visible; }
+}
+@media (max-width: 760px) {
+  #page .wr-hl { grid-template-columns: minmax(0, 1fr); padding: 20px 20px 10px; gap: 18px; }
+  #page .wr-hl__n { display: flex; align-items: baseline; gap: 12px; margin-top: 10px; }
+  #page .wr-hl__n b { font-size: 56px; }
+  #page .wr-hl__dots { margin-top: 12px; }
+  #page .wr-hl li { grid-template-columns: 8px minmax(0, 1fr) auto; }
+  #page .wr-hl time { grid-column: 2; grid-row: 2; text-align: left; font-size: 13.5px; color: var(--ink2); }
+  #page .wr-hl__go { grid-column: 3; grid-row: 1 / span 2; min-width: 0; }
 }
 @media (max-width: 640px) {
   #page .wr-rt ol { grid-template-columns: 1fr; gap: 8px; }

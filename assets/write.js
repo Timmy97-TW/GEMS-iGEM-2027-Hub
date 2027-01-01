@@ -219,6 +219,59 @@
     }
   });
 
+  // 1b. weekly links: one line of data/weeklinks.js, the file behind the "this week" tiles at the top of Today.
+  // Checked here, not in a frame: Today shows a week's tile only during that week, so the tile is drawn from the same parts.
+  const HH = () => get(() => HubHealth);
+  const DATA = () => ({ WEEKLINKS: get(() => WEEKLINKS), WEEKLY: get(() => WEEKLY), CAL_EVENTS: get(() => CAL_EVENTS), CAL_REPEATS: get(() => CAL_REPEATS), CAL_SHIFTS: get(() => CAL_SHIFTS),
+    SEASON: get(() => SEASON), HOMEWORK: get(() => HOMEWORK), ROADMAP: get(() => ROADMAP), RESEARCH: get(() => RESEARCH), BOARD_DATA: get(() => BOARD_DATA), PROJECT: get(() => PROJECT),
+    TRAINING: get(() => TRAINING), FINDINGS: get(() => FINDINGS), TASKS: get(() => TASKS), LINKS: get(() => LINKS), START: get(() => START), LAB: get(() => LAB) });
+  const WICON = { pen: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>', play: '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/>' };
+  const KINDS = () => ({ doc: tx("Google 文件", "a Google Doc"), sheet: tx("Google 試算表", "a Google Sheet"), slides: tx("Google 簡報", "a Google Slides deck"), form: tx("Google 表單", "a Google Form"), folder: tx("文件夾", "a folder"), file: tx("上傳的檔案", "an uploaded file") });
+  FORMS.push({
+    id: "weeklinks", name: ["每週連結", "Weekly links"], file: "weeklinks.js",
+    // starts on the first week that has no document yet
+    init: () => ({ what: "attribution", date: get(() => HH().CHECKS.attribution(DATA(), TODAY).fix.preset.date) || satOf(TODAY), url: "" }),
+    fields: st => [
+      F("what", "sel", ["哪一個連結", "Which link"], { rr: true, opts: [["attribution", tx("每週貢獻紀錄的文件", "The week's Weekly Attribution document")], ["recordings", tx("一堂課的錄影文件夾", "A class's recording folder")]] }),
+      st.what === "recordings" ? F("date", "date", ["上課那一天", "The day of the class"], { req: true }) : F("date", "date", ["那一週的星期六", "The Saturday that ends the week"], { req: true }),
+      F("url", "text", st.what === "recordings" ? ["文件夾的網址", "The folder's address"] : ["文件的網址", "The document's address"], { req: true,
+        ph: st.what === "recordings" ? "https://drive.google.com/drive/folders/…" : "https://docs.google.com/document/d/…", hint: ["從瀏覽器的網址列整段貼上，或只貼 id。檔案裡只存 id。", "Paste the whole address from the browser, or the id alone. The file keeps only the id."] })],
+    make(st) {
+      const H = HH(), W = get(() => WEEKLINKS) || {}, att = st.what !== "recordings", key = att ? "attribution" : "recordings", map = W[key] && typeof W[key] === "object" ? W[key] : {};
+      const d = st.date, r = H ? H.driveId(st.url) : { err: "none" }, errs = [], warns = [], K = KINDS();
+      if (!H) errs.push(tx("檢查沒有跑起來。", "The check did not run."));
+      else if (r.err === "host") errs.push(tx("這不是 Google 文件或雲端硬碟的網址（docs.google.com、drive.google.com）。", "That is not a Google Docs or Google Drive address (docs.google.com, drive.google.com)."));
+      else if (r.err === "noid") errs.push(tx("這個網址裡找不到檔案的 id。打開那份文件或文件夾，再複製網址列。", "There is no file id in that address. Open the document or folder itself and copy the address bar."));
+      else if (r.err === "shape") errs.push(tx("這不像網址，也不像 id。", "That is neither an address nor an id."));
+      else if (r.id) {
+        if (att ? !["doc", "bare", "open"].includes(r.kind) : !["folder", "bare", "open"].includes(r.kind))
+          errs.push(att ? tx(`這是${K[r.kind]}。首頁這一格開的是那一週的 Google 文件，請貼文件的網址。`, `That is ${K[r.kind]}. This tile opens the week's Google Doc: paste the document's address.`)
+            : tx(`這是${K[r.kind]}。首頁這一格開的是那堂課的文件夾，請貼文件夾的網址。`, `That is ${K[r.kind]}. This tile opens the class's folder: paste the folder's address.`));
+        else if (r.kind === "bare" || r.kind === "open") warns.push(att ? tx("只有 id，看不出是不是文件。按預覽裡的那一格，確定開得到。", "An id alone does not say what it is. Press the tile in the preview and see that the document opens.")
+          : tx("只有 id，看不出是不是文件夾。按預覽裡的那一格，確定開得到。", "An id alone does not say what it is. Press the tile in the preview and see that the folder opens."));
+        const folder = ["attributionFolder", "recordingsFolder", "researchFolder"].find(k => W[k] === r.id);
+        if (folder) errs.push(tx("這是放所有檔案的那個上層文件夾，不是某一週的。", "That is the parent folder that holds every week, not one week's."));
+        const twin = Object.keys(map).find(k => map[k] === r.id && k !== d);
+        if (twin) warns.push(tx(`這個 id 已經連在 ${md(twin)}。確定不是貼到上一週的？`, `This id is already linked on ${md(twin)}. Is it last week's by mistake?`));
+      }
+      if (isDay(d) && att && satOf(d) !== d) errs.push(tx(`${md(d)} 不是星期六。寫那一週的星期六：${md(satOf(d))}。`, `${md(d)} is not a Saturday. Write the Saturday of that week: ${md(satOf(d))}.`));
+      if (isDay(d) && !att && H && !((H.calDays(DATA()).get(d) || new Set()).has("class"))) warns.push(tx(`行事曆上 ${md(d)} 沒有課。`, `The calendar has no class on ${md(d)}.`));
+      const cur = isDay(d) ? map[d] : null;
+      if (cur && cur === r.id) errs.push(tx(`${md(d)} 已經連到這個 id 了。`, `${md(d)} is already linked to this id.`));
+      else if (cur) warns.push(tx(`${md(d)} 已經有一行，這一行會取代它。`, `${md(d)} already has a line; this one replaces it.`));
+      const ok = !errs.length && r.id && isDay(d), line = (ok && H.weeklinkLine(d, r.id)) || "";
+      const href = att ? `https://docs.google.com/document/d/${r.id}/edit` : `https://drive.google.com/drive/folders/${r.id}`;
+      const view = !line ? "" : `<div class="wr-tile"><a class="wd${att ? " wd--lead" : ""}" href="${esc(href)}" target="_blank" rel="noopener"><span class="wd__i"><svg class="i" viewBox="0 0 24 24" aria-hidden="true">${att ? WICON.pen : WICON.play}</svg></span>
+        ${att ? `<span class="wd__k">${tx("週六 14:45–15:00，一起寫", "Saturday 14:45–15:00, written together")}</span><b>${tx("每週貢獻紀錄", "Weekly Attribution")}</b><span class="wd__d tn">${tx(`${md(add(d, -6))} – ${md(d)} 這一週的文件`, `This week’s document · ${md(add(d, -6))} – ${md(d)}`)}</span>`
+          : `<span class="wd__k">${tx("上一堂課", "Last class")}</span><b>${tx("課堂錄影", "Class recording")}</b><span class="wd__d tn">${esc(mdw(d))}</span>`}<em>${tx("打開", "Open")} ↗</em></a>
+        <p class="wr-more">${att ? tx(`首頁從 ${mdw(add(d, -6))} 到 ${mdw(d)} 顯示這一格。`, `Today shows this tile from ${mdw(add(d, -6))} to ${mdw(d)}.`) : tx(`首頁從 ${mdw(d)} 起顯示這一格，直到下一堂課有文件夾。`, `Today shows this tile from ${mdw(d)} until a later class has a folder.`)}</p></div>`;
+      const head = `${key}: {`;
+      return { entry: line ? { [d]: r.id } : {}, code: line, errs, warns, view,
+        anchor: cur ? null : { text: head }, find: cur && line ? { file: "weeklinks.js", id: `"${d}"`, key: `"${d}":`, within: head } : null,
+        where: cur ? tx(`在 ${head} 底下找到 "${d}" 那一行，整行換成上面這一行。`, `Under ${head} find the line for "${d}" and replace the whole line with the one above.`) : after(head) + tx(" 順序不影響。", " The order of the lines does not matter.") };
+    }
+  });
+
   // 2. tasks: a new one, or an existing one with who and status changed
   FORMS.push({
     id: "tasks", name: ["任務", "Task"], file: "tasks.js",
@@ -596,10 +649,30 @@
     return `<section class="wr-rt" aria-label="${tx("每週例行", "Weekly routine")}"><h2>${tx("每週例行", "Weekly routine")}<small>${tx("週六課後", "After Saturday class")}</small></h2>
       <ol>${out.map(x => `<li><button type="button" data-go="${x.go}"${x.pick ? ` data-pick="${esc(x.pick)}"` : ""}><i class="${x.ok ? "is-ok" : "is-todo"}" aria-hidden="true"></i><b>${esc(x.t)}</b><span>${esc(x.say)}</span></button></li>`).join("")}</ol></section>`;
   }
+  // Hub health: what has run out or is about to, from assets/health.js. One line each, with the way to fix it.
+  function health() {
+    const H = HH(), list = H ? arr(get(() => H.run(DATA(), TODAY))) : []; if (!list.length) return "";
+    const by = lv => list.filter(x => x.level === lv), over = by("over"), soon = by("soon"), ok = by("ok"), n = over.length + soon.length;
+    const rel = d => { const k = span(TODAY, d); return k === 0 ? tx("今天", "today") : k > 0 ? tx(`${k} 天後`, `in ${k} day${k === 1 ? "" : "s"}`) : tx(`${-k} 天前`, `${-k} day${k === -1 ? "" : "s"} ago`); };
+    const go = x => { const f = x.fix || {};
+      if (f.form && FORM[f.form]) return `<button type="button" class="wr-hl__go" data-go="${esc(f.form)}"${f.preset ? ` data-preset="${esc(JSON.stringify(f.preset))}"` : ""} aria-label="${esc(tx(`到表單：${FORM[f.form].name[0]}`, `Go to the form: ${FORM[f.form].name[1]}`))}">${esc(tx(...FORM[f.form].name))} ↓</button>`;
+      if (f.file) return `<a class="wr-hl__go" href="${GITHUB}${esc(f.file)}" target="_blank" rel="noopener">data/${esc(f.file)} ↗</a>`;
+      if (f.page) return `<a class="wr-hl__go" href="${esc(f.page)}">${esc(L(f.name))} →</a>`;
+      return ""; };
+    const row = (x, act) => `<li class="is-${x.level}"><i aria-hidden="true"></i><span>${esc(L(x.t))}</span>${x.date ? `<time datetime="${x.date}">${esc(mdw(x.date))}<small>${esc(rel(x.date))}</small></time>` : ""}${act ? go(x) : ""}</li>`;
+    const group = (t, l) => (l.length ? `<h3>${t}<small>${l.length}</small></h3><ul>${l.map(x => row(x, true)).join("")}</ul>` : "");
+    return `<section class="wr-hl" aria-labelledby="wr-hl-h">
+      <div class="wr-hl__sum"><h2 id="wr-hl-h">${tx("Hub 健康檢查", "Hub health")}</h2>
+        <p class="wr-hl__n is-${over.length ? "over" : soon.length ? "soon" : "ok"}"><b>${n}</b><span>${tx("件事要處理", n === 1 ? "thing needs attention" : "things need attention")}</span></p>
+        <p class="wr-hl__dots" aria-hidden="true">${list.map(x => `<i class="is-${x.level}"></i>`).join("")}</p></div>
+      <div class="wr-hl__body">${group(tx("現在就過期了", "Overdue now"), over)}${group(tx(`${H.SOON} 天內會用完`, "Runs out soon"), soon)}
+        ${ok.length ? `<details${n ? "" : " open"}><summary>${tx("沒問題的", "All good")}<small>${ok.length}</small></summary><ul>${ok.map(x => row(x, false)).join("")}</ul></details>` : ""}</div></section>`;
+  }
   function shell() {
     el.innerHTML = `<div class="wrap">
       <header class="wr-hero"><h1 class="h1">${tx("更新", "Update")}</h1>
         <p class="lede">${tx("這一頁只幫你把內容整理成可以貼上的文字，不會送出任何東西。貼上去的檔案是公開的。", "This page only turns what you type into text you can paste. Nothing is sent anywhere. The file you paste into is public.")}</p></header>
+      ${health()}
       ${routine()}
       <div class="wr-seg" role="group" aria-label="${tx("要更新什麼", "What to update")}">${FORMS.map(f => `<button type="button" data-form="${f.id}" aria-pressed="${f.id === cur}">${esc(tx(...f.name))}</button>`).join("")}</div>
       <p class="wr-byhand">${tx("沒有表單、要直接改檔案的：", "No form; edit the file itself: ")}${[["lab.js", "Lab"], ["deliverables.js", tx("交付物", "Deliverables")], ["start.js", tx("從這裡開始", "Start here")]].map(([f, n]) => `<a href="${GITHUB}${f}" target="_blank" rel="noopener">${esc(n)} data/${f} ↗</a>`).join(tx("、", ", "))}${tx("。格式寫在每個檔案的開頭。", ". Each file starts with its format.")}</p>
@@ -637,9 +710,12 @@
     let lines = [];
     try { lines = (await srcText(find.file)).split("\n"); } catch (e) { return; }
     if (mine !== seq) return;
-    const hit = lines.map((l, i) => [l, i]).filter(([l]) => new RegExp(`\\bid:\\s*["']${find.id}["']`).test(l) && !/^\s*\/\//.test(l));
+    const code = lines.map((l, i) => [l, i]).filter(([l]) => !/^\s*\/\//.test(l));
+    // find.key: a line inside one list (from the line that holds find.within to the line that closes it)
+    const from = find.key ? code.findIndex(([l]) => l.includes(find.within)) : -1, to = from < 0 ? -1 : code.findIndex(([l], i) => i > from && /^\s*\}/.test(l));
+    const hit = find.key ? (from < 0 ? [] : code.slice(from + 1, to < 0 ? undefined : to).filter(([l]) => l.includes(find.key))) : code.filter(([l]) => new RegExp(`\\bid:\\s*["']${find.id}["']`).test(l));
     box.hidden = false;
-    box.innerHTML = hit.length === 1 && /\}\s*,?\s*$/.test(hit[0][0])
+    box.innerHTML = hit.length === 1 && (find.key || /\}\s*,?\s*$/.test(hit[0][0]))
       ? `<p>${tx(`現在的那一行（第 ${hit[0][1] + 1} 行）：`, `The line as it is now (line ${hit[0][1] + 1}):`)}</p><pre tabindex="0">${esc(hit[0][0].trim())}</pre>`
       : `<p>${hit.length ? tx(`${find.id} 在檔案裡不是寫成一行（從第 ${hit[0][1] + 1} 行開始）。把它從 { 到 }, 整段換掉。`, `${find.id} is not written on one line in the file (it starts on line ${hit[0][1] + 1}). Replace it from its { to its },.`) : tx(`檔案裡找不到 ${find.id}。`, `${find.id} was not found in the file.`)}</p>`;
   }
@@ -731,7 +807,8 @@
     const d = b.dataset, st = draft(cur);
     if (d.form) { cur = d.form; try { history.replaceState(null, "", "#" + cur); } catch (x) {} el.querySelectorAll("[data-form]").forEach(x => x.setAttribute("aria-pressed", x.dataset.form === cur)); drawForm(); refresh(); }
     else if (d.go && FORM[d.go]) {
-      // from the weekly routine: open that form; for tasks, on the first task that has gone quiet
+      // from the health panel or the weekly routine: open that form, with what the line was about filled in
+      if (d.preset) { try { const t = draft(d.go); Object.assign(t, JSON.parse(d.preset)); if (d.go === "tasks" && t.pick) FORM.tasks.onPick(t); keepDraft(d.go); } catch (x) {} }
       if (d.go === "tasks" && d.pick) { const t = draft("tasks"); Object.assign(t, { mode: "edit", pick: d.pick }); FORM.tasks.onPick(t); keepDraft("tasks"); }
       cur = d.go; try { history.replaceState(null, "", "#" + cur); } catch (x) {}
       el.querySelectorAll("[data-form]").forEach(x => x.setAttribute("aria-pressed", x.dataset.form === cur)); drawForm(); refresh();

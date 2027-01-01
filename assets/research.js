@@ -152,12 +152,12 @@
       <h1 class="h1">${tx("研究發現", "Findings")}</h1>
       <p class="lede">${esc(lede)}</p>
       <p class="f-cta"><a class="btn btn--go" href="${esc(folder)}"${EXT}>${tx("加一張發現", "Add a finding")} ↗</a><a class="btn" href="#how">${tx("怎麼寫一張好的卡", "What a good card looks like")}</a></p>
-      <div class="f-stats">
+      ${!sm.total ? "" : `<div class="f-stats">
         ${stat(tx("本週", "This week"), sm.week, "", sm.latest && sm.week === 0 ? tx(`最近一次 ${md(sm.latest)}`, `Last on ${md(sm.latest)}`) : "")}
         ${stat(tx("累計發現", "Findings so far"), sm.total, "", sm.examples ? tx(`另有 ${sm.examples} 個範例`, `${sm.examples} worked ${plural(sm.examples, "example", "examples")}`) : "")}
         ${stat(tx("貢獻的人", "Contributors"), sm.people, sm.roster ? ` / ${sm.roster}` : "", "")}
         ${stat(tx("rubric 覆蓋", "Rubric covered"), sm.parts, sm.ofParts ? ` / ${sm.ofParts}` : "", tx("四大區塊", "of four parts"))}
-      </div></div></section>`;
+      </div>`}</div></section>`;
   }
 
   // The three directions. Each tile leads to that direction's own page (d-<id>.html), which holds the key
@@ -173,7 +173,7 @@
     return `<figure class="f-fig">
       <div class="f-fig__s">${f.svg}</div>
       <p class="f-fig__swipe">${tx("← 左右滑動看完整張圖", "Swipe sideways for the whole figure")}</p>
-      <figcaption class="f-fig__cap"><b>${tx("圖", "Fig.")} ${FIGN} |</b> ${esc(f.title)}${/[.。！？!?]$/.test(f.title) ? "" : tx("。", ".")}${f.caption ? `${tx("", " ")}${esc(f.caption)}` : ""}</figcaption>
+      <figcaption class="f-fig__cap"><b>${tx("圖", "Fig.")} ${FIGN} |</b> ${esc(f.title)}${f.caption ? `<details class="figmore"><summary>${tx("圖說", "Legend")}</summary><p>${esc(f.caption)}</p></details>` : ""}</figcaption>
     </figure>`;
   }
   const glyph = (kind, c) => { const F = FIG(); return F && F.glyph ? F.glyph(kind, c) : ""; };
@@ -184,13 +184,13 @@
     if (!D.decks.length) return "";
     const dir = DIRS();
     return `<section class="sec" id="directions"><div class="wrap">
-      <div class="h2row"><h2 class="h2">${tx("三個方向", "Three directions")}</h2><span class="f-note">${tx("點進去看那個方向在做什麼", "Open one to see what it is")}</span></div>
+      <div class="h2row"><h2 class="h2">${tx("三個方向", "Three directions")}</h2></div>
       <div class="f-decks">${sm.byDeck.map(k => { const d = dir[k.id];
         return `<article class="f-deck"><a class="f-deck__go" href="${esc(keep(`d-${k.id}.html`))}">
           <span class="f-deck__g">${glyph(k.id, k.c)}</span>
           <i style="--c:${esc(k.c)}" aria-hidden="true"></i><h3>${esc(L(k.t))}</h3>
           ${d && L(d.line) ? `<p>${esc(L(d.line))}</p>` : ""}
-          <b>${k.n}</b><span>${k.n ? tx("個發現", plural(k.n, "finding", "findings")) : tx("還沒有人貼", "nothing yet")}</span>
+          ${k.n ? `<b>${k.n}</b><span>${tx("個發現", plural(k.n, "finding", "findings"))}</span>` : ""}
           <u>${tx("看這個方向", "Open it")} →</u></a>
           ${k.url ? `<a class="f-deck__deck" href="${esc(k.url)}"${EXT}>${tx("加一張發現", "Add a finding")} ↗</a>` : ""}</article>`; }).join("")}</div></div></section>`;
   }
@@ -203,9 +203,9 @@
     ];
     return `<section class="sec" id="how"><div class="wrap">
       <h2 class="h2">${tx("怎麼加一張", "How to add one")}</h2>
-      <p class="sub">${tx("「我讀了一篇論文」不算。要講出你想通了什麼，以及我們現在可以做什麼。", "“I read a paper” is not enough. Say what you figured out and what the team can do now.")}</p>
-      <ol class="f-steps">${steps.map(([t, d], i) => `<li><b>${i + 1}</b><h3>${esc(t)}</h3><p>${esc(d)}</p></li>`).join("")}</ol>
-      ${fig("findings", { kinds: D.kinds.map(k => ({ t: L(k.t), d: L(k.d) })) })}
+      ${(() => { const f = fig("findings", { kinds: D.kinds.map(k => ({ t: L(k.t), d: L(k.d) })) });
+        // The figure draws the route; the three steps are the same route in words, so they show only when it cannot draw.
+        return f || `<ol class="f-steps">${steps.map(([t, d], i) => `<li><b>${i + 1}</b><h3>${esc(t)}</h3><p>${esc(d)}</p></li>`).join("")}</ol>`; })()}
       </div></section>`;
   }
 
@@ -259,7 +259,6 @@
     const none = `<p class="f-none">${tx("找不到。", "Nothing found.")}</p>`;
     return `<section class="sec" id="wall"><div class="wrap">
       <div class="h2row"><h2 class="h2">${tx("發現牆", "The wall")}</h2>${sm.total ? `<span class="f-note">${tx(`${sm.total} 個發現`, `${sm.total} ${plural(sm.total, "finding", "findings")}`)}</span>` : ""}</div>
-      ${!sm.total ? `<p class="sub">${tx("下面兩張是簡報裡的範例，讓你看一張好的卡長什麼樣。第一張真的發現貼上來，它們就會被擠下去。", "The two cards below are the worked examples from the decks, so you can see what a good one looks like. The first real finding pushes them down.")}</p>` : ""}
       ${bar}<div class="f-wall">${shown.slice(0, S.n).map(card).join("") || none}</div>
       ${shown.length > S.n ? `<button class="btn btn--more" data-more>${tx(`再 ${Math.min(24, shown.length - S.n)} 個`, `${Math.min(24, shown.length - S.n)} more`)}</button>` : ""}
       </div></section>`;

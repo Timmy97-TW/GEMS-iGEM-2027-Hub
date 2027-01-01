@@ -360,61 +360,136 @@
     return `<div class="faq"><h4>${tx("常見問題", "Questions")}</h4>${qs.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join("")}</div>`;
   };
 
-  // project: every task, who owns it and who worked on it
-  const vMap = () => {
-    const by = k => D.tasks.filter(t => stOf(t) === k).length;
-    const lanes = [G.all || { k: "all", zh: "全隊", en: "Whole team", c: "#1D1D1F" }, ...GROUPS, OTHER];
-    const laneOf = t => (t.g === "all" || G[t.g] ? t.g : "_");
-    if (!D.tasks.length) return `<p class="bnote">${tx("還沒有任務。", "No tasks yet.")}</p>`;
-    return `<div class="vh"><div><h3>${tx("全部任務", "All tasks")}</h3><p>${tx("左下是負責人，右下是參與的人。點卡片看每個人做了什麼。", "Owner bottom left, the people who worked on it bottom right. Open a card to see who did what.")}</p></div>
-      <div class="status">${["done", "doing", "stuck", "todo"].map(k => `<span><i style="background:${STC[k]}"></i>${tx(...STN[k])} <b>${by(k)}</b></span>`).join("")}</div></div>
-      <div class="prog">${["done", "doing", "stuck", "todo"].map(k => `<i style="flex:${by(k)};background:${STC[k]}"></i>`).join("")}</div>
-      ${lanes.map(g => { const ts = D.tasks.filter(t => laneOf(t) === g.k); if (!ts.length) return "";
-        const n = g.k === "all" ? D.people.length : g.k === "_" ? 0 : D.people.filter(p => p.g === g.k).length;
-        return `<div class="lane"><div class="lane__h" style="--gc:${g.c}"><b><i></i>${esc(L(g))}</b><small>${ts.length} ${tx("個任務", ts.length === 1 ? "task" : "tasks")}${n ? ` · ${nPeople(n)}` : ""}</small></div>
-          <div class="cards">${ts.map(card).join("")}</div></div>`; }).join("")}`;
+  // ---------- pictures shared by Tasks, Areas, Value and the task and area drawers ----------
+  const CS = { st: "all" };                                                    // Tasks: the status being shown
+  const STS = ["done", "doing", "stuck", "todo"];
+  const ALLG = () => G.all || { k: "all", zh: "全隊", en: "Whole team", c: "#1D1D1F" };
+  const laneOf = t => (t.g === "all" || G[t.g] ? t.g : "_");
+  const lanesOf = () => [ALLG(), ...GROUPS, OTHER].map(g => ({ g, ts: D.tasks.filter(t => laneOf(t) === g.k) })).filter(x => x.ts.length);
+  // A view that redraws itself (a filter was tapped) should not replay its entrance.
+  const still = cls => (document.querySelector("#bd-body ." + cls) ? " c-still" : "");
+  const pop = i => ` style="--i:${i}"`;
+  // A donut of counts: [[n, colour], …]. All zero draws the empty track only.
+  const ring = (parts, size, sw) => {
+    const r = (size - sw) / 2, c = size / 2, C = 2 * Math.PI * r, live = parts.filter(p => p[0] > 0), tot = live.reduce((s, p) => s + p[0], 0), gap = live.length > 1 ? 3 : 0;
+    let off = 0;
+    const arcs = live.map(([n, col]) => { const len = (n / tot) * C, s = `<circle cx="${c}" cy="${c}" r="${r}" stroke="${col}" stroke-dasharray="${Math.max(0.5, len - gap).toFixed(2)} ${(C - Math.max(0.5, len - gap)).toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}"/>`; off += len; return s; }).join("");
+    return `<svg class="c-ring" viewBox="0 0 ${size} ${size}" aria-hidden="true" fill="none" stroke-width="${sw}"><circle class="c-ring__bg" cx="${c}" cy="${c}" r="${r}"/><g transform="rotate(-90 ${c} ${c})">${arcs}</g></svg>`;
   };
-  const card = t => {
-    const es = D.byT[t.id] || [], st = stOf(t), c = {}; es.forEach(e => { c[e.p] = (c[e.p] || 0) + 1; });
-    const who = Object.keys(c).sort((a, b) => c[b] - c[a]);
-    return `<button class="tc tc--${st}" style="--sc:${STC[st]}" data-task="${esc(t.id)}">
-      <span class="tc__top"><code>${esc(t.id)}</code><span class="tc__st">${tx(...STN[st])}</span></span>
-      <span><b class="tc__t">${esc(t.t)}</b><small class="tc__a">${esc(areaName(t.area))}</small></span>
-      ${es.some(counted) ? ptsBar(es) : ""}
-      <span class="tc__ft"><span>${t.owner ? av(per(t.owner)) : ""}</span>${who.length ? stackOf(who) : `<span class="tc__d">${tx("還沒有紀錄", "No entries yet")}</span>`}</span>
+  const taskPips = (ts, cur) => `<span class="c-pips">${ts.map(t => { const st = stOf(t); return `<i class="c-pip c-pip--s${CS.st !== "all" && CS.st !== st && !cur ? " c-pip--dim" : ""}${cur === t.id ? " c-pip--cur" : ""}" style="--sc:${STC[st]}"></i>`; }).join("")}</span>`;
+  // One square per Saturday of the season, coloured by the highest entry in this set that week.
+  const wkStrip = es => {
+    if (D.weeks.length < 2 || !es.length) return "";
+    const by = {}; es.forEach(e => (by[e.wk] = by[e.wk] || []).push(e));
+    return `<div class="c-wks" role="img" aria-label="${tx("每個週六的紀錄", "Entries on each Saturday")}">${D.weeks.map(w => { const xs = by[w] || [], top = xs.slice().sort((x, y) => rk(x) - rk(y))[0], k = top ? lvOf(top) || "n" : "";
+      return `<i class="${k ? "c-wk--" + k : ""}" title="${md(w)}${xs.length ? ` · ${xs.length} ${tx("筆", xs.length === 1 ? "entry" : "entries")}` : ""}"></i>`; }).join("")}</div>
+      <div class="c-wks__x"><span>${md(D.weeks[0])}</span><span>${md(D.weeks[D.weeks.length - 1])}</span></div>`;
+  };
+  const nums = rows => `<div class="c-nums">${rows.map(([v, l]) => `<div><strong>${v}</strong><small>${l}</small></div>`).join("")}</div>`;
+  const openSlot = () => `<span class="c-open" title="${tx("還沒有負責人", "No owner yet")}"></span>`;
+  // An area in numbers: its entries, who is behind them, and the highest level reached on each of its parts.
+  const areaSum = a => memo("ar:" + a.k, () => {
+    const es = D.entries.filter(e => e.area === a.k && contrib(e)), n = Math.max(arr(a.parts_zh).length, arr(a.parts_en).length), top = Array(n).fill("");
+    const r = k => { const i = ORDER.indexOf(k); return i < 0 ? 4 : i; };
+    es.forEach(e => { const i = partKey(a, e.part), k = lvOf(e) || "n"; if (typeof i === "number" && i < n && (!top[i] || r(k) < r(top[i]))) top[i] = k; });
+    const lv = { v: 0, o: 0, q: 0, n: 0 }; es.forEach(e => { lv[lvOf(e) || "n"]++; });
+    return { es, n, top, lv, done: top.filter(Boolean).length, pts: ptsOf(es), who: whoOf(es), ts: D.tasks.filter(t => t.area === a.k) };
+  });
+  const partPips = s => `<span class="c-pips c-pips--p">${s.top.map(k => `<i class="c-pip${k ? " c-pip--" + k : ""}"></i>`).join("")}</span>`;
+  root.addEventListener("click", e => {
+    const b = e.target.closest("[data-cst],[data-clane]"); if (!b || !root.contains(b)) return;
+    if (b.dataset.clane) { const el = document.getElementById("c-lane-" + b.dataset.clane); if (el) el.scrollIntoView({ block: "start" }); return; }
+    CS.st = CS.st === b.dataset.cst ? "all" : b.dataset.cst; renderBody();
+  });
+
+  // tasks: every task as a card, in its group's lane; the strip on top is the whole project in one picture
+  const vMap = () => {
+    if (!D.tasks.length) return `<p class="bnote">${tx("還沒有任務。", "No tasks yet.")}</p>`;
+    const by = k => D.tasks.filter(t => stOf(t) === k).length, N = D.tasks.length, lanes = lanesOf();
+    if (CS.st !== "all" && !by(CS.st)) CS.st = "all";
+    const on = t => CS.st === "all" || stOf(t) === CS.st;
+    let i = 0;
+    return `<div class="c-map${still("c-map")}">
+      <div class="panel c-sum">
+        <div class="c-sum__r">${ring(STS.map(k => [by(k), STC[k]]), 132, 14)}<div><strong>${by("done")}</strong><small>/ ${N} ${tx("完成", "done")}</small></div></div>
+        <div class="c-sts" role="group" aria-label="${tx("依狀態篩選", "Filter by status")}">${STS.map(k => `<button class="c-st" data-cst="${k}" aria-pressed="${CS.st === k}"${by(k) ? "" : " disabled"} style="--sc:${STC[k]}"><strong>${by(k)}</strong><span><i></i>${tx(...STN[k])}</span></button>`).join("")}</div>
+        <div class="c-lm">${lanes.map(({ g, ts }) => `<button data-clane="${esc(g.k)}" style="--gc:${g.c}"><b><i></i>${esc(L(g))}</b>${taskPips(ts)}<small>${ts.length}</small></button>`).join("")}</div>
+      </div>
+      <div class="c-key">${D.tasks.some(t => t.owner) ? `<span><i class="c-key__av c-key__av--o"></i>${tx("負責人", "Owner")}</span>` : ""}${D.tasks.some(t => !t.owner) ? `<span>${openSlot()}${tx("還沒有負責人", "No owner yet")}</span>` : ""}${D.tasks.some(t => (D.byT[t.id] || []).length) ? `<span><i class="c-key__av"></i><i class="c-key__av"></i><i class="c-key__av"></i>${tx("做過的人", "Worked on it")}</span>` : ""}</div>
+      ${lanes.map(({ g, ts }) => { const show = ts.filter(on); if (!show.length) return "";
+        return `<div class="lane c-lane" id="c-lane-${esc(g.k)}"><div class="lane__h" style="--gc:${g.c}"><b><i></i>${esc(L(g))}</b><small>${show.length}${show.length < ts.length ? ` / ${ts.length}` : ""} ${tx("個任務", ts.length === 1 ? "task" : "tasks")}</small></div>
+          <div class="cards">${show.map(t => card(t, i++)).join("")}</div></div>`; }).join("")}</div>`;
+  };
+  const card = (t, i) => {
+    const es = D.byT[t.id] || [], st = stOf(t), who = whoOf(es).filter(id => id !== t.owner);
+    return `<button class="tc tc--${st} c-pop" style="--sc:${STC[st]};--i:${Math.min(+i || 0, 28)}" data-task="${esc(t.id)}" aria-label="${esc(`${t.id} ${t.t} · ${tx(...STN[st])}`)}">
+      <span class="tc__top"><code>${esc(t.id)}</code><span class="tc__st" title="${tx(...STN[st])}">${st === "todo" ? "" : tx(...STN[st])}</span></span>
+      <b class="tc__t">${esc(t.t)}</b>
+      ${AR[t.area] ? `<small class="tc__a">${esc(areaName(t.area))}</small>` : ""}
+      ${es.length ? ptsBar(es) : ""}
+      <span class="tc__ft">${t.owner ? av(per(t.owner)) : openSlot()}${who.length ? stackOf(who) : ""}</span>
     </button>`;
   };
 
-  // areas: where the work lands, and who did each part
+  // areas: the fifteen places work lands. One square per part; a square fills once somebody logs work on it.
   const vAreas = () => {
-    const sum = a => { const es = D.entries.filter(e => e.area === a.k && contrib(e)); return { es, pts: ptsOf(es), who: whoOf(es) }; };
-    const num = s => `${s.pts}<small>${tx("分", " pts")}</small>`;
-    const del = arr(SPEC.areas).filter(a => a.kind === "deliverable"), proj = arr(SPEC.areas).filter(a => a.kind !== "deliverable");
-    return `<div class="vh"><div><h3>${tx("工作區", "Areas")}</h3><p>${tx(`上面 ${del.length} 區最後會放上 wiki 或做成影片，下面 ${proj.length} 區是餵給它們的工作。點一區看每個部分是誰做的。`, `The top ${del.length} end up on the wiki or in a video; the ${proj.length} below are the work that feeds them. Open an area to see who did each part.`)}</p></div></div>
-      <div class="ptitle"><span>${tx("成品", "Deliverables")} · ${del.length}</span><span>${tx("分數只算已核定的紀錄", "Points count confirmed entries only")}</span></div>
-      <div class="areas">${del.map(a => { const s = sum(a);
-        return `<button class="at" data-area="${esc(a.k)}"><span class="at__t">${tx("放在 ", "Lands on ")}${esc(target(a))}</span><b>${esc(L(a))}</b>
-          <span class="at__n"><strong>${num(s)}</strong><span>${nPeople(s.who.length)}</span></span>
-          ${s.who.length ? stackOf(s.who, 6) : `<span class="at__0">${tx("還沒有紀錄", "No entries yet")}</span>`}
-          ${a.under ? `<span class="at__u"><span class="chip chip--u">${tx("常被低估", "Often under-credited")}</span><small>${esc(LK(a, "why"))}</small></span>` : ""}</button>`; }).join("")}</div>
-      <div class="panel" style="margin-top:18px"><div class="ptitle"><span>${tx("專案工作", "Project work")} · ${proj.length}</span></div>
-        <div class="alist">${proj.map(a => { const s = sum(a);
-          return `<button class="arow" data-area="${esc(a.k)}"><span><b>${esc(L(a))}</b><small>${esc(target(a))}</small></span>${s.who.length ? stackOf(s.who) : `<span class="stack"></span>`}<span>${nPeople(s.who.length)}</span><span>${s.es.length ? `${s.pts} ${tx("分", "pts")}` : "—"}</span></button>`; }).join("")}</div></div>`;
+    const all = arr(SPEC.areas), del = all.filter(a => a.kind === "deliverable"), proj = all.filter(a => a.kind !== "deliverable");
+    const sums = all.map(areaSum), parts = sums.reduce((n, s) => n + s.n, 0), done = sums.reduce((n, s) => n + s.done, 0);
+    const live = sums.filter(s => s.es.length).length, ppl = new Set(sums.flatMap(s => s.who)).size, any = live > 0, emax = Math.max(1, ...sums.map(s => s.es.length));
+    const col = a => { const s = areaSum(a);
+      return `<button class="c-cm__c" data-area="${esc(a.k)}" title="${esc(`${L(a)} · ${s.es.length} ${tx("筆", s.es.length === 1 ? "entry" : "entries")}`)}" aria-label="${esc(`${L(a)} ${s.es.length}`)}"><span class="c-bar"><span style="height:${(s.es.length / emax) * 100}%">${["v", "o", "q", "n"].filter(k => s.lv[k]).map(k => `<i class="c-b--${k}" style="flex:${s.lv[k]}"></i>`).join("")}</span></span><em>${esc(L(a))}</em></button>`; };
+    const grp = (list, name) => `<div class="c-cm__g"><div class="c-cm__cols">${list.map(col).join("")}</div><small>${name} · ${list.length}</small></div>`;
+    let i = 0;
+    const tile = a => { const s = areaSum(a);
+      return `<button class="at c-at c-pop" data-area="${esc(a.k)}"${pop(i++)}>
+        <span class="at__t"><span>${esc(target(a))}</span>${a.under ? `<span class="c-under" title="${esc(tx("常被低估：", "Often under-credited: ") + LK(a, "why"))}"><span class="c-sr">${tx("常被低估", "Often under-credited")}</span></span>` : ""}</span>
+        <b>${esc(L(a))}</b>
+        ${!s.es.length || s.done ? partPips(s) : ""}
+        ${s.es.length ? `${ptsBar(s.es)}<span class="c-at__ft">${stackOf(s.who, 4)}<span><strong>${s.pts}</strong> ${tx("分", "pts")}</span></span>` : ""}
+        ${s.ts.length ? `<span class="c-at__ts">${taskPips(s.ts, "-")}<small>${s.ts.length} ${tx("個任務", s.ts.length === 1 ? "task" : "tasks")}</small></span>` : ""}</button>`; };
+    const under = all.filter(a => a.under);
+    return `<div class="c-areas${still("c-areas")}">
+      <div class="c-cov">
+        <div class="c-cov__n"><strong>${live}<em> / ${all.length}</em></strong><small>${tx("個工作區有紀錄", "areas with an entry")}</small>
+          ${any ? `<ul><li><b>${ppl}</b> ${tx("人", ppl === 1 ? "person" : "people")}</li>${done ? `<li><b>${done}</b> / ${parts} ${tx("個部分", "parts")}</li>` : ""}</ul>` : `<p>${tx("第一個週六寫完就開始填。", "Fills from the first Saturday.")}</p>`}</div>
+        <div class="c-cm__k">${any ? `<span>${tx("柱子越高，紀錄越多", "Taller means more entries")}</span>${["v", "o", "q"].filter(k => LV[k]).map(k => `<span><i class="c-pip c-pip--${k}"></i>${LV[k].g}</span>`).join("")}` : `<span>${tx("一根柱子是一個工作區", "One bar is one area")}</span>`}</div>
+        <div class="c-cm">${grp(del, tx("成品", "Deliverables"))}${grp(proj, tx("專案工作", "Project work"))}</div>
+      </div>
+      <div class="ptitle ptitle--out"><span>${tx("成品", "Deliverables")} · ${del.length}</span>${under.length ? `<span class="c-under">${tx("常被低估", "Often under-credited")}</span>` : ""}</div>
+      <div class="areas">${del.map(tile).join("")}</div>
+      <div class="ptitle ptitle--out"><span>${tx("專案工作", "Project work")} · ${proj.length}</span></div>
+      <div class="areas">${proj.map(tile).join("")}</div>
+      <details class="fold c-fold"><summary>${tx("怎麼看這一頁", "How to read this")}</summary>
+        <p>${tx(`上面 ${del.length} 區最後會放上 wiki 或做成影片，下面 ${proj.length} 區是餵給它們的工作。點一區看每個部分是誰做的。分數只算已核定的紀錄。`, `The top ${del.length} end up on the wiki or in a video; the ${proj.length} below are the work that feeds them. Open an area to see who did each part. Points count confirmed entries only.`)}</p>
+        ${under.length ? `<h5>${tx("常被低估", "Often under-credited")}</h5><ul>${under.map(a => `<li><b>${esc(L(a))}</b>${esc(LK(a, "why"))}</li>`).join("")}</ul>` : ""}</details></div>`;
   };
 
-  // value: confirmed ★ entries by kind
+  // value: the kinds of ★, then every confirmed ★ as a card
   const vValue = () => {
-    const ok = D.entries.filter(counted), stars = ok.filter(e => e.lv === "v");
+    const ok = D.entries.filter(counted), stars = ok.filter(e => e.lv === "v"), kinds = arr(SPEC.values);
+    if (S.vt !== "all" && !stars.some(e => e.vt === S.vt)) S.vt = "all";
     const list = stars.filter(e => S.vt === "all" || e.vt === S.vt).sort((a, b) => (a.wk < b.wk ? 1 : a.wk > b.wk ? -1 : 0));
-    return `<div class="vh"><div><h3>${tx("創造價值", "Creating value")}</h3><p>${W.v === W.o ? tx("★ 和 ◆ 分數一樣。★ 多了一個條件：團隊因此多了一樣原本沒有、別人會接著用的東西。", "★ and ◆ score the same. A ★ asks for one more thing: the team now has something it did not have, and others build on it.") : tx("每個工作區都一樣。只算已核定的紀錄。", "The same in every area. Only confirmed entries count.")}</p></div></div>
-      <div class="worth">${["v", "o", "q"].filter(k => LV[k]).map(k => `<div class="w-${k}"><div class="worth__h"><b><i class="lv lv--${k}">${LV[k].g}</i>${esc(L(LV[k]))}</b><strong>×${W[k]}<small>${tx("分", "pts")}</small></strong></div>
-        <div class="blocks">${Array.from({ length: WMAX }, (_, i) => `<i style="background:${i < W[k] ? `var(--${k})` : "rgba(0,0,0,.05)"}"></i>`).join("")}</div>
-        <p>${esc(LK(LV[k], "def"))} <b>${ok.filter(e => e.lv === k).length}</b> ${tx("筆", "so far")}</p></div>`).join("")}</div>
-      <div class="vtypes">${arr(SPEC.values).map(v => `<button class="vt" data-vt="${esc(v.k)}" aria-pressed="${S.vt === v.k}"><span class="vt__i">${ico(v.k, "")}</span><b>${esc(L(v))}</b><strong>${stars.filter(e => e.vt === v.k).length}</strong><small>${esc(LK(v, "ex"))}</small></button>`).join("")}</div>
-      <div class="ptitle"><span>${S.vt === "all" || !VT[S.vt] ? tx("本季所有已核定的 ★", "Every confirmed ★ this season") : esc(L(VT[S.vt]))} · ${list.length}</span>${S.vt !== "all" ? `<button data-vt="all" class="chip">${tx("看全部", "Show all")}</button>` : ""}</div>
-      <div class="wall">${list.map(e => { const p = per(e.p), t = D.T[e.task];
-        return `<article class="vc">${vtChip(e)}<p>${esc(e.what)}</p>
-          <div class="vc__ft">${av(p)}<button data-who="${esc(p.id)}">${esc(nameOf(p))}</button>${evLink(e)}<small>${e.task ? esc(e.task) + " · " : ""}${md(e.wk)}</small></div></article>`; }).join("") || `<p class="bnote">${tx("這一類還沒有。", "None of this kind yet.")}</p>`}</div>`;
+    const ppl = new Set(stars.map(e => e.p)).size, perW = D.weeks.map(w => stars.filter(e => e.wk === w).length), wmax = Math.max(1, ...perW);
+    const kind = (v, i) => { const n = stars.filter(e => e.vt === v.k).length;
+      const inner = `<span class="vt__i">${ico(v.k, "")}</span>${n ? `<strong>${n}</strong>` : ""}<b>${esc(L(v))}</b><small>${esc(LK(v, "ex"))}</small>${stars.length ? `<span class="c-share"><i style="width:${(n / stars.length) * 100}%"></i></span>` : ""}`;
+      return n ? `<button class="vt c-pop" data-vt="${esc(v.k)}" aria-pressed="${S.vt === v.k}"${pop(i)}>${inner}</button>` : `<div class="vt c-pop"${pop(i)}>${inner}</div>`; };
+    return `<div class="c-value${still("c-value")}">
+      <div class="panel c-star">
+        <div class="c-star__n"><i class="lv lv--v${stars.length ? "" : " c-star__0"}">${LV.v ? LV.v.g : "★"}</i><div><strong>${stars.length}</strong><small>${tx("個已核定的 ★", "confirmed ★")}${ppl ? ` · ${nPeople(ppl)}` : ""}</small></div></div>
+        ${stars.length && D.weeks.length > 1 ? `<div class="c-sbw"><div class="c-sb" role="group" aria-label="${tx("每個週六的 ★", "★ on each Saturday")}">${perW.map((n, i) => `<button data-gowk="${i}" title="${md(D.weeks[i])} · ★ ${n}" aria-label="${md(D.weeks[i])} ★ ${n}"><i style="height:${n ? Math.max(12, (n / wmax) * 100) : 0}%"></i></button>`).join("")}</div><div class="c-wks__x"><span>${md(D.weeks[0])}</span><span>${md(D.weeks[D.weeks.length - 1])}</span></div></div>`
+          : `<p class="c-star__d">${esc(LK(LV.v, "def"))}</p>`}
+      </div>
+      <div class="vtypes">${kinds.map(kind).join("")}</div>
+      ${stars.length ? `<div class="ptitle ptitle--out"><span>${S.vt === "all" || !VT[S.vt] ? tx("本季所有已核定的 ★", "Every confirmed ★ this season") : esc(L(VT[S.vt]))} · ${list.length}</span>${S.vt !== "all" ? `<button data-vt="all" class="chip">${tx("看全部", "Show all")}</button>` : ""}</div>
+      <div class="wall">${list.map((e, i) => { const p = per(e.p);
+        return `<article class="vc c-pop"${pop(Math.min(i, 12))}><div class="vc__h"><i class="lv lv--v">${LV.v.g}</i>${vtChip(e)}<small>${md(e.wk)}</small></div><p>${esc(e.what)}</p>
+          <div class="vc__ft">${av(p)}<button data-who="${esc(p.id)}">${esc(nameOf(p))}</button>${evLink(e)}${D.T[e.task] ? `<button class="vc__t" data-task="${esc(e.task)}">${esc(e.task)}</button>` : ""}</div></article>`; }).join("")}</div>`
+      : `<div class="c-ghost" aria-hidden="false"><div class="c-ghost__1"><i class="lv lv--v">${LV.v ? LV.v.g : "★"}</i><b>${tx("第一個 ★ 會出現在這裡", "The first ★ appears here")}</b><span></span><span></span></div><div><span></span><span></span><span></span></div><div><span></span><span></span><span></span></div></div>`}
+      <details class="fold c-fold"><summary>${W.v === W.o ? tx("★ 和 ◆ 分數一樣，差在哪？", "★ and ◆ score the same. What is the difference?") : tx("等級與分數", "Levels and points")}</summary>
+        <p>${W.v === W.o ? tx("★ 和 ◆ 分數一樣。★ 多了一個條件：團隊因此多了一樣原本沒有、別人會接著用的東西。", "★ and ◆ score the same. A ★ asks for one more thing: the team now has something it did not have, and others build on it.") : tx("每個工作區都一樣。只算已核定的紀錄。", "The same in every area. Only confirmed entries count.")}</p>
+        <div class="worth">${["v", "o", "q"].filter(k => LV[k]).map(k => `<div class="w-${k}"><div class="worth__h"><b><i class="lv lv--${k}">${LV[k].g}</i>${esc(L(LV[k]))}</b><strong>×${W[k]}<small>${tx("分", "pts")}</small></strong></div>
+          <div class="blocks">${Array.from({ length: WMAX }, (_, i) => `<i style="background:${i < W[k] ? `var(--${k})` : "rgba(0,0,0,.05)"}"></i>`).join("")}</div>
+          <p>${esc(LK(LV[k], "def"))} <b>${ok.filter(e => e.lv === k).length}</b> ${tx("筆", "so far")}</p></div>`).join("")}</div></details></div>`;
   };
 
   // ---------- pictures shared by People, Roles and the member page ----------
@@ -708,13 +783,21 @@
     const t = D.T[tid]; if (!t) return `${close()}<div class="dr__b"><p class="bnote">${tx("找不到這個任務。", "This task is not in the data.")}</p></div>`;
     const es = D.byT[tid] || [], by = {}, st = stOf(t); es.forEach(e => (by[e.p] = by[e.p] || []).push(e));
     const order = Object.keys(by).sort((a, b) => ptsOf(by[b]) - ptsOf(by[a]) || by[b].length - by[a].length);
-    const own = t.owner ? per(t.owner) : null;
+    const own = t.owner ? per(t.owner) : null, g = t.g === "all" ? ALLG() : G[t.g] || OTHER;
+    const sib = D.tasks.filter(x => laneOf(x) === laneOf(t)), at = sib.findIndex(x => x.id === t.id);
     return `${close()}
-      <div class="dr__h dr__h--t"><div><p class="dr__chips"><span class="chip">${esc(t.id)}</span><span class="chip" style="color:${STC[st]}">${tx(...STN[st])}</span><span class="chip">${t.g === "all" ? tx("全隊", "Whole team") : esc(G[t.g] ? L(G[t.g]) : L(OTHER))}</span>${AR[t.area] ? `<button class="chip" data-area="${esc(t.area)}">${esc(areaName(t.area))}</button>` : ""}</p><h3>${esc(t.t)}</h3></div></div>
-      <div class="dr__b"><div class="dcard"><h4><span>${tx("負責人", "Owner")}</span><span>${span(es)}</span></h4>
-        ${own ? `<div class="who1">${av(own)}<button data-who="${esc(own.id)}">${esc(nameOf(own))}</button>${roleBadge(own)}</div>` : `<p class="bnote">${tx("還沒有負責人。", "No owner yet.")}</p>`}</div>
-        <div class="dcard"><h4><span>${tx("誰做了什麼", "Who did what")}</span><span>${nPeople(order.length)}</span></h4>
-          ${order.length ? `<ol class="ppl-t">${order.map(pid => `<li>${av(per(pid))}<div><button data-who="${esc(pid)}">${esc(nameOf(per(pid)))}</button>${by[pid].sort((a, b) => rk(a) - rk(b)).map(e => `<div>${lvTag(e)}<span>${esc(e.what)} <small style="color:var(--ink3)">${md(e.wk)}</small> ${flags(e)}${evLink(e)}</span></div>`).join("")}</div></li>`).join("")}</ol>` : `<p class="bnote">${tx("還沒有紀錄。", "No entries yet.")}</p>`}</div></div>`;
+      <div class="dr__h dr__h--t"><div><p class="dr__chips"><span class="chip">${esc(t.id)}</span>${AR[t.area] ? `<button class="chip" data-area="${esc(t.area)}">${esc(areaName(t.area))}</button>` : ""}</p><h3>${esc(t.t)}</h3></div></div>
+      <div class="dr__b"><div class="dcard c-dp">
+          <div class="c-dp3">
+            <div><small>${tx("狀態", "Status")}</small><span class="c-stp" style="--sc:${STC[st]}"><i></i>${tx(...STN[st])}</span></div>
+            <div><small>${tx("負責人", "Owner")}</small>${own ? `<span class="who1">${av(own)}<button data-who="${esc(own.id)}">${esc(nameOf(own))}</button>${roleBadge(own)}</span>` : `<span class="who1">${openSlot()}<span class="c-mut">${tx("還沒有", "Open")}</span></span>`}</div>
+            <div><small>${tx("做過的人", "Worked on it")}</small>${order.length ? stackOf(order, 5) : `<span class="c-mut">—</span>`}</div>
+          </div>
+          ${es.length ? `${nums([[es.length, tx("筆紀錄", es.length === 1 ? "entry" : "entries")], [ptsOf(es), tx("分，已核定", "pts confirmed")], [esc(span(es)), tx("期間", "dates")]])}${ptsBar(es)}${wkStrip(es)}` : ""}
+          <div class="c-sib" style="--gc:${g.c}"><small><i></i>${esc(L(g))} · ${at + 1} / ${sib.length}</small><span class="c-pips c-pips--nav">${sib.map(x => `<button data-task="${esc(x.id)}" class="c-pip c-pip--s${x.id === t.id ? " c-pip--cur" : ""}" style="--sc:${STC[stOf(x)]}" title="${esc(x.id + " · " + x.t)}" aria-label="${esc(x.id + " " + x.t)}"${x.id === t.id ? ' aria-current="true"' : ""}></button>`).join("")}</span></div>
+        </div>
+        ${order.length ? `<div class="dcard"><h4><span>${tx("誰做了什麼", "Who did what")}</span><span>${nPeople(order.length)}</span></h4>
+          <ol class="ppl-t">${order.map(pid => `<li>${av(per(pid))}<div><button data-who="${esc(pid)}">${esc(nameOf(per(pid)))}</button>${by[pid].sort((a, b) => rk(a) - rk(b)).map(e => `<div>${lvTag(e)}<span>${esc(e.what)} <small style="color:var(--ink3)">${md(e.wk)}</small> ${flags(e)}${evLink(e)}</span></div>`).join("")}</div></li>`).join("")}</ol></div>` : `<p class="bnote c-none">${tx("還沒有紀錄。", "No entries yet.")}</p>`}</div>`;
   };
   // A Log row's part is free text from the sheet. Match it to the area's parts in either language, ignoring notes in brackets.
   const norm = s => String(s == null ? "" : s).replace(/[（(][^）)]*[）)]/g, "").replace(/\s+/g, "").toLowerCase();
@@ -726,24 +809,25 @@
   };
   const areaDrawer = k => {
     const a = AR[k]; if (!a) return `${close()}<div class="dr__b"><p class="bnote">${tx("找不到這一區。", "This area is not in the spec.")}</p></div>`;
-    const es = D.entries.filter(e => e.area === k && contrib(e)), parts = arr(a["parts_" + S.lang] || a.parts_zh), ts = D.tasks.filter(t => t.area === k);
+    const s = areaSum(a), es = s.es, parts = arr(a["parts_" + S.lang] || a.parts_zh), ts = s.ts;
     const key = {}; es.forEach(e => { key[e.id || e.p + e.wk + e.what] = partKey(a, e.part); });
     const kOf = e => key[e.id || e.p + e.wk + e.what];
     const extra = [...new Set(es.map(kOf).filter(x => typeof x === "string" && x))];
     const rows = [...parts.map((name, i) => [i, name]), ...extra.map(x => [x, x]), ...(es.some(e => kOf(e) === "") ? [["", tx("沒寫是哪個部分", "Part not given")]] : [])];
-    const partRow = ([id, name]) => { const pe = es.filter(e => kOf(e) === id), who = whoOf(pe);
-      return `<li><b><span>${esc(name)}</span><small>${nPeople(who.length)}</small></b>
+    const partRow = ([id, name]) => { const pe = es.filter(e => kOf(e) === id), who = whoOf(pe), top = pe.slice().sort((x, y) => rk(x) - rk(y))[0], lk = top ? lvOf(top) || "n" : "";
+      return `<li><b><span><i class="c-pip${lk ? " c-pip--" + lk : ""}"></i>${esc(name)}</span>${who.length ? `<small>${nPeople(who.length)}</small>` : ""}</b>
         ${who.length ? `<div class="pc">${who.map(pid => { const xs = pe.filter(e => e.p === pid).sort((x, y) => rk(x) - rk(y));
-          return `<button class="pp" data-who="${esc(pid)}" title="${esc(nameOf(per(pid)))}">${av(per(pid))}${xs.map(lvTag).join("")}</button>`; }).join("")}</div>` : `<span class="none">${tx("還沒有人", "Nobody yet")}</span>`}</li>`; };
+          return `<button class="pp" data-who="${esc(pid)}" title="${esc(nameOf(per(pid)))}">${av(per(pid))}${xs.map(lvTag).join("")}</button>`; }).join("")}</div>` : ""}</li>`; };
     const list = [...es].sort((x, y) => (x.wk < y.wk ? 1 : x.wk > y.wk ? -1 : rk(x) - rk(y)));
     const label = e => { const id = kOf(e); return typeof id === "number" ? parts[id] || "" : id; };
     return `${close()}
       <div class="dr__h dr__h--t"><div><p class="dr__chips"><span class="chip">${a.kind === "deliverable" ? tx("成品", "Deliverable") : tx("專案工作", "Project work")}</span><span class="chip">${esc(target(a))}</span>${a.under ? `<span class="chip">${tx("常被低估", "Often under-credited")}</span>` : ""}</p>
         <h3>${esc(L(a))}</h3>${a.under ? `<p class="dr__why">${esc(LK(a, "why"))}</p>` : ""}</div></div>
       <div class="dr__b">
-        <div class="dcard"><h4><span>${tx("每個部分是誰做的", "Who did each part")}</span><span>${ptsOf(es)} ${tx("分", "pts")}</span></h4><ol class="parts">${rows.map(partRow).join("")}</ol></div>
-        <div class="dcard"><h4><span>${tx("任務", "Tasks")}</span><span>${ts.length}</span></h4>${ts.length ? `<div class="atasks">${ts.map(t => `<button data-task="${esc(t.id)}" style="--sc:${STC[stOf(t)]}"><span>${esc(t.t)}</span><small>${tx(...STN[stOf(t)])}</small></button>`).join("")}</div>` : `<p class="bnote">${tx("這一區還沒有任務。", "No tasks in this area yet.")}</p>`}</div>
-        <div class="dcard"><h4><span>${tx("紀錄", "Entries")}</span><span>${es.length}</span></h4>${list.length ? `<ol class="tl">${list.map(e => `<li><small>${md(e.wk)}</small>${lvTag(e)}<p><b>${esc(nameOf(per(e.p)))}${label(e) ? ` · ${esc(label(e))}` : ""}</b>${esc(e.what)} ${e.task ? `<small style="color:var(--ink3)">${esc(e.task)}</small>` : ""}${flags(e) || evLink(e) ? `<br>${flags(e)}${evLink(e)}` : ""}</p></li>`).join("")}</ol>` : `<p class="bnote">${tx("還沒有紀錄。", "No entries yet.")}</p>`}</div>
+        ${es.length ? `<div class="dcard c-dp">${nums([...(s.done ? [[`${s.done}<em> / ${s.n}</em>`, tx("個部分有紀錄", "parts with an entry")]] : []), [s.who.length, tx("人", s.who.length === 1 ? "person" : "people")], [es.length, tx("筆紀錄", es.length === 1 ? "entry" : "entries")], [s.pts, tx("分，已核定", "pts confirmed")]])}${ptsBar(es)}${wkStrip(es)}</div>` : ""}
+        <div class="dcard"><h4><span>${es.length ? tx("每個部分是誰做的", "Who did each part") : tx("這一區的部分", "The parts of this area")}</span><span>${es.length ? "" : rows.length}</span></h4><ol class="parts c-parts">${rows.map(partRow).join("")}</ol></div>
+        ${ts.length ? `<div class="dcard"><h4><span>${tx("任務", "Tasks")}</span><span>${ts.length}</span></h4><div class="atasks">${ts.map(t => `<button data-task="${esc(t.id)}" style="--sc:${STC[stOf(t)]}"><span>${esc(t.t)}</span><small>${tx(...STN[stOf(t)])}</small></button>`).join("")}</div></div>` : ""}
+        ${list.length ? `<div class="dcard"><h4><span>${tx("紀錄", "Entries")}</span><span>${es.length}</span></h4><ol class="tl">${list.map(e => `<li><small>${md(e.wk)}</small>${lvTag(e)}<p><b>${esc(nameOf(per(e.p)))}${label(e) ? ` · ${esc(label(e))}` : ""}</b>${esc(e.what)} ${e.task ? `<small style="color:var(--ink3)">${esc(e.task)}</small>` : ""}${flags(e) || evLink(e) ? `<br>${flags(e)}${evLink(e)}` : ""}</p></li>`).join("")}</ol></div>` : `<p class="bnote c-none">${tx("還沒有紀錄。", "No entries yet.")}</p>`}
       </div>`;
   };
 

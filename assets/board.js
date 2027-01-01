@@ -184,14 +184,55 @@
   // ================= views =================
   const TABN = [["home", "總覽", "Overview"], ["people", "隊員", "People"], ["map", "任務", "Tasks"], ["areas", "工作區", "Areas"], ["value", "創造價值", "Value"], ["roles", "角色", "Roles"], ["week", "每週", "Weekly"]];
 
+  // ---------- small pictures shared by the overview and the weekly tab ----------
+  // Every figure below is counted from BOARD_DATA. The only dates that are not are the Saturdays still ahead,
+  // which come from data/weeklinks.js (the weekly documents that already exist).
+  const MIX = ["v", "o", "q", "b", "n", "miss", "E", "A"];
+  const wkCount = w => memo("wc:" + w, () => { const c = {}; D.people.forEach(p => { const k = wkMark(p.id, w).k; c[k] = (c[k] || 0) + 1; }); return c; });
+  const wkFacts = w => memo("wf:" + w, () => {
+    const es = D.entries.filter(e => e.wk === w), at = D.att.filter(a => a.wk === w), lv = {}, ar = {};
+    es.filter(e => !e.redo).forEach(e => { const k = lvOf(e) || "n"; lv[k] = (lv[k] || 0) + 1; });
+    es.forEach(e => { const k = AR[e.area] ? e.area : "_"; ar[k] = (ar[k] || 0) + 1; });
+    return { es, n: es.length, who: whoOf(es), here: at.filter(a => here(a.s)).length, roll: at.length, lv, ar, pend: es.filter(e => e.pend && !e.redo).length };
+  });
+  const spark = vals => {
+    if (vals.length < 2) return "";
+    const w = 96, h = 34, p = 4, lo = Math.min(...vals), max = Math.max(lo + 1, ...vals), X = i => p + (i / (vals.length - 1)) * (w - 2 * p), Y = v => h - p - ((v - lo) / (max - lo)) * (h - 2 * p);
+    const pts = vals.map((v, i) => `${X(i).toFixed(1)},${Y(v).toFixed(1)}`);
+    return `<svg class="spark" viewBox="0 0 ${w} ${h}" aria-hidden="true"><path class="spark__l" d="M${pts.join(" L")}"/><circle cx="${X(vals.length - 1).toFixed(1)}" cy="${Y(vals[vals.length - 1]).toFixed(1)}" r="3"/></svg>`;
+  };
+  const ring = (n, of) => { const r = 17, c = 2 * Math.PI * r, f = of ? Math.min(1, n / of) : 0;
+    return `<svg class="aring" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="${r}"/>${f ? `<circle class="aring__v" cx="22" cy="22" r="${r}" stroke-dasharray="${(c * f).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 22 22)"/>` : ""}</svg>`; };
+  const delta = (a, b, w) => (b == null || a === b ? "" : `<em class="dl${a > b ? " dl--up" : ""}" title="${esc(tx(`和 ${md(w)} 比`, `vs ${md(w)}`))}">${a > b ? "▲" : "▼"}${Math.abs(a - b)}</em>`);
+  const mixBar = (c, keys, name) => `<span class="mix" role="img" aria-label="${esc(keys.filter(k => c[k]).map(k => `${name(k)} ${c[k]}`).join(tx("、", ", ")))}">${keys.filter(k => c[k]).map(k => `<i class="m-${k}" style="flex:${c[k]}" title="${esc(name(k))} ${c[k]}"></i>`).join("")}</span>`;
+  // A month label sits over its first Saturday. One that would run into the next label, or into `stop`, is left out.
+  const monthRow = stop => D.weeks.map((w, i) => { const m = w.slice(0, 7), first = !i || D.weeks[i - 1].slice(0, 7) !== m, next = D.weeks[i + 1];
+    return first && i + 1 < stop && (!next || next.slice(0, 7) === m) ? `<span>${esc(mon(m))}</span>` : "<span></span>"; });
+  const today = () => { const q = QS.get("now"), d = isDay(q) ? new Date(q + "T00:00:00") : new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+  const satsAhead = () => { const WL = typeof WEEKLINKS === "object" && WEEKLINKS && WEEKLINKS.attribution; const t = today(); return WL && typeof WL === "object" ? Object.keys(WL).filter(isDay).sort().filter(d => d >= t) : []; };
+  // The one dark tile of the before-any-data state: how a Saturday becomes a square on this board.
+  const flow = () => {
+    const next = satsAhead()[0];
+    const steps = [[tx("週六", "Sat"), tx("自己寫", "You write"), '<path d="M4 20h4L19 9l-4-4L4 16z"/>'], [tx("週日", "Sun"), tx("組長核定", "Lead confirms"), '<path d="m5 12.5 4.5 4.5L19 7.5"/>'], [tx("週日晚上", "Sun night"), tx("看板更新", "Board updates"), '<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>']];
+    return `<div class="flow"><div class="flow__h"><b>${tx("第一個週六之後開始有圖", "Charts start after the first Saturday")}</b>${next ? `<span>${tx("下一個週六", "Next Saturday")} <strong>${md(next)}</strong></span>` : ""}</div>
+      <ol class="flow__s">${steps.map(([d, t, i]) => `<li><span class="flow__i"><svg viewBox="0 0 24 24" aria-hidden="true">${i}</svg></span><small>${d}</small><b>${t}</b></li>`).join("")}</ol></div>`;
+  };
+
   // overview: one screen for parents, students and teachers
-  const levelKey = () => `<div class="key">${"voqb".split("").filter(k => LV[k]).map(k => `<div class="key__i key--${k}"><i class="lv lv--${k}">${LV[k].g}</i><div><b>${esc(L(LV[k]))}</b><p>${esc(LK(LV[k], "def"))}</p></div><strong>${W[k]}<small>${tx("分", W[k] === 1 ? "pt" : "pts")}</small></strong></div>`).join("")}</div>`;
-  // Before the first Saturday is recorded there is nothing to chart, so the overview shows what will be counted
-  // and who is on the team. Every name opens that member's own page.
+  const levelKey = () => `<div class="key">${"voqb".split("").filter(k => LV[k]).map(k => `<div class="key__i key--${k}"><i class="lv lv--${k}">${LV[k].g}</i><div><b>${esc(L(LV[k]))}</b><p>${esc(LK(LV[k], "def"))}</p></div><strong>${W[k]}<small>${tx("分", W[k] === 1 ? "pt" : "pts")}</small></strong>
+    <span class="key__p" aria-hidden="true">${Array.from({ length: WMAX }, (_, i) => `<i${i < W[k] ? ' class="on"' : ""}></i>`).join("")}</span></div>`).join("")}</div>`;
+  // Before the first Saturday is recorded there is nothing to chart, so the overview shows who is on the team,
+  // what is planned, how a Saturday reaches the board and what an entry counts for. Every name opens that member's page.
   const vStart = () => {
-    const ppl = [...D.people].sort(byName), big = [[ppl.length, tx("位隊員", "members")], [D.tasks.length, tx("項任務", "tasks")], [D.entries.length, tx("筆紀錄", "entries so far")]];
-    return `<div class="ov0"><div class="ov0__n">${big.map(([v, l]) => `<div><strong>${v}</strong><small>${l}</small></div>`).join("")}</div>
-        <p class="ov0__w">${tx("第一個週六寫完之後，這裡會開始有圖。", "The charts start after the first Saturday is written up.")}</p></div>
+    const ppl = [...D.people].sort(byName);
+    const lanes = [G.all || { k: "all", zh: "全隊", en: "Whole team", c: "#1D1D1F" }, ...GROUPS, OTHER].map(g => ({ g, n: D.tasks.filter(t => (t.g === "all" || G[t.g] ? t.g : "_") === g.k).length })).filter(x => x.n);
+    return `<div class="ov0a">
+        <div class="ov0a__t"><strong>${ppl.length}</strong><small>${tx("位隊員", "members")}</small>
+          <div class="ov0a__d" aria-hidden="true">${ppl.map((p, i) => `<i style="--gc:${gcol(p)};--i:${i}"></i>`).join("")}</div></div>
+        <button class="ov0a__t" data-tab="map"><strong>${D.tasks.length}</strong><small>${tx("項任務", "tasks")} →</small>
+          ${lanes.length ? `<span class="mix mix--g">${lanes.map(({ g, n }) => `<i style="flex:${n};background:${g.c}" title="${esc(L(g))} ${n}"></i>`).join("")}</span>
+          <span class="ov0a__l">${lanes.map(({ g, n }) => `<span><i style="background:${g.c}"></i>${esc(L(g))} <b>${n}</b></span>`).join("")}</span>` : ""}</button>
+        ${flow()}</div>
       <div class="ptitle ptitle--out"><span>${tx("一筆紀錄算多少", "What an entry counts for")}</span></div>${levelKey()}
       <div class="panel wallp"><div class="ptitle"><span>${tx("全隊", "The team")} · ${ppl.length}</span><span>${tx("點名字看個人頁", "Tap a name for their page")}</span></div>
         <div class="pw">${ppl.map(p => `<button data-who="${esc(p.id)}">${av(p)}<span>${esc(nameOf(p))}</span></button>`).join("")}</div></div>`;
@@ -199,14 +240,13 @@
   const vHome = () => {
     const last = D.weeks[D.weeks.length - 1];
     if (!last) return vStart();
-    const li = D.weeks.length - 1, N = D.people.length, mk = p => wkMark(p.id, last);
-    const attHere = D.att.filter(a => a.wk === last && here(a.s)).length, attAll = D.att.filter(a => a.wk === last).length;
-    const lastEs = D.entries.filter(e => e.wk === last), wrote = new Set(lastEs.map(e => e.p)).size;
+    const li = D.weeks.length - 1, N = D.people.length, mk = p => wkMark(p.id, last), prev = D.weeks[li - 1];
+    const f = wkFacts(last), pf = prev ? wkFacts(prev) : null, lastEs = f.es, wrote = new Set(lastEs.map(e => e.p)).size;
     const nums = [
-      ...(attAll ? [[tx("出席", "Present"), `${attHere}<em> / ${attAll}</em>`]] : []),
-      [tx("寫了紀錄", "Wrote it down"), `${wrote}<em> / ${N}</em>`],
-      [tx("★ 和 ◆", "★ and ◆"), `${lastEs.filter(e => e.lv === "v" && !e.redo).length}<em> ★ </em>${lastEs.filter(e => e.lv === "o" && !e.redo).length}<em> ◆</em>`],
-      [tx("等組長核定", "Waiting for the lead"), `${lastEs.filter(e => e.pend && !e.redo).length}<em> ${tx("筆", "entries")}</em>`]];
+      ...(f.roll ? [[tx("出席", "Present"), `${f.here}<em> / ${f.roll}</em>`, pf && pf.roll ? delta(f.here, pf.here, prev) : "", ring(f.here, f.roll)]] : []),
+      [tx("寫了紀錄", "Wrote it down"), `${wrote}<em> / ${N}</em>`, pf ? delta(wrote, new Set(pf.es.map(e => e.p)).size, prev) : "", ring(wrote, N)],
+      [tx("★ 和 ◆", "★ and ◆"), `${lastEs.filter(e => e.lv === "v" && !e.redo).length}<em> ★ </em>${lastEs.filter(e => e.lv === "o" && !e.redo).length}<em> ◆</em>`, "", ""],
+      [tx("等組長核定", "Waiting for the lead"), `${f.pend}<em> ${tx("筆", "entries")}</em>`, "", ""]];
     const groups = [...GROUPS, OTHER].map(g => ({ g, ps: D.people.filter(p => (g.k === "_" ? !G[p.g] || p.g === "all" : p.g === g.k)).sort(byName) })).filter(x => x.ps.length);
     const chip = p => { const m = mk(p);
       return `<button class="rc" data-who="${esc(p.id)}" title="${esc(nameOf(p))} · ${esc(markName(m))}"><i class="c c--${m.k}${m.pend ? " c--pend" : ""}">${markGlyph(m)}</i><span>${esc(nameOf(p))}</span>${p.role === "pl" || p.role === "lead" ? `<small>${esc(L(RO[p.role]))}</small>` : ""}</button>`; };
@@ -223,7 +263,8 @@
       <div class="panel ladder ov-sc"><div class="ptitle"><span>${tx("每個人的位置 · 近 8 個週六", "Where each person stands · last 8 Saturdays")}</span><button class="lnk" data-tab="people">${tx("隊員 →", "People →")}</button></div>${scatter(D.people)}</div>
       <div class="panel lastsat">
         <div class="ptitle"><span>${tx(`最近一個週六 · ${md(last)}`, `Last Saturday · ${md(last)}`)}</span><button class="lnk" data-gowk="${li}">${tx("這一週的紀錄 →", "That week's entries →")}</button></div>
-        <div class="nums">${nums.map(([l, v]) => `<div><small>${l}</small><strong>${v}</strong></div>`).join("")}</div>
+        <div class="nums nums--a">${nums.map(([l, v, d, pic]) => `<div>${pic}<span><small>${l}</small><strong>${v}${d}</strong></span></div>`).join("")}</div>
+        ${mixBar(wkCount(last), MIX, k => markName({ k }))}
         <div class="roster">${groups.map(({ g, ps }) => `<div class="rg"><h5 style="--gc:${g.c}"><i></i>${esc(L(g))}<small>${ps.length}</small></h5><div class="rg__l">${ps.map(chip).join("")}</div></div>`).join("")}</div>
         <div class="gleg">${legend}</div>
       </div>
@@ -233,7 +274,7 @@
         ${follow(last)}
       </div>
       <details class="fold"><summary>${tx("等級與分數", "Levels and points")}</summary>
-      <div class="key">${"voqb".split("").filter(k => LV[k]).map(k => `<div class="key__i key--${k}"><i class="lv lv--${k}">${LV[k].g}</i><div><b>${esc(L(LV[k]))}</b><p>${esc(LK(LV[k], "def"))}</p></div><strong>${W[k]}<small>${tx("分", W[k] === 1 ? "pt" : "pts")}</small></strong></div>`).join("")}</div>
+      ${levelKey()}
       <p class="keyn">${tx("只算已核定的紀錄。◆ 和 ● 由組長在週日核定；★ 由組長提名、老師確認；○ 只有老師記。", "Only confirmed entries count. Leads confirm ◆ and ● on Sunday; a ★ is nominated by the lead and confirmed by an instructor; only instructors record ○.")}</p></details>
       <details class="fold"><summary>${tx("家長、學生、老師各看哪裡", "Where parents, students and teachers look")}</summary>
         <ul class="aud">${aud.map(([h, p, go]) => `<li><h4>${h}</h4><p>${p}</p>${go ? `<span class="aud__go">${go}</span>` : ""}</li>`).join("")}</ul></details>
@@ -244,35 +285,46 @@
   const heat = () => {
     const ws = D.weeks, rows = [...GROUPS, OTHER].map(g => ({ g, ids: new Set(D.people.filter(p => (g.k === "_" ? !G[p.g] || p.g === "all" : p.g === g.k)).map(p => p.id)) }));
     const known = new Set(D.people.map(p => p.id));
-    const n = {}, tot = ws.map(() => 0); D.entries.forEach(e => { const i = ws.indexOf(e.wk), r = rows.find(x => x.ids.has(e.p)) || (known.has(e.p) ? null : rows[rows.length - 1]);
-      if (i < 0 || !r) return; n[r.g.k + i] = (n[r.g.k + i] || 0) + 1; tot[i]++; });
+    const n = {}, tot = ws.map(() => 0), st = ws.map(() => 0); D.entries.forEach(e => { const i = ws.indexOf(e.wk), r = rows.find(x => x.ids.has(e.p)) || (known.has(e.p) ? null : rows[rows.length - 1]);
+      if (i < 0 || !r) return; n[r.g.k + i] = (n[r.g.k + i] || 0) + 1; tot[i]++; if (e.lv === "v" && counted(e)) st[i]++; });
     const live = rows.filter(r => r.ids.size || ws.some((_, i) => n[r.g.k + i])), max = Math.max(1, ...Object.values(n));
     if (!D.entries.length || !live.length) return "";
-    const wrote = new Set(D.entries.map(e => e.p)).size, stars = D.entries.filter(e => e.lv === "v" && counted(e)).length;
-    let pm = ""; const months = ws.map(w => { const m = w.slice(0, 7); if (m === pm) return "<span></span>"; pm = m; return `<span>${esc(mon(m))}</span>`; }).join("");
+    const wrote = new Set(D.entries.map(e => e.p)).size, stars = D.entries.filter(e => e.lv === "v" && counted(e)).length, li = ws.length - 1;
+    const months = monthRow(li > 3 ? li - 2 : li + 1).map((x, i) => (i === li && li ? `<span class="hs__now">${md(ws[i])}</span>` : x)).join("");
     const sq = (r, i) => { const c = n[r.g.k + i] || 0, a = c ? 0.16 + 0.84 * (c / max) : 0;
-      return `<button class="hs__c${i === ws.length - 1 ? " hs__c--last" : ""}" data-gowk="${i}" style="--a:${a.toFixed(2)}" title="${esc(`${md(ws[i])} · ${L(r.g)} · ${c} ${tx("筆", c === 1 ? "entry" : "entries")}`)}" aria-label="${esc(`${md(ws[i])} ${L(r.g)} ${c}`)}"></button>`; };
-    const big = [[D.entries.length, tx("筆紀錄", D.entries.length === 1 ? "entry" : "entries")], [`${wrote}<em> / ${D.people.length}</em>`, tx("人寫過", "people have written")], ...(stars ? [[stars, tx("個已核定的 ★", "confirmed ★")]] : []), [ws.length, tx("個週六", ws.length === 1 ? "Saturday" : "Saturdays")]];
-    return `<div class="panel hs"><div class="hs__n">${big.map(([v, l]) => `<div><strong>${v}</strong><small>${l}</small></div>`).join("")}</div>
+      return `<button class="hs__c${i === li ? " hs__c--last" : ""}" data-gowk="${i}" style="--a:${a.toFixed(2)};--i:${i}" title="${esc(`${md(ws[i])} · ${L(r.g)} · ${c} ${tx("筆", c === 1 ? "entry" : "entries")}`)}" aria-label="${esc(`${md(ws[i])} ${L(r.g)} ${c}`)}"></button>`; };
+    const big = [[D.entries.length, tx("筆紀錄", D.entries.length === 1 ? "entry" : "entries"), spark(tot)], [`${wrote}<em> / ${D.people.length}</em>`, tx("人寫過", "people have written"), ring(wrote, D.people.length)],
+      ...(stars ? [[stars, tx("個已核定的 ★", "confirmed ★"), `<span class="sbars" aria-hidden="true">${st.map(v => `<i style="height:${(v / Math.max(1, ...st)) * 100}%"></i>`).join("")}</span>`]] : []), [ws.length, tx("個週六", ws.length === 1 ? "Saturday" : "Saturdays"), ""]];
+    return `<div class="panel hs hs--a"><div class="hs__n">${big.map(([v, l, pic]) => `<div>${pic}<span><strong>${v}</strong><small>${l}</small></span></div>`).join("")}</div>
       <div class="hs__s"><div class="hs__g" style="--n:${ws.length}" role="group" aria-label="${tx("每組每個週六的紀錄筆數", "Entries per group on each Saturday")}">
         <span></span><div class="hs__m">${months}</div>
         ${live.map(r => `<b style="--gc:${r.g.c}"><i></i>${esc(L(r.g))}</b><div class="hs__r">${ws.map((_, i) => sq(r, i)).join("")}</div>`).join("")}
-        <b class="hs__t">${tx("全隊", "Team")}</b><div class="hs__r hs__r--t">${tot.map(t => `<span>${t || ""}</span>`).join("")}</div>
+        <b class="hs__t">${tx("全隊", "Team")}</b><div class="hs__r hs__r--t">${tot.map((t, i) => `<span${i === li ? ' class="now"' : ""}>${t || ""}</span>`).join("")}</div>
       </div></div>
       <div class="hs__k"><span>${tx("少", "Fewer")}</span>${[0.16, 0.44, 0.72, 1].map(a => `<i style="--a:${a}"></i>`).join("")}<span>${tx("多", "More")}</span></div></div>`;
   };
+  // One column per Saturday, one slice per mark, as tall as the share of the team. Pointing at, tabbing to or tapping
+  // a column puts that Saturday's counts in the line above; the line starts on the latest week.
+  const wkCols = (attr, cur) => D.weeks.map((w, i) => { const c = wkCount(w), N = Math.max(1, D.people.length), used = MIX.reduce((s, k) => s + (c[k] || 0), 0);
+    return `<button class="wc${i === cur ? " on" : ""}${i === D.weeks.length - 1 ? " wc--last" : ""}" ${attr}="${i}" style="--i:${i}" aria-label="${esc(`${md(w)} · ${MIX.filter(k => c[k]).map(k => `${markName({ k })} ${c[k]}`).join(tx("、", ", "))}`)}"${attr === "data-wk" ? ` aria-pressed="${i === cur}"` : ""}>
+      <span class="wc__b">${N - used > 0 ? `<i style="flex:${N - used}"></i>` : ""}${[...MIX].reverse().filter(k => c[k]).map(k => `<i class="m-${k}" style="flex:${c[k]}"></i>`).join("")}</span>${attr === "data-wk" ? `<small>${md(w)}</small>` : ""}</button>`; }).join("");
+  const wkMonths = () => monthRow(D.weeks.length).join("");
+  const scTip = i => { const w = D.weeks[i], c = wkCount(w);
+    return `<b>${md(w)}</b>${MIX.filter(k => c[k]).map(k => `<span title="${esc(markName({ k }))}"><i class="c c--${k}">${markGlyph({ k })}</i>${c[k]}</span>`).join("")}<button class="lnk" data-gowk="${i}">${tx("看這一週 →", "Open week →")}</button>`; };
   const seasonChart = () => {
-    const ws = D.weeks, N = Math.max(1, D.people.length), cw = 12, gap = 3, H = 150, t = 6, b = 22, Wd = ws.length * (cw + gap);
-    const ORD = ["v", "o", "q", "b", "n", "miss", "E", "A"];
-    const cols = ws.map((w, i) => { const c = {}; D.people.forEach(p => { const k = wkMark(p.id, w).k; c[k] = (c[k] || 0) + 1; });
-      let y = t + H; const x = i * (cw + gap);
-      const rects = ORD.filter(k => c[k]).map(k => { const h = (c[k] / N) * H; y -= h; return `<rect class="f-${k}" x="${x}" y="${y.toFixed(1)}" width="${cw}" height="${Math.max(0, h - 0.6).toFixed(1)}" rx="2"/>`; }).join("");
-      const tip = `${md(w)} · ${ORD.filter(k => c[k]).map(k => `${markName({ k })} ${c[k]}`).join("、")}`;
-      return `<g class="col" data-gowk="${i}"><title>${esc(tip)}</title><rect class="hit" x="${x - 1}" y="${t}" width="${cw + gap}" height="${H}"/>${rects}</g>`; }).join("");
-    let pm = ""; const labels = ws.map((w, i) => { const m = w.slice(0, 7); if (m === pm) return ""; pm = m; return `<text x="${i * (cw + gap)}" y="${t + H + 16}" font-size="10.5" fill="#8E8E93">${esc(mon(m))}</text>`; }).join("");
-    return `<div class="bd-sc"><svg viewBox="0 0 ${Wd} ${t + H + b}" role="img" aria-label="${tx("每個週六全隊的等級分布", "The team's levels on each Saturday")}">${cols}${labels}</svg></div>
-      <div class="gleg">${ORD.filter(k => k !== "n").map(k => `<span><i class="c c--${k}">${markGlyph({ k })}</i>${esc(markName({ k }))}</span>`).join("")}</div>`;
+    const li = D.weeks.length - 1;
+    return `<div class="ssn"><div class="ssn__tip gleg" aria-live="polite">${scTip(li)}</div>
+      <div class="ssn__c" style="--n:${D.weeks.length}" role="group" aria-label="${tx("每個週六全隊的等級分布", "The team's levels on each Saturday")}">${wkCols("data-scw", li)}</div>
+      <div class="ssn__m" style="--n:${D.weeks.length}" aria-hidden="true">${wkMonths()}</div></div>
+      <div class="gleg">${MIX.filter(k => k !== "n").map(k => `<span><i class="c c--${k}">${markGlyph({ k })}</i>${esc(markName({ k }))}</span>`).join("")}</div>`;
   };
+  // On a phone the heat strip scrolls sideways; open it on the latest Saturday, not the first.
+  if (window.MutationObserver) new MutationObserver(() => { const s = root.querySelector(".hs__s:not([data-end])"); if (s) { s.dataset.end = "1"; s.scrollLeft = s.scrollWidth; } }).observe(root, { childList: true, subtree: true });
+  ["pointerover", "focusin", "click"].forEach(t => root.addEventListener(t, e => {
+    const el = e.target.closest && e.target.closest("[data-scw]"), box = el && el.closest(".ssn"), tip = box && box.querySelector(".ssn__tip");
+    if (!tip || el.classList.contains("on")) return;
+    box.querySelectorAll(".wc.on").forEach(x => x.classList.remove("on")); el.classList.add("on"); tip.innerHTML = scTip(+el.dataset.scw);
+  }));
   // What a teacher or lead should act on. Every list is clickable; an empty list is left out.
   const follow = last => {
     const w4 = new Set(D.weeks.slice(-4)), uniq = es => [...new Set(es.map(e => e.p))].map(per);
@@ -431,9 +483,16 @@
             : `<div class="br__who br__who--open"><span>${tx("空缺", "Open")}</span><small>${tx("還沒有人在兩區以上有紀錄", "Nobody has entries in two of these areas")}</small></div>`}</div>`; }).join("")}</div>`;
   };
 
-  // weekly grid and feed
+  // weekly: a strip of Saturdays, a picture of the chosen one, its entries, then the whole season as a grid
+  const vWeek0 = () => {
+    const ahead = satsAhead().slice(0, 8);
+    return `<div class="wk0"><div class="panel wk0__s"><div class="ptitle"><span>${ahead.length ? tx("接下來的週六", "Saturdays ahead") : tx("每個週六一格", "One square per Saturday")}</span></div>
+        <div class="wk0__r" aria-hidden="${ahead.length ? "false" : "true"}">${(ahead.length ? ahead : Array.from({ length: 8 }, () => "")).map((d, i) => `<span${i === 0 && d ? ' class="next"' : ""}><i></i>${d ? md(d) : ""}</span>`).join("")}</div>
+        <div class="gleg">${["v", "o", "q", "b"].filter(k => LV[k]).map(k => `<span><i class="c c--${k}">${LV[k].g}</i>${esc(L(LV[k]))}</span>`).join("")}</div></div>
+      ${flow()}</div>`;
+  };
   const vWeek = () => {
-    if (!D.weeks.length) return `<p class="bnote">${tx("還沒有任何一週的紀錄。", "No weeks recorded yet.")}</p>`;
+    if (!D.weeks.length) return vWeek0();
     if (S.wk < 0 || S.wk >= D.weeks.length) S.wk = D.weeks.length - 1;
     const wk = D.weeks[S.wk], gi = p => { const i = GROUPS.findIndex(g => g.k === p.g); return i < 0 ? 99 : i; };
     const ppl = [...D.people].sort((a, b) => gi(a) - gi(b) || (a.n ? 0 : 1) - (b.n ? 0 : 1) || String(a.n || a.id).localeCompare(String(b.n || b.id)));
@@ -445,21 +504,37 @@
       const top = es.slice().sort((x, y) => rk(x) - rk(y))[0], k = lvOf(top) || "n";
       return `<td class="${cur}"><button class="c c--${k}${es.some(e => lvOf(e) && e.pend) ? " c--pend" : ""}" data-who="${esc(p.id)}" title="${esc(nameOf(p))} · ${md(w)}">${LV[k] ? LV[k].g : "·"}${es.length > 1 ? `<sup>${es.length}</sup>` : ""}</button></td>`;
     };
-    const es = D.entries.filter(e => e.wk === wk), byT = {}; es.forEach(e => (byT[e.task || ""] = byT[e.task || ""] || []).push(e));
+    const f = wkFacts(wk), pw = D.weeks[S.wk - 1], pf = pw ? wkFacts(pw) : null, es = f.es, byT = {}; es.forEach(e => (byT[e.task || ""] = byT[e.task || ""] || []).push(e));
     const wrote = new Set(es.map(e => e.p)), missing = attCol ? D.att.filter(a => a.wk === wk && (a.s === "P" || a.s === "L") && !wrote.has(a.p)).map(a => per(a.p)) : [];
-    const pmax = Math.max(1, ...D.people.map(p => ptsOf(D.byP[p.id] || [])));
-    return `<div class="vh"><div><h3>${tx("每週紀錄", "Week by week")}</h3><p>${tx("一格一個週六，顏色是那天最高的一筆。淡色的還沒核定。", "One square per Saturday, coloured by that day's highest entry. Faded squares are not confirmed yet.")}</p></div>
-      <div class="wks">${D.weeks.map((w, i) => `<button data-wk="${i}" aria-pressed="${i === S.wk}">${md(w)}</button>`).join("")}</div></div>
-      <div class="panel"><div class="gscroll"><table class="g"><thead><tr><th class="nm"></th>${D.weeks.map((w, i) => `<th class="${i === S.wk ? "cur" : ""}">${md(w)}</th>`).join("")}<th class="sm sm--first">${tx("分數", "Points")}</th>${attCol ? `<th class="sm">${tx("出席", "Att.")}</th>` : ""}${hrsCol ? `<th class="sm">${tx("時數", "Hours")}</th>` : ""}</tr></thead>
+    const pmax = Math.max(1, ...D.people.map(p => ptsOf(D.byP[p.id] || []))), N = D.people.length;
+    const lvKeys = ["v", "o", "q", "b", "n"], lvName = k => (LV[k] ? L(LV[k]) : tx("有紀錄", "Recorded"));
+    const areas = Object.keys(f.ar).sort((a, b) => f.ar[b] - f.ar[a]), amax = Math.max(1, ...areas.map(k => f.ar[k]));
+    const step = (i, lab, d) => `<button class="wkp__st"${i >= 0 && i < D.weeks.length ? ` data-wk="${i}"` : " disabled"} aria-label="${lab}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg></button>`;
+    const pic = `<div class="panel wkp">
+        <div class="wkp__h">${step(S.wk - 1, tx("上一週", "Previous week"), "M14.5 6 8.5 12l6 6")}<h3>${md(wk)}</h3>${step(S.wk + 1, tx("下一週", "Next week"), "m9.5 6 6 6-6 6")}<small>${tx(`第 ${S.wk + 1} / ${D.weeks.length} 個週六`, `Saturday ${S.wk + 1} of ${D.weeks.length}`)}</small></div>
+        <div class="wkp__g">
+          <div><div class="wkp__n">${ring(wrote.size, N)}<span><strong>${wrote.size}<em> / ${N}</em>${pf ? delta(wrote.size, new Set(pf.es.map(e => e.p)).size, pw) : ""}</strong><small>${tx("人寫了紀錄", "wrote it down")}</small></span></div>
+            ${f.who.length ? `<div class="wkp__av">${f.who.map(id => `<button data-who="${esc(id)}" aria-label="${esc(nameOf(per(id)))}">${av(per(id))}</button>`).join("")}</div>` : ""}</div>
+          <div><div class="wkp__n"><span><strong>${f.n}${pf ? delta(f.n, pf.n, pw) : ""}</strong><small>${tx("筆紀錄", f.n === 1 ? "entry" : "entries")}</small></span></div>
+            ${f.n ? `${mixBar(f.lv, lvKeys, lvName)}<div class="gleg">${lvKeys.filter(k => f.lv[k]).map(k => `<span><i class="c c--${k}">${LV[k] ? LV[k].g : "·"}</i>${esc(lvName(k))} <b>${f.lv[k]}</b></span>`).join("")}</div>
+            ${f.pend ? `<p class="wkp__p"><i class="c c--q c--pend">${LV.q ? LV.q.g : ""}</i>${tx(`${f.pend} 筆還沒核定`, `${f.pend} not confirmed yet`)}</p>` : ""}` : ""}</div>
+          ${areas.length ? `<div><div class="wkp__n"><span><strong>${areas.length}</strong><small>${tx("個工作區", areas.length === 1 ? "area" : "areas")}</small></span></div>
+            <div class="wkp__ar">${areas.map(k => `<${AR[k] ? `button data-area="${esc(k)}"` : "div"}><span>${esc(areaName(k))}</span><span class="wkp__bar"><i style="width:${(f.ar[k] / amax) * 100}%"></i></span><b>${f.ar[k]}</b></${AR[k] ? "button" : "div"}>`).join("")}</div></div>` : ""}
+        </div>
+        ${missing.length ? `<div class="alert"><b>${md(wk)} ${tx("出席但還沒寫", "present, not written")} · ${missing.length}</b>${missing.map(p => `<button data-who="${esc(p.id)}">${esc(nameOf(p))}</button>`).join("")}</div>` : ""}</div>`;
+    return `<div class="wks wkstrip" role="group" aria-label="${tx("選一個週六", "Pick a Saturday")}">${wkCols("data-wk", S.wk)}</div>
+      ${pic}
+      <div class="wfeed">${Object.keys(byT).sort().map(tid => { const t = D.T[tid];
+        return `<section><h4>${t ? esc(t.t) : tid ? "" : tx("沒有對到任務", "No task")} ${tid ? `<code>${esc(tid)}</code>` : ""}</h4><ul>${byT[tid].sort((x, y) => rk(x) - rk(y)).map(e =>
+          `<li>${lvTag(e)}${av(per(e.p))}<span><b>${esc(nameOf(per(e.p)))}</b>${esc(e.what)}</span></li>`).join("")}</ul></section>`; }).join("") || `<p class="bnote">${tx(`${md(wk)} 沒有紀錄。`, `No entries on ${md(wk)}.`)}</p>`}</div>
+      <div class="panel wkgrid"><div class="ptitle"><span>${tx("整季", "The whole season")}</span><span>${tx("每格是當天最高的一筆", "Each square is that day's highest entry")}</span></div>
+        <div class="gscroll"><table class="g"><thead><tr><th class="nm"></th>${D.weeks.map((w, i) => `<th class="${i === S.wk ? "cur" : ""}">${md(w)}</th>`).join("")}<th class="sm sm--first">${tx("分數", "Points")}</th>${attCol ? `<th class="sm">${tx("出席", "Att.")}</th>` : ""}${hrsCol ? `<th class="sm">${tx("時數", "Hours")}</th>` : ""}</tr></thead>
         <tbody>${ppl.map(p => { const s = attCol || hrsCol ? stats(p.id) : null;
           return `<tr><td class="nm"><button data-who="${esc(p.id)}">${av(p)}<span>${esc(nameOf(p))}</span></button></td>${D.weeks.map((w, i) => cell(p, w, i)).join("")}
           <td class="sm sm--first">${ptsBar(D.byP[p.id] || [], pmax)}</td>${attCol ? `<td class="sm${attLow(s.att) ? " low" : ""}">${s.att == null ? "—" : pct(s.att)}</td>` : ""}${hrsCol ? `<td class="sm" title="${tx(`實體 ${s.on}、線上 ${s.off}`, `${s.on} on site, ${s.off} online`)}">${s.hs.length ? `${s.on + s.off}h` : "—"}</td>` : ""}</tr>`; }).join("")}</tbody></table></div>
         <div class="gleg">${["v", "o", "q", "b"].filter(k => LV[k]).map(k => `<span><i class="c c--${k}">${LV[k].g}</i>${esc(L(LV[k]))}</span>`).join("")}
-          ${attCol ? `<span><i class="c c--miss"></i>${tx("出席，沒寫", "Present, not written")}</span><span><i class="c c--E">${mark("E")}</i>${tx("請假", "Excused")}</span><span><i class="c c--A">${mark("A")}</i>${tx("缺席", "Absent")}</span>` : ""}</div>
-        ${missing.length ? `<div class="alert"><b>${md(wk)} ${tx("出席但還沒寫", "present, not written")} · ${missing.length}</b>${missing.map(p => `<button data-who="${esc(p.id)}">${esc(nameOf(p))}</button>`).join("")}</div>` : ""}</div>
-      <div class="wfeed">${Object.keys(byT).sort().map(tid => { const t = D.T[tid];
-        return `<section><h4>${t ? esc(t.t) : tid ? "" : tx("沒有對到任務", "No task")} ${tid ? `<code>${esc(tid)}</code>` : ""}</h4><ul>${byT[tid].sort((x, y) => rk(x) - rk(y)).map(e =>
-          `<li>${lvTag(e)}${av(per(e.p))}<span><b>${esc(nameOf(per(e.p)))}</b>${esc(e.what)}</span></li>`).join("")}</ul></section>`; }).join("") || `<p class="bnote">${tx(`${md(wk)} 沒有紀錄。`, `No entries on ${md(wk)}.`)}</p>`}</div>`;
+          ${attCol ? `<span><i class="c c--miss"></i>${tx("出席，沒寫", "Present, not written")}</span><span><i class="c c--E">${mark("E")}</i>${tx("請假", "Excused")}</span><span><i class="c c--A">${mark("A")}</i>${tx("缺席", "Absent")}</span>` : ""}
+          <span><i class="c c--q c--pend">${LV.q ? LV.q.g : ""}</i>${tx("淡色：還沒核定", "Faded: not confirmed yet")}</span></div></div>`;
   };
 
   // ================= drawers =================

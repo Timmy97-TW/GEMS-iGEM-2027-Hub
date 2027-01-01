@@ -45,7 +45,17 @@
   const TITLE = () => L(D && D.t) || (DECK ? L(DECK.t) : ID);
 
   const h2 = (t, note) => `<div class="h2row"><h2 class="h2">${esc(t)}</h2>${note ? `<span class="d-note">${esc(note)}</span>` : ""}</div>`;
-  const sec = (id, body) => (body ? `<section class="sec"${id ? ` id="${id}"` : ""}><div class="wrap">${body}</div></section>` : "");
+  // A direction page used to be fifteen screens. Three sections stay open: what matters, how it works, and what it
+  // means for this team (plus the White List, which is a hard edge). Every other section keeps all of its text and
+  // its sources but waits folded under its own title, so the page reads as a short page with a table of contents.
+  const OPEN = new Set(["points", "how", "us", "whitelist", "test"]);
+  const sec = (id, body) => {
+    if (!body) return "";
+    const m = id && !OPEN.has(id) ? /^<div class="h2row">([\s\S]*?)<\/div>/.exec(body) : null;
+    return m ? `<section class="sec sec--fold" id="${id}"><div class="wrap"><details class="d-fold"><summary>${m[1]}</summary><div class="d-fold__b">${body.slice(m[0].length)}</div></details></div></section>`
+      : `<section class="sec"${id ? ` id="${id}"` : ""}><div class="wrap">${body}</div></section>`;
+  };
+  const rest = (label, body) => `<details class="d-rest"><summary>${esc(label)}</summary>${body}</details>`;
   const cite = (c, u) => (isStr(c) ? (url(u) ? `<a class="d-cite" href="${esc(url(u))}"${EXT}>${esc(c)} \u2197</a>` : `<span class="d-cite">${esc(c)}</span>`) : "");
   // Figures come from assets/fig.js, which draws them in S.lang. A name that is not a figure draws nothing,
   // so the prose around it is always the page's real content and a figure is always an addition to it.
@@ -61,7 +71,7 @@
     return `<figure class="d-fig">
       <div class="d-fig__s">${f.svg}</div>
       <p class="d-fig__swipe">${tx("← 左右滑動看完整張圖", "Swipe sideways for the whole figure")}</p>
-      <figcaption class="d-fig__cap"><b>${tx("圖", "Fig.")} ${FIGN} |</b> ${esc(f.title)}${/[.。！？!?]$/.test(f.title) ? "" : tx("。", ".")}${f.caption ? `${tx("", " ")}${esc(f.caption)}` : ""}</figcaption>
+      <figcaption class="d-fig__cap"><b>${tx("圖", "Fig.")} ${FIGN} |</b> ${esc(f.title)}${f.caption ? `<details class="figmore"><summary>${tx("圖說", "Legend")}</summary><p>${esc(f.caption)}</p></details>` : ""}</figcaption>
     </figure>`;
   }
   const figAt = (slot, data) => fig(figs()[slot], data);
@@ -76,8 +86,7 @@
     const left = node && isDate(node.date) ? days(TODAY, node.date) : null;
     const paper = D.paper && url(D.paper.url) ? D.paper : null;
     const stats = [
-      [tx("這個方向的發現", "Findings here"), String(mine.n), "", mine.n ? tx(`${nP} 個人`, `${nP} ${plural(nP, "person", "people")}`) : tx("還沒有人貼", "nobody yet")],
-      left != null && left >= 0 ? [tx("距定題", "To the decision"), String(left), tx("天", plural(left, "day", "days")), node ? md(node.date) : ""] : null
+      mine.n ? [tx("這個方向的發現", "Findings here"), String(mine.n), "", tx(`${nP} 個人`, `${nP} ${plural(nP, "person", "people")}`)] : null
     ].filter(Boolean);
     return `<section class="d-hero"><div class="wrap">
       <p class="eyebrow"><a href="${esc(keep("research.html"))}">${tx("研究", "Research")}</a>${"\u00A0· "}${tx("方向", "Direction")}</p>
@@ -92,19 +101,23 @@
   }
 
   // ---------- key points ----------
-  const points = () => !has(D.points) ? "" : sec("points", h2(tx("重點", "Key points"), tx("每一條都有出處", "Every one has a source"))
-    + `<ol class="d-points">${arr(D.points).map(p => `<li>${isStr(p.n) ? `<b class="d-n">${esc(p.n)}</b>` : ""}
-      <div><h3>${esc(L(p.t))}</h3>${L(p.d) ? `<p>${esc(L(p.d))}</p>` : ""}${cite(p.src, p.url)}</div></li>`).join("")}</ol>`
-    + figAt("points"));
+  const points = () => !has(D.points) ? "" : (() => {
+    const row = p => `<li>${isStr(p.n) ? `<b class="d-n">${esc(p.n)}</b>` : ""}
+      <div><h3>${esc(L(p.t))}</h3>${L(p.d) ? `<p>${esc(L(p.d))}</p>` : ""}${cite(p.src, p.url)}</div></li>`;
+    // The three that carry a number lead; a point without one is an argument, and reads better after them.
+    const all = arr(D.points), top = all.filter(p => isStr(p.n)).slice(0, 3), lead = top.length === 3 ? top : all.slice(0, 3), more = all.filter(p => !lead.includes(p));
+    return sec("points", h2(tx("重點", "Key points")) + `<ol class="d-points">${lead.map(row).join("")}</ol>`
+      + (more.length ? rest(tx(`另外 ${more.length} 條`, `${more.length} more`), `<ol class="d-points">${more.map(row).join("")}</ol>`) : "")
+      + figAt("points")); })();
 
   // ---------- how it works ----------
   function how() {
     const H = D.how; if (!H || !has(H.steps)) return "";
     // The steps below say the same thing in words, so a figure that does not draw costs the page nothing.
-    return sec("how", h2(tx("怎麼做", "How it works"))
-      + figAt("how", { steps: arr(H.steps).map(x => L(x.t)),
-          systems: arr(D.systems).map(x => ({ name: x.name, on: x.on, off: x.off, n: x.n })) })
-      + `<ol class="d-steps">${arr(H.steps).map((s, i) => `<li><b>${i + 1}</b><h3>${esc(L(s.t))}</h3>${L(s.d) ? `<p>${esc(L(s.d))}</p>` : ""}</li>`).join("")}</ol>`);
+    const f = figAt("how", { steps: arr(H.steps).map(x => L(x.t)),
+          systems: arr(D.systems).map(x => ({ name: x.name, on: x.on, off: x.off, n: x.n })) });
+    const steps = `<ol class="d-steps">${arr(H.steps).map((s, i) => `<li><b>${i + 1}</b><h3>${esc(L(s.t))}</h3>${L(s.d) ? `<p>${esc(L(s.d))}</p>` : ""}</li>`).join("")}</ol>`;
+    return sec("how", h2(tx("怎麼做", "How it works")) + f + (f ? rest(tx("每一步在做什麼", "What each step does"), steps) : steps));
   }
 
   // ---------- light systems (optogenetics) ----------
@@ -202,6 +215,7 @@
     const all = get(() => window.HubFindings.list()) || [];
     const mine = all.filter(x => x.deck === ID);
     const real = mine.filter(x => !x.example);
+    if (!real.length) return "";
     const body = real.length
       ? `<ul class="d-finds">${real.slice(0, 6).map(f => `<li><a href="${esc(keep("research.html#" + f.id))}">
           <p>${esc(L(f.head))}</p><small>${f.by ? `<span class="d-av">${esc(ini(f.by))}</span>${esc(f.by)} · ` : ""}${esc(md(f.wk))}</small></a></li>`).join("")}</ul>
@@ -241,12 +255,13 @@
       + fig("whitelist-gate")
       + `${L(W.d) ? `<p class="sub">${esc(L(W.d))}</p>` : ""}
       ${L(W.hs) ? `<div class="d-hard"><small>${tx("對高中隊伍來說", "For a high-school team")}</small><p>${esc(L(W.hs))}</p></div>` : ""}
+      <details class="d-rest"><summary>${tx("看清單", "See the list")}</summary>
       ${L(W.how) ? `<p class="d-wlhow"><small>${tx("這兩欄怎麼讀", "How to read the two columns")}</small>${esc(L(W.how))}</p>` : ""}
       <div class="d-wl">${col(tx("可以直接用", "Free to use"), W.ok, "ok")}${col(tx("清單外：我們不能用", "Off the list: not for us"), W.no, "no")}</div>
       ${has(W.acts) ? `<h4 class="d-k">${tx("活動：其他都可以，只有這幾種要送審", "Activities: everything is allowed except these")}</h4>
         <div class="d-wl d-wl--one">${col("", W.acts, "no")}</div>` : ""}
       ${has(W.never) ? `<p class="d-never"><small>${tx("連送審都不行", "Not even with a Check In")}</small>${arr(W.never).map(x => esc(L(x))).join(tx("、", " · "))}</p>` : ""}
-      ${L(W.end) ? `<p class="d-wend">${esc(L(W.end))}</p>` : ""}
+      ${L(W.end) ? `<p class="d-wend">${esc(L(W.end))}</p>` : ""}</details>
       <p class="d-more">${url(W.url) ? `<a href="${esc(url(W.url))}"${EXT}>${tx("完整 White List", "The full White List")} ↗</a>` : ""}${url(W.policy) ? ` <a href="${esc(url(W.policy))}"${EXT}>${tx("政策原文", "The policy")} ↗</a>` : ""}</p>`);
   }
 
@@ -266,6 +281,9 @@
     document.title = `${TITLE()} · ${tx("GEMS 2027 專案中心", "GEMS 2027 Project Hub")}`;
   }
   document.addEventListener("click", e => { const b = e.target.closest("[data-lang]"); if (b && (b.dataset.lang === "zh" || b.dataset.lang === "en")) { S.lang = b.dataset.lang; render(); } });
-  render();
+  // A link to a folded section (from the search, another page or this one) opens it before scrolling there.
+  const openHash = () => { const el = location.hash.length > 1 && document.getElementById(location.hash.slice(1)); const d = el && (el.matches("details") ? el : el.querySelector("details.d-fold")); if (d) { d.open = true; el.scrollIntoView(); } };
+  addEventListener("hashchange", openHash);
+  render(); openHash();
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", render);
 })();

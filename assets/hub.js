@@ -128,7 +128,8 @@
     site: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
     repo: '<path d="m8 8-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/>',
     tool: '<path d="M14.5 6.5a4 4 0 0 0-5 5L4 17l3 3 5.5-5.5a4 4 0 0 0 5-5l-2.5 2.5-2.5-.5-.5-2.5z"/>',
-    igem: '<path d="M12 3 20 7.5v9L12 21l-8-4.5v-9z"/><circle cx="12" cy="12" r="2.5"/>'
+    igem: '<path d="M12 3 20 7.5v9L12 21l-8-4.5v-9z"/><circle cx="12" cy="12" r="2.5"/>',
+    lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'
   };
   const ic = k => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${IC[k] || IC.site}</svg>`;
   const MARK = `<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#00061C"/><path d="M16 16 8.5 10M16 16l8-5M16 16v9" stroke="#fff" stroke-opacity=".45" stroke-width="1.5"/><circle cx="8.5" cy="10" r="3" fill="#2887FF"/><circle cx="24" cy="11" r="3" fill="#00D492"/><circle cx="16" cy="25" r="3" fill="#7C5CFF"/><circle cx="16" cy="16" r="3.5" fill="#fff"/></svg>`;
@@ -185,21 +186,27 @@
 
   // ---------- shell ----------
   // The pages in the nav. The others stay reachable from Today and the footer (MORE).
-  // Seven, because the nav is read on a phone and because a page that leads somewhere blank teaches a student
+  // Six since 1 Jan 2027 (週報 moved to the footer: Today shows this week and links to the rest), because the nav is read on a phone and because a page that leads somewhere blank teaches a student
   // that the site is not where things happen. The rest stay in the footer and are linked from Today and search.
   // The nav is a phase decision, not a permanent one. As the season moves, move a page up here and another down:
   //   when tasks are published (N04r, 30 Jan): add 任務 tasks.html, and drop 題目提案 once the topic is fixed
   //   when the lab opens: add 實驗 runs.html      · in the last weeks: add 交付物 deliverables.html
   const NAV = [
-    ["home", "index.html", "今天", "Today"], ["research", "research.html", "研究", "Research"], ["weekly", "weekly.html", "週報", "Weekly"],
-    ["proposal", "proposal.html", "題目提案", "Proposal"], ["calendar", "calendar.html", "行事曆", "Calendar"],
+    ["home", "index.html", "今天", "Today"], ["proposal", "proposal.html", "題目提案", "Proposal"], ["research", "research.html", "研究", "Research"],
+    ["calendar", "calendar.html", "行事曆", "Calendar"],
     ["credits", "attributions.html", "貢獻", "Growth"], ["links", "links.html", "連結", "Links"]
   ].map(([k, href, zh, en]) => ({ k, href, zh, en }));
   const MORE = [
-    ["start", "start.html", "從這裡開始", "Start here"], ["me", "me.html", "我的", "Mine"], ["tasks", "tasks.html", "任務", "Tasks"], ["roadmap", "roadmap.html", "Roadmap", "Roadmap"],
-    ["project", "project.html", "題目", "Project"], ["training", "training.html", "訓練", "Training"], ["lab", "lab.html", "Lab", "Lab"], ["runs", "runs.html", "實驗", "Experiments"], ["deliverables", "deliverables.html", "交付物", "Deliverables"],
+    ["weekly", "weekly.html", "週報", "Weekly"], ["start", "start.html", "從這裡開始", "Start here"], ["me", "me.html", "我的", "Mine"], ["roadmap", "roadmap.html", "Roadmap", "Roadmap"],
     ["homework", "homework.html", "作業", "Homework"],
     ["team", "team.html", "團隊", "Team"], ["guide", "guide.html", "參考", "Reference"], ["write", "write.html", "更新", "Update"]
+  ].map(([k, href, zh, en]) => ({ k, href, zh, en }));
+  // Pages that exist but hold nothing yet. They are not in the nav, the footer or the search: Today links to each one
+  // the day its data arrives (the tiles and cards there draw only when there is something to say). Move a line up
+  // into MORE, or into NAV, when its page has content: tasks on 30 Jan, project once the topic is fixed, and so on.
+  const LATER = [
+    ["tasks", "tasks.html", "任務", "Tasks"], ["project", "project.html", "題目", "Project"], ["training", "training.html", "訓練", "Training"],
+    ["lab", "lab.html", "Lab", "Lab"], ["runs", "runs.html", "實驗", "Experiments"], ["deliverables", "deliverables.html", "交付物", "Deliverables"]
   ].map(([k, href, zh, en]) => ({ k, href, zh, en }));
   // The three direction pages are reached from Research, not from the nav or the footer, but they still need a title.
   const DIRPAGES = [["denovo", "De novo 蛋白質設計", "De novo protein design"], ["opto", "光遺傳學", "Optogenetics"], ["ideas", "問題與自己的想法", "Problems and your own ideas"]]
@@ -216,11 +223,11 @@
     $("#foot").innerHTML = `<div class="foot__in">
       <div><h4>${SITE()}</h4>
         <p>${tx("GEMS Taiwan 2027 iGEM 隊的入口。", "The front door for the GEMS Taiwan 2027 iGEM team.")}</p>
-        <p>${tx("這是公開網站。貢獻與成長頁列出每位隊員的貢獻、等級、出席與時數，Research 頁列出每份來源是誰讀的；團隊頁列出隊員的名字。任何頁面都不放學校、年級和聯絡方式。照片只存在 Drive。時程與規則每天從系統網站同步；標 ? 的日期是推估。", "This site is public. The Growth page lists each member's contributions, levels, attendance and hours, and the Research page shows who read each source; the Team page lists members by name. No page holds a school, a grade or contact information. Photos stay in Drive. The schedule and rules sync daily from the System site; dates marked ? are estimates.")}</p></div>
+        <p>${tx("公開網站：不放學校、年級、聯絡方式和照片。", "A public site: no schools, grades, contact details or photos.")}</p></div>
       <div><h4>${tx("頁面", "Pages")}</h4><nav>${NAV.concat(MORE).map(p => `<a href="${p.href}">${esc(L(p))}</a>`).join("")}</nav></div>
     </div>`;
     document.documentElement.lang = lang === "zh" ? "zh-Hant" : "en";
-    const p = PAGE === "direction" ? DIRPAGES.find(x => x.id === document.body.dataset.dir) : NAV.concat(MORE).find(x => x.k === PAGE);
+    const p = PAGE === "direction" ? DIRPAGES.find(x => x.id === document.body.dataset.dir) : NAV.concat(MORE, LATER).find(x => x.k === PAGE);
     document.title = !p || PAGE === "home" ? SITE() : `${L(p)} · ${SITE()}`;
   }
   // A file that could not be read is named to everyone. Skipped rows are an editor's business: ?staff shows them.
@@ -256,8 +263,9 @@
   const linkRow = (l, full) => {
     // gone: the thing this link pointed at was replaced by another way of working. The entry stays, because
     // homework, past weekly posts and shared links still name it, and its description says where to go instead.
-    const d = full ? linkD(l) : "", a = l.gone ? tx("已改用別的做法", "Replaced") : !l.url ? tx("尚未開放", "Not open yet") : l.access === "team" ? tx("團隊帳號", "Team account") : full ? "" : tx("公開", "Public");
-    const main = `<b>${esc(L(l.t))}${l.url ? " ↗" : ""}</b>${d ? `<small>${esc(d)}</small>` : ""}${a ? `<em${l.url && l.access === "team" ? ` title="${tx("用已加入團隊 Drive 的 Google 帳號開", "Opens with the Google account added to the team Drive")}"` : ""}>${esc(a)}</em>` : ""}`;
+    const d = full ? linkD(l) : "", a = l.gone ? tx("已改用別的做法", "Replaced") : !l.url ? tx("尚未開放", "Not open yet") : l.access === "team" ? "lock" : "";
+    const lock = a === "lock" ? `<i class="lk__lock" title="${tx("用已加入團隊 Drive 的 Google 帳號開", "Opens with the Google account added to the team Drive")}">${ic("lock")}<span class="sr">${tx("團隊帳號", "Team account")}</span></i>` : "";
+    const main = `<b>${esc(L(l.t))}${l.url ? " ↗" : ""}${lock}</b>${d ? `<small>${esc(d)}</small>` : ""}${a && a !== "lock" ? `<em>${esc(a)}</em>` : ""}`;
     return `<li class="lk${l.url ? "" : " is-soon"}"${full ? ` id="${esc(l.id)}"` : ""}>${ic(l.kind)}${l.url ? `<a class="lk__main" href="${esc(l.url)}"${EXT}>${main}</a>` : `<span class="lk__main">${main}</span>`}
       ${full ? `<button data-pin="${esc(l.id)}" aria-pressed="${isPinned(l)}" title="${tx("放到今天頁", "Show on Today")}" aria-label="${tx("放到今天頁", "Show on Today")}">${ic("star")}</button>` : ""}</li>`;
   };
@@ -372,9 +380,8 @@
     const body = list.length
       ? `<ul class="list">${list.slice(0, 3).map(f => `<li><p><a href="research.html#${esc(f.id)}"><b>${esc(L(f.head))}</b></a></p><small>${[f.by, md(f.wk)].filter(Boolean).map(esc).join(" · ")}</small></li>`).join("")}</ul>`
         + `<p class="note">${tx(`本週 ${sm.week} 個 · 累計 ${sm.total} 個，${sm.people} 個人`, `${sm.week} this week · ${sm.total} in all, by ${sm.people} ${plural(sm.people, "person", "people")}`)}</p>`
-      : `<ul class="list list--g">${sm.byDeck.map(k => `<li><span class="list__g">${hglyph(k.id, k.c)}</span><p><a href="d-${esc(k.id)}.html"><b>${esc(L(k.t))}</b></a></p><small>${k.n ? tx(`${k.n} 個發現`, `${k.n} ${plural(k.n, "finding", "findings")}`) : tx("還沒有人貼", "nothing yet")}</small></li>`).join("")}</ul>`
-        + `<p class="note">${tx("讀到有用的東西就做一張卡：你弄懂了什麼、團隊因此可以做什麼。", "Read something useful, then make a card: what you figured out and what the team can do about it.")}</p>`;
-    return tile(tx("研究發現", "Findings"), more("research.html", sm.total ? tx(`${sm.total} 個`, `${sm.total}`) : tx("三個方向", "Three directions")), body, "o3");
+      : `<ul class="list list--g">${sm.byDeck.map(k => `<li><span class="list__g">${hglyph(k.id, k.c)}</span><p><a href="d-${esc(k.id)}.html"><b>${esc(L(k.t))}</b></a></p>${k.n ? `<small>${tx(`${k.n} 個發現`, `${k.n} ${plural(k.n, "finding", "findings")}`)}</small>` : ""}</li>`).join("")}</ul>`;
+    return tile(list.length ? tx("研究發現", "Findings") : tx("三個方向", "Three directions"), more("research.html", sm.total ? tx(`${sm.total} 個`, `${sm.total}`) : tx("研究", "Research")), body, "o3");
   };
   const researchTileOld = () => { if (!RS || !Array.isArray(RS.cards)) return "";
     const qs = rsOpen(), cards = rsCards(); if (!qs.length && !cards.length) return "";
@@ -510,36 +517,92 @@
     return `<article class="tile stf"><header class="th"><h2>${tx("老師：該更新的", "Instructors: to update")}</h2><button class="more" data-staffx>${tx("隱藏", "Hide")}</button></header>
       ${list.length ? `<ul class="list goals">${list.map(x => `<li><i></i><div><p><a href="${esc(x.href)}">${esc(x.t)}</a></p></div></li>`).join("")}</ul>` : empty(tx("沒有過期的資料。", "Nothing is stale."))}</article>`; };
 
+  // ----- Today, drawn as one picture and three lists -----
+  // The hero is the only dark tile on the site. It says which week this is, the one date to watch, and where today
+  // sits in the whole season: every phase is a block, every milestone a dot, and only a few dots carry a name.
+  // The date to watch follows the stage, the same way the tiles under it do.
+  const focus = () => {
+    const sg = stage(), pj = sum("HubProject"), dv = sum("HubDeliverables"), tr = sum("HubTraining"), pp = sum("HubProposal");
+    if (sg === "topic" && pj && pj.status !== "set" && pj.days != null && pj.days >= 0)
+      return { days: pj.days, t: tx("定題", "The topic is fixed"), when: mdw(pj.decide), d: pj.decide, href: "proposal.html", cta: pp && pp.days >= 0 ? tx("題目提案要交什麼", "What the proposal asks for") : tx("題目", "Project") };
+    if ((sg === "fixed" || sg === "training") && tr && tr.total) {
+      const pick = [tr.next, tr.nextAssess].filter(Boolean).sort((a, b) => a.date.localeCompare(b.date))[0];
+      if (pick) return { days: diff(TODAY, pick.date), t: L(pick.t), when: mdw(pick.date), d: pick.date, href: `training.html#${pick.id}`, cta: tx("訓練", "Training") };
+    }
+    if (sg === "late" && dv && dv.freeze && dv.freeze.days >= 0)
+      return { days: dv.freeze.days, t: L(dv.freeze.t), when: L(dv.freeze.when) || mdw(dv.freeze.date), d: dv.freeze.date, href: "deliverables.html", cta: tx("交付物", "Deliverables") };
+    const n = nextNode();
+    return n ? { days: diff(TODAY, n.date), t: L(n.t), when: nodeWhen(n), d: n.date, href: `roadmap.html#${n.n}`, cta: tx("全部里程碑", "All milestones") } : null;
+  };
+  // Which dots carry a name: the next one, the date the hero counts down to, then the few the whole year hangs on.
+  // data/season.js can say so itself with pin:true; until it does, these five are named here.
+  const KEYN = ["N04", "N08", "N19", "N31", "N34j"];
+  const fitMap = () => $$(".sm__band").forEach(b => { b.classList.remove("is-tight"); const t = b.firstElementChild; b.classList.toggle("is-tight", !!t && t.scrollWidth > b.clientWidth - 14); });
+  function seasonMap(fc) {
+    const dates = [...NODES.map(n => n.date), ...PHASES.flatMap(b => [b.s, b.e])].sort();
+    if (!dates.length) return "";
+    const m0 = utc(dates[0].slice(0, 7) + "-01"), m1 = utc(dates[dates.length - 1].slice(0, 7) + "-01");
+    m1.setUTCMonth(m1.getUTCMonth() + 1);
+    const R0 = iso(m0), R1 = iso(m1), span = diff(R0, R1), rx = d => (diff(R0, d) / span) * 100;
+    const months = []; for (let x = new Date(m0); x < m1; x.setUTCMonth(x.getUTCMonth() + 1)) months.push(iso(x));
+    const next = nextNode(), pinned = NODES.some(n => n.pin);
+    // The dot the hero counts down to is the one that stands out; failing that, the next one.
+    const lead = (fc && NODES.find(n => n.date === fc.d)) || next;
+    const want = [lead, next, ...NODES.filter(n => (pinned ? n.pin : KEYN.includes(n.n)) && n.date >= TODAY)].filter(Boolean);
+    // A name is kept only if it clears the names already kept. Widths are estimated (a CJK character is about twice a Latin one).
+    const W = Math.max(months.length * 72, 940), tw = n => Math.max([...L(n.t)].reduce((a, c) => a + (c.charCodeAt(0) > 0x2e7f ? 12.5 : 7), 0), 40) / W * 100;
+    const named = []; want.forEach(n => { if (!named.includes(n) && named.every(k => Math.abs(rx(k.date) - rx(n.date)) > (tw(k) + tw(n)) / 2 + 3)) named.push(n); });
+    const dot = n => `<a class="sm__dot${n.date < TODAY ? " is-past" : ""}${n === lead ? " is-next" : ""}" href="roadmap.html#${esc(n.n)}" style="left:${rx(n.date)}%;--c:${lane(n).c}" title="${esc(`${nodeWhen(n)} · ${L(n.t)}`)}" aria-label="${esc(`${nodeWhen(n)} ${L(n.t)}`)}"></a>`;
+    const inside = TODAY >= R0 && TODAY < R1;
+    return `<div class="sm" role="img" aria-label="${tx("整個賽季", "The whole season")}"><div class="sm__in" style="min-width:${months.length * 72}px">
+      <div class="sm__mo">${months.map(m => `<span style="left:${rx(m)}%">${esc(monthShort(m))}</span>`).join("")}</div>
+      <div class="sm__bands">${PHASES.map(b => `<span class="sm__band sm__band--${esc(b.kind)}${TODAY > b.e ? " is-past" : TODAY >= b.s ? " is-now" : ""}" style="left:${rx(b.s)}%;width:calc(${rx(addDays(b.e, 1)) - rx(b.s)}% - 4px)" title="${esc(`${L(b.n)} · ${md(b.s)} – ${md(b.e)}`)}"><b>${esc(L(b.n))}</b></span>`).join("")}</div>
+      <div class="sm__off">${OFF.map(b => `<i style="left:${rx(b.s)}%;width:${rx(addDays(b.e, 1)) - rx(b.s)}%" title="${esc(`${L(b.n)} · ${md(b.s)} – ${md(b.e)}`)}"></i>`).join("")}</div>
+      <div class="sm__dots">${NODES.map(dot).join("")}</div>
+      <div class="sm__names">${named.map(n => { const x = rx(n.date); return `<a href="roadmap.html#${esc(n.n)}" class="${n === lead ? "is-next " : ""}${x > 88 ? "is-r" : x < 8 ? "is-l" : ""}" style="left:${x}%"><b>${esc(L(n.t))}</b><span class="tn">${esc(md(n.date))}</span></a>`; }).join("")}</div>
+      ${inside ? `<div class="sm__today" style="left:${rx(TODAY)}%"><span>${tx("今天", "Today")}</span></div>` : ""}
+    </div></div>
+    <p class="sm__key"><span><i style="--c:var(--red)"></i>${tx("iGEM 截止", "iGEM deadline")}</span><span><i style="--c:var(--sky)"></i>${tx("內部關卡", "Internal gate")}</span><span><i class="is-off"></i>${tx("假期與考試", "Breaks and exams")}</span></p>`;
+  }
+  const tlRow = e => `<li${diff(TODAY, e.d) <= 3 ? ' class="is-soon"' : ""}><i style="--c:${e.c || "var(--ink4)"}"></i><time datetime="${e.d}" class="tn">${esc(md(e.d))}<span>${esc(wd(e.d))}</span></time>
+    ${e.href ? `<a href="${esc(e.href)}">${esc(e.t)}</a>` : `<b>${esc(e.t)}</b>`}<em>${esc(rel(e.d))}</em></li>`;
+  const quickRow = l => `<li><a href="${esc(l.url)}"${EXT}>${ic(l.kind)}<b>${esc(L(l.t))}</b>${l.access === "team" ? `<span class="qk__lock" title="${tx("用已加入團隊 Drive 的 Google 帳號開", "Opens with the Google account added to the team Drive")}">${ic("lock")}</span>` : ""}</a></li>`;
+
   P.home = [() => {
     const mon = weekOf(TODAY), sg = stage(), WK = ext("HubWeekly"), cur = WK && !WK.stale(TODAY) ? WK.current(TODAY) : null, w = cur && cur.theme ? cur : null, toKick = HAS ? diff(TODAY, KICK) : 0;
-    const lastN = NODES[NODES.length - 1];
+    const lastN = NODES[NODES.length - 1], fc = sg === "over" ? null : safeCall(focus);
+    const total = HAS ? Math.max(1, Math.ceil((diff(W1, LAST) + 1) / 7)) : 0, wl = weekLabel(mon), inSeason = HAS && TODAY >= KICK && TODAY <= LAST;
     const h1 = sg === "pre" ? tx(`距開季還有 <b class="tn">${toKick}</b> 天`, `<b class="tn">${toKick}</b> ${plural(toKick, "day", "days")} to kickoff`)
-      : sg === "over" ? tx("這一季結束了", "The season is over") : esc((w && L(w.theme)) || weekLabel(mon) || tx("今天", "Today"));
+      : sg === "over" ? tx("這一季結束了", "The season is over") : esc((w && L(w.theme)) || wl || tx("今天", "Today"));
     const lede = sg === "pre" ? tx(`${mdw(KICK)} 開季。`, `The season opens on ${mdw(KICK)}.`) : sg === "over" ? (lastN ? esc(`${md(lastN.date)} · ${L(lastN.t)}`) : "") : w && L(w.note) ? esc(L(w.note)) : "";
-    return head([longDate(TODAY)], h1, lede, mineRow() + track(mon, !!(w && L(w.theme))));
+    const where = phaseOn(TODAY) || stageName() || L((shadeOn(TODAY) || {}).n);
+    const eyebrow = [longDate(TODAY), inSeason && w && wl ? `${wl}${tx(" ／ 共 ", " of ")}${total}${tx(" 週", "")}` : "", inSeason ? where : ""].filter(Boolean).map(esc).join("\u00A0· ");
+    return `<section class="hm"><div class="wrap"><div class="hm__hero">
+      <div class="hm__top"><div class="hm__say"><p class="hm__eye">${eyebrow}</p><h1 class="hm__h1">${h1}</h1>${lede ? `<p class="hm__lede">${lede}</p>` : ""}${mineRow()}</div>
+        ${fc ? `<a class="hm__n" href="${esc(fc.href)}"><p>${fc.days === 0 ? `<b>${tx("今天", "Today")}</b>` : `<b class="tn">${fc.days}</b><span>${tx("天後", plural(fc.days, "day", "days"))}</span>`}</p><h2>${esc(fc.t)}</h2><small>${esc(fc.when)}</small><em>${esc(fc.cta)} →</em></a>` : ""}</div>
+      ${seasonMap(fc)}</div></div></section>`;
   }, () => {
     const sg = stage(), plan = PLAN[sg] || PLAN.work, over = sg === "over";
     const WK = ext("HubWeekly"), sat = WK ? WK.week(TODAY) : addDays(weekOf(TODAY), 6), stale = WK && WK.stale(TODAY), post = WK && !stale ? WK.current(TODAY) : null, last = WK && WK.latest();
     const gs = post ? post.next : [], nDone = gs.filter(g => g.done).length;
     const news = WK ? WK.notices(TODAY).slice(0, 3) : [];
     const goals = !last || (over && !post) ? "" : tile(`${tx("本週要做的", "To do this week")} · ${md(addDays(sat, -6))} – ${md(sat)}`, more(post ? `weekly.html#${post.week}` : "weekly.html", gs.length ? `${nDone} / ${gs.length} ${tx("完成", "done")}` : tx("週報", "Weekly")),
-      gs.length ? nextHTML(post) : empty(post ? tx("這週沒有要交的事。", "Nothing to hand in this week.") : tx("這週的週報還沒發。", "This week’s post is not up yet.")) + (!post ? `<p class="note"><a href="weekly.html#${last.week}">${tx(`上一篇：${md(last.week)} 那一週`, `Last post: week of ${md(last.week)}`)} →</a></p>` : ""), "o1");
-    const dark = firstOf(plan.dark), lead = plan.lead.map(f => safeCall(f) || "").join("");
-    const ag = over ? [] : agenda(plan.lead.includes(hwTile) && hwLiveList().length > 0);
-    const agT = ag.length ? tile(tx("接下來", "Coming up"), more("calendar.html", tx("行事曆", "Calendar")), `<ul class="list ag">${ag.map(agRow).join("")}</ul>`, "o4") : "";
-    const newsT = news.length ? tile(tx("公告", "News"), more("weekly.html#all", tx("全部", "All")), `<ul class="list list--date">${news.map(a => `<li><time datetime="${a.d}">${esc(md(a.d))}</time><a href="${a.to ? esc(a.to) : `weekly.html#${a.week}`}">${esc(L(a.t))}</a></li>`).join("")}</ul>`, "o5") : "";
-    // Two columns. On a phone they become one list: to do, the number to watch, what leads, coming up, news.
-    // Drawn as two columns; balance() then moves each tile to the shorter one. On a phone it is one list in this order.
-    const a = goals + lead, b = dark + agT + newsT, st = staffTile();
-    if (!a && !b && !st) return "";
-    return sec(`${st}${a && b ? `<div class="cols cols--t"><div>${a}</div><div>${b}</div></div>` : `<div class="cols cols--1"><div>${a || b}</div></div>`}`, "sec--first");
+      gs.length ? nextHTML(post) : empty(post ? tx("這週沒有要交的事。", "Nothing to hand in this week.") : tx("這週的週報還沒發。", "This week’s post is not up yet.")) + (!post ? `<p class="note"><a href="weekly.html#${last.week}">${tx(`上一篇：${md(last.week)} 那一週`, `Last post: week of ${md(last.week)}`)} →</a></p>` : ""), "hm__goals");
+    // Homework is a dated thing, so it sits in the timeline with everything else instead of in a tile of its own.
+    const ag = over ? [] : agenda(false).slice(0, 5);
+    const agT = ag.length ? tile(tx("接下來", "Coming up"), more("calendar.html", tx("行事曆", "Calendar")), `<ol class="tl">${ag.map(tlRow).join("")}</ol>`, "hm__next") : "";
+    const lead = plan.lead.filter(f => f !== hwTile).map(f => safeCall(f) || "").join("");
+    const newsT = news.length ? tile(tx("公告", "News"), more("weekly.html#all", tx("全部", "All")), `<ul class="list list--date">${news.map(a => `<li><time datetime="${a.d}">${esc(md(a.d))}</time><a href="${a.to ? esc(a.to) : `weekly.html#${a.week}`}">${esc(L(a.t))}</a></li>`).join("")}</ul>`) : "";
+    const st = staffTile(), top = goals + agT, low = lead + newsT;
+    if (!top && !low && !st) return "";
+    return sec(`${st}${top ? `<div class="hm__row${goals && agT ? " hm__row--2" : ""}">${top}</div>` : ""}${low ? `<div class="hm__row hm__row--auto">${low}</div>` : ""}`, "sec--first");
   }, () => {
     const sg = stage(), plan = PLAN[sg] || PLAN.work;
     const b = plan.cards.map(k => safeCall(CARD[k]) || "").filter(Boolean).slice(0, sg === "over" ? 6 : 3);
     return b.length ? sec(`<div class="sts sts--${Math.min(3, Math.max(2, b.length))}">${b.join("")}</div>`, "sec--tight") : "";
   }, () => {
     const quick = LNK.filter(l => isPinned(l) && l.url);
-    return quick.length ? sec(`<div class="h2row"><h2 class="h2">${tx("常用連結", "Quick links")}</h2>${more("links.html", tx("全部連結", "All links"))}</div><ul class="lks lks--3">${quick.map(l => linkRow(l)).join("")}</ul>`) : "";
+    return quick.length ? sec(`<div class="h2row"><h2 class="h2">${tx("常用連結", "Quick links")}</h2>${more("links.html", tx("全部連結", "All links"))}</div><ul class="qk">${quick.map(quickRow).join("")}</ul>`) : "";
   }];
 
   // ----- Calendar: a list by week, a month grid and a week of time slots, all from EV -----
@@ -744,7 +807,7 @@
     return `<figure class="hfig">
       <div class="hfig__s">${f.svg}</div>
       <p class="hfig__swipe">${tx("← 左右滑動看完整張圖", "Swipe sideways for the whole figure")}</p>
-      <figcaption class="hfig__cap"><b>${tx("圖", "Fig.")} ${HFIGN} |</b> ${esc(f.title)}${/[.。！？!?]$/.test(f.title) ? "" : tx("。", ".")}${f.caption ? `${tx("", " ")}${esc(f.caption)}` : ""}</figcaption>
+      <figcaption class="hfig__cap"><b>${tx("圖", "Fig.")} ${HFIGN} |</b> ${esc(f.title)}${f.caption ? `<details class="figmore"><summary>${tx("圖說", "Legend")}</summary><p>${esc(f.caption)}</p></details>` : ""}</figcaption>
     </figure>`;
   }
   const hglyph = (kind, c) => { const F = FIGLIB(); return F && F.glyph ? F.glyph(kind, c) : ""; };
@@ -783,8 +846,13 @@
     const q = S.q.trim(), ok = l => (!q || hit(q, l.t, l.d, driveNote(L(l.t)), l.id, l.kind)) && (S.lg === "all" || (S.lg === "pins" ? isPinned(l) : l.g === S.lg));
     const known = LGROUPS.map(g => g.id), rest = LNK.some(l => !known.includes(l.g)) ? [{ id: "", name: { zh: "其他", en: "Other" } }] : [];
     const gs = S.lg === "pins" ? [{ id: "pins", name: { zh: "我的常用", en: "My quick links" } }] : [...LGROUPS, ...rest];
+    // Ninety links at once is six screens. With everything showing, the first group is open and the others wait
+    // under their name and a count; a search or a single group opens whatever matches.
+    let first = true;
     return gs.map(g => { const ls = LNK.filter(l => ok(l) && (g.id === "pins" || l.g === g.id || (!g.id && !known.includes(l.g))));
-      return ls.length ? `<section class="lg" id="g-${esc(g.id)}"><div class="lg__h"><h2>${esc(L(g.name))}</h2>${g.note ? `<p>${esc(L(g.note))}</p>` : ""}</div><ul class="lks">${ls.map(l => linkRow(l, 1)).join("")}</ul></section>` : ""; }).join("")
+      if (!ls.length) return "";
+      const open = !!q || S.lg !== "all" || first; first = false;
+      return `<details class="lg" id="g-${esc(g.id)}"${open ? " open" : ""}><summary class="lg__h"><h2>${esc(L(g.name))}</h2><span class="tn">${ls.length}</span></summary><ul class="lks">${ls.map(l => linkRow(l, 1)).join("")}</ul></details>`; }).join("")
       || empty(tx("找不到。", "Nothing found."));
   };
   P.links = [() => { const soon = LNK.filter(l => !l.url && !l.gone).length; return head([tx(`${LNK.length} 個連結`, `${LNK.length} links`), soon ? tx(`${soon} 個尚未開放`, `${soon} not open yet`) : ""], tx("連結", "Links"), ""); },
@@ -940,10 +1008,9 @@
     carry($("#nav")); carry($("#main")); carry($("#foot"));
     const cur = $(".nav__links [aria-current]"); if (cur) cur.parentElement.scrollLeft = cur.offsetLeft - (cur.parentElement.clientWidth - cur.offsetWidth) / 2;
     const links = $(".nav__links"); if (links) links.addEventListener("scroll", navEdges, { passive: true });
-    navEdges(); fitBands();
+    navEdges(); fitBands(); fitMap();
     if (S.ev && $("#sheet.is-open")) sheetOpen(S.ev, 1);
-    if (PAGE === "home") balance();
-    $$(".rb").forEach(el => { const t = $(".rb__today", el); if (t) el.scrollLeft = t.offsetLeft - el.clientWidth / 2; });
+    $$(".rb, .sm").forEach(el => { const t = $(".rb__today, .sm__today", el); if (t) el.scrollLeft = t.offsetLeft - el.clientWidth / 2; });
   }
   // Today's two columns. 本週要做的 opens the left one and the number to watch the right one; the other tiles are split
   // so the two columns end as level as they can, each column keeping the reading order. It runs before the first paint, so nothing moves
@@ -964,7 +1031,7 @@
     tiles.forEach(t => { const i = free.indexOf(t); if (!fixed(t)) (i >= 0 && best >> i & 1 ? b : a).appendChild(t); });
   }
   let balT = 0, edgeT = 0;
-  addEventListener("resize", () => { clearTimeout(edgeT); edgeT = setTimeout(() => { navEdges(); fitBands(); }, 120); });
+  addEventListener("resize", () => { clearTimeout(edgeT); edgeT = setTimeout(() => { navEdges(); fitBands(); fitMap(); }, 120); });
   if (PAGE === "home") addEventListener("resize", () => { clearTimeout(balT); balT = setTimeout(balance, 120); });
   function gotoHash() {
     let h = ""; try { h = decodeURIComponent(location.hash.slice(1)); } catch (e) {}

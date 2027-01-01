@@ -123,11 +123,12 @@
     return `<figure class="pp-fig">
       <div class="pp-fig__s">${f.svg}</div>
       <p class="pp-fig__swipe">${tx("← 左右滑動看完整張圖", "Swipe sideways for the whole figure")}</p>
-      <figcaption class="pp-fig__cap"><b>${tx("圖", "Fig.")} ${PFIGN} |</b> ${esc(f.title)}${/[.。！？!?]$/.test(f.title) ? "" : tx("。", ".")}${f.caption ? `${tx("", " ")}${esc(f.caption)}` : ""}</figcaption>
+      <figcaption class="pp-fig__cap"><b>${tx("圖", "Fig.")} ${PFIGN} |</b> ${esc(f.title)}${f.caption ? `<details class="figmore"><summary>${tx("圖說", "Legend")}</summary><p>${esc(f.caption)}</p></details>` : ""}</figcaption>
     </figure>`;
   }
   const pfig = name => pfigData(name, undefined);
 
+  let exOpen = false;   // the example stays open across a language switch once someone has opened it
   function page(d, NOW) {
     const dDue = d.due ? diff(NOW, d.due.date) : null, dAnn = d.announce ? diff(NOW, d.announce.date) : null;
     const eyebrow = dDue == null ? tx("定題前要交", "To hand in before the topic is fixed")
@@ -152,8 +153,6 @@
       ${d.sections.length ? `<section class="pp-sec" id="written">${h2(tx("寫出來的說明", "The written case"), tx(`${d.sections.length} 個部分，照這個順序`, `${plural(d.sections.length, "part", "parts")}, in this order`))}
         <ol class="pp-parts">${d.sections.map((s, i) => `<li id="${esc(s.id)}"><i class="tn">${i + 1}</i><div><h3>${esc(L(s.t))}</h3>${has(s.d) ? `<p>${esc(L(s.d))}</p>` : ""}</div></li>`).join("")}</ol></section>` : ""}
       ${d.rows.length ? `<section class="pp-sec" id="rubric">${h2(tx("Rubric 表格", "The rubric"), tx(`${d.rows.length} 列`, plural(d.rows.length, "row", "rows")))}
-        <p class="pp-sub">${tx("英文是表格上的原字。每一列下面那行，是這一格在問什麼。", "The English label is the one printed on the sheet. The line under it says what the row is asking for.")}</p>
-        ${pfigData("rubric13", { rows: d.rows.map((x, i) => ({ row: num(i), short: lang === "zh" && x.zh ? x.zh : x.t })) })}
         <ol class="pp-rows">${d.rows.map((x, i) => `<li id="${esc(x.id)}"><code>${num(i)}</code><div><h3>${esc(x.t)}${x.zh && lang === "zh" ? `<span lang="zh-Hant">${esc(x.zh)}</span>` : ""}</h3>${has(x.ask) ? `<p>${esc(L(x.ask))}</p>` : ""}
           ${d.example.cells[x.id] ? `<a class="pp-to" href="#ex-${esc(x.id)}">${tx("看範例這一格", "See this row in the example")} ↓</a>` : ""}</div></li>`).join("")}</ol></section>` : ""}
       ${d.directions.length ? `<section class="pp-sec" id="directions">${h2(tx("題目方向", "Topic directions"), tx(`${d.directions.length} 個`, `${d.directions.length}`))}
@@ -161,17 +160,18 @@
         <ul class="pp-dirs">${d.directions.map(x => `<li id="${esc(x.id)}"${x.figure ? ' class="has-fig"' : ""}><code>${esc(x.id)}</code><h3>${esc(L(x.t))}</h3>${has(x.note) ? `<p>${esc(L(x.note))}</p>` : ""}
           ${pfig(x.figure)}
           ${x.ref ? `<a class="pp-ref" href="${esc(x.ref)}"${EXT}>${tx("參考文獻", "Reference")} · ${esc(host(x.ref))} ↗</a>` : ""}</li>`).join("")}</ul></section>` : ""}
-      ${nCells ? `<section class="pp-sec" id="example">${h2(tx("一份填好的範例", "One filled-in example"), tx(`${nCells} 格`, plural(nCells, "cell", "cells")))}
+      ${nCells ? `<section class="pp-sec pp-sec--fold" id="example"><details class="pp-fold"${exOpen ? " open" : ""}><summary>${h2(tx("一份填好的範例", "One filled-in example"), tx(`${nCells} 格`, plural(nCells, "cell", "cells")))}</summary>
         ${has(d.example.note) ? `<p class="pp-note"><b>${tx("只是範例", "Example only")}</b>${esc(L(d.example.note))}</p>` : ""}
         ${d.example.link ? `<p class="pp-link"><a class="more" href="${esc(d.example.link)}"${EXT}>${esc(L(d.example.linkText) || host(d.example.link))} ↗</a></p>` : ""}
         <ol class="pp-cells">${d.rows.map((x, i) => (d.example.cells[x.id] ? `<li id="ex-${esc(x.id)}"><a class="pp-q" href="#${esc(x.id)}" title="${tx("回到 rubric 的這一列", "Back to this row of the rubric")}"><code>${num(i)}</code><span><b>${esc(x.t)}</b>${x.zh && lang === "zh" ? `<em lang="zh-Hant">${esc(x.zh)}</em>` : ""}${has(x.ask) ? `<small>${esc(L(x.ask))}</small>` : ""}</span></a>
-          <div class="pp-v"><span class="pp-tag">${tx("範例", "Example")}</span>${lines(L(d.example.cells[x.id]))}</div></li>` : "")).join("")}</ol></section>` : ""}
+          <div class="pp-v"><span class="pp-tag">${tx("範例", "Example")}</span>${lines(L(d.example.cells[x.id]))}</div></li>` : "")).join("")}</ol></details></section>` : ""}
     </div>`;
   }
 
   // ---------- render ----------
   let hit = "";
   const jump = () => { let id = ""; try { id = decodeURIComponent(location.hash.slice(1)); } catch (e) {} const t = id && document.getElementById(id); if (!t || !root.contains(t)) return;
+    const f = t.closest("details.pp-fold") || t.querySelector("details.pp-fold"); if (f && !f.open) { f.open = true; exOpen = true; }
     root.querySelectorAll(".is-hit").forEach(x => x.classList.remove("is-hit")); if (t.tagName === "LI") { t.classList.add("is-hit"); hit = id; } t.scrollIntoView({ block: t.tagName === "LI" ? "center" : "start" }); };
   const mark = () => { const t = hit && document.getElementById(hit); if (t && root.contains(t)) t.classList.add("is-hit"); };
   // Instructors only (index.html?staff stores gems27.staff on this device): what the page left out of the data file, and why.

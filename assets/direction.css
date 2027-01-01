@@ -236,3 +236,26 @@ html:lang(zh-Hant) #page .d-points h3 { font-size: 19px; line-height: 1.5; }
   #page .d-fig__swipe { display: block; font-size: 12.5px; color: var(--ink3); margin: 8px 0 0; }
   #page .d-fig__cap { font-size: 13px; margin-top: 10px; padding-top: 12px; }
 }
+
+/* ---------- folded sections: the text is all still here, under its title ---------- */
+#page .sec--fold { padding: 0; }
+#page .sec--fold + .sec:not(.sec--fold) { padding-top: 56px; }
+#page .sec:not(.sec--fold) + .sec--fold { padding-top: 44px; }
+.d-fold { border-top: 1px solid var(--line); }
+.sec--fold:has(+ .sec:not(.sec--fold)) .d-fold, .sec--fold:last-of-type .d-fold { border-bottom: 1px solid var(--line); }
+.d-fold > summary { list-style: none; cursor: pointer; display: flex; align-items: baseline; gap: 6px 20px; padding: 20px 34px 20px 0; position: relative; }
+.d-fold > summary::-webkit-details-marker { display: none; }
+.d-fold > summary .h2 { font-size: 20px; font-weight: 600; letter-spacing: -.015em; }
+.d-fold > summary .d-note { margin-left: auto; text-align: right; }
+.d-fold > summary::after { content: ""; position: absolute; right: 6px; top: 50%; width: 9px; height: 9px; margin-top: -7px; border-right: 1.6px solid var(--ink3); border-bottom: 1.6px solid var(--ink3); transform: rotate(45deg); transition: transform .2s; }
+.d-fold[open] > summary::after { transform: rotate(-135deg); margin-top: -2px; }
+.d-fold > summary:hover .h2 { color: var(--blue); }
+.d-fold__b { padding: 8px 0 44px; }
+.d-fold__b > :first-child { margin-top: 0; }
+.d-rest { margin-top: 22px; }
+.d-rest > summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 500; color: var(--blue); padding: 9px 16px; border-radius: 999px; background: var(--tile); }
+.d-rest > summary::-webkit-details-marker { display: none; }
+.d-rest > summary::after { content: "+"; font-size: 17px; line-height: 1; }
+.d-rest[open] > summary::after { content: "−"; }
+.d-rest > summary:hover { background: var(--tile2); }
+.d-rest[open] > summary { margin-bottom: 26px; }

@@ -129,7 +129,9 @@
     repo: '<path d="m8 8-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/>',
     tool: '<path d="M14.5 6.5a4 4 0 0 0-5 5L4 17l3 3 5.5-5.5a4 4 0 0 0 5-5l-2.5 2.5-2.5-.5-.5-2.5z"/>',
     igem: '<path d="M12 3 20 7.5v9L12 21l-8-4.5v-9z"/><circle cx="12" cy="12" r="2.5"/>',
-    lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'
+    lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+    pen: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>', play: '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/>',
+    card: '<rect x="3" y="5" width="18" height="13" rx="2"/><path d="M7 10h6M7 14h10"/>'
   };
   const ic = k => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${IC[k] || IC.site}</svg>`;
   const MARK = `<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#00061C"/><path d="M16 16 8.5 10M16 16l8-5M16 16v9" stroke="#fff" stroke-opacity=".45" stroke-width="1.5"/><circle cx="8.5" cy="10" r="3" fill="#2887FF"/><circle cx="24" cy="11" r="3" fill="#00D492"/><circle cx="16" cy="25" r="3" fill="#7C5CFF"/><circle cx="16" cy="16" r="3.5" fill="#fff"/></svg>`;
@@ -571,6 +573,35 @@
     ${e.href ? `<a href="${esc(e.href)}">${esc(e.t)}</a>` : `<b>${esc(e.t)}</b>`}<em>${esc(rel(e.d))}</em></li>`;
   const quickRow = l => `<li><a href="${esc(l.url)}"${EXT}>${ic(l.kind)}<b>${esc(L(l.t))}</b>${l.access === "team" ? `<span class="qk__lock" title="${tx("用已加入團隊 Drive 的 Google 帳號開", "Opens with the Google account added to the team Drive")}">${ic("lock")}</span>` : ""}</a></li>`;
 
+
+  // ---- this week's three doors ----
+  // What a member opens every week, as the exact file for this week (data/weeklinks.js), right under the hero:
+  // the Weekly Attribution document the team fills in together 14:45-15:00, the recording of the last class,
+  // and the Research Attribution decks. A week with no file listed falls back to the folder, never to nothing.
+  const weekDoors = () => {
+    const W = obj(() => WEEKLINKS, null); if (!W) return "";
+    const id = v => (typeof v === "string" && /^[\w-]{20,}$/.test(v) ? v : ""), map = m => (m && typeof m === "object" ? m : {});
+    const DOC = "https://docs.google.com/document/d/", DIR = "https://drive.google.com/drive/folders/";
+    const sat = addDays(weekOf(TODAY), 6), aId = id(map(W.attribution)[sat]), aDir = id(W.attributionFolder);
+    const aHref = aId ? `${DOC}${aId}/edit` : aDir ? DIR + aDir : "";
+    const days = Object.keys(map(W.recordings)).filter(d => isDate(d) && d <= TODAY && id(W.recordings[d])).sort(), last = days[days.length - 1], rDir = id(W.recordingsFolder);
+    const rHref = last ? DIR + W.recordings[last] : rDir ? DIR + rDir : "";
+    const F = ext("HubFindings"), decks = ((F && safeCall(() => F.decks())) || []).filter(k => k && /^https:\/\//.test(k.url || "")), sDir = id(W.researchFolder);
+    const isSat = dow(TODAY) === 6;
+    const a = aHref ? `<a class="wd wd--lead" href="${esc(aHref)}"${EXT}><span class="wd__i">${ic("pen")}</span>
+        <span class="wd__k">${isSat ? tx("今天 14:45–15:00，一起寫", "Today 14:45–15:00, written together") : tx("週六 14:45–15:00，一起寫", "Saturday 14:45–15:00, written together")}</span>
+        <b>${tx("每週貢獻紀錄", "Weekly Attribution")}</b>
+        <span class="wd__d tn">${aId ? tx(`${md(addDays(sat, -6))} – ${md(sat)} 這一週的文件`, `This week’s document · ${md(addDays(sat, -6))} – ${md(sat)}`) : tx("文件夾", "Folder")}</span>
+        <em>${tx("打開", "Open")} ↗</em></a>` : "";
+    const r = rHref ? `<a class="wd" href="${esc(rHref)}"${EXT}><span class="wd__i">${ic("play")}</span>
+        <span class="wd__k">${tx("上一堂課", "Last class")}</span><b>${tx("課堂錄影", "Class recording")}</b>
+        <span class="wd__d tn">${last ? esc(mdw(last)) : tx("文件夾", "Folder")}</span><em>${tx("打開", "Open")} ↗</em></a>` : "";
+    const sl = decks.length || sDir ? `<div class="wd wd--set"><span class="wd__i">${ic("card")}</span>
+        <span class="wd__k">${tx("讀到有用的就加一張", "Add a card when you learn something")}</span><b>${tx("研究貢獻", "Research Attribution")}</b>
+        <span class="wd__decks">${decks.map(k => `<a href="${esc(k.url)}"${EXT} style="--c:${esc(k.c)}"><i></i>${esc(L(k.t))} ↗</a>`).join("")}${!decks.length && sDir ? `<a href="${DIR + sDir}"${EXT}>${tx("文件夾", "Folder")} ↗</a>` : ""}</span></div>` : "";
+    return a || r || sl ? sec(`<div class="wds" aria-label="${tx("這一週", "This week")}">${a}${r}${sl}</div>`, "sec--doors") : "";
+  };
+
   P.home = [() => {
     const mon = weekOf(TODAY), sg = stage(), WK = ext("HubWeekly"), cur = WK && !WK.stale(TODAY) ? WK.current(TODAY) : null, w = cur && cur.theme ? cur : null, toKick = HAS ? diff(TODAY, KICK) : 0;
     const lastN = NODES[NODES.length - 1], fc = sg === "over" ? null : safeCall(focus);
@@ -584,7 +615,7 @@
       <div class="hm__top"><div class="hm__say"><p class="hm__eye">${eyebrow}</p><h1 class="hm__h1">${h1}</h1>${lede ? `<p class="hm__lede">${lede}</p>` : ""}${mineRow()}</div>
         ${fc ? `<a class="hm__n" href="${esc(fc.href)}"><p>${fc.days === 0 ? `<b>${tx("今天", "Today")}</b>` : `<b class="tn">${fc.days}</b><span>${tx("天後", plural(fc.days, "day", "days"))}</span>`}</p><h2>${esc(fc.t)}</h2><small>${esc(fc.when)}</small><em>${esc(fc.cta)} →</em></a>` : ""}</div>
       ${seasonMap(fc)}</div></div></section>`;
-  }, () => {
+  }, () => safeCall(weekDoors) || "", () => {
     const sg = stage(), plan = PLAN[sg] || PLAN.work, over = sg === "over";
     const WK = ext("HubWeekly"), sat = WK ? WK.week(TODAY) : addDays(weekOf(TODAY), 6), stale = WK && WK.stale(TODAY), post = WK && !stale ? WK.current(TODAY) : null, last = WK && WK.latest();
     const gs = post ? post.next : [], nDone = gs.filter(g => g.done).length;

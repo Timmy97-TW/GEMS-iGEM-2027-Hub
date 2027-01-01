@@ -74,8 +74,8 @@ html.bd-lock, html.bd-lock body { overflow: hidden; }
 
 /* overview */
 #board .lnk { font-size: 13px; font-weight: 600; color: var(--blue); }
-#board .aud { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 28px; padding-bottom: 16px; }
-#board .aud > li { border-top: 1px solid var(--line); padding: 14px 0 4px; display: grid; gap: 6px; align-content: start; min-width: 0; }
+#board .aud { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+#board .aud > div { border: 1px solid var(--line); border-radius: 20px; padding: 16px 18px; display: grid; gap: 6px; align-content: start; min-width: 0; }
 #board .aud h4 { font-size: 15px; font-weight: 700; }
 #board .aud p { font-size: 13.5px; color: var(--ink2); line-height: 1.5; }
 #board .aud__go { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
@@ -446,37 +446,3 @@ html.bd-lock, html.bd-lock body { overflow: hidden; }
 #board .bd-ph img { width: 100%; height: 100%; object-fit: cover; display: block; }
 #board .bd-ph0 { width: 100%; height: 100%; display: grid; place-content: center; justify-items: center; gap: 4px; font-size: 11px; color: var(--ink3); text-align: center; padding: 4px; }
 #board .bd-ph:hover .bd-ph0 { color: var(--ink); }
-
-/* ---------- no weeks yet: the board is not drawn at all ---------- */
-#board[hidden] { display: none; }
-
-/* ---------- overview: the heat strip (entries per group per Saturday) leads; the explanations fold ---------- */
-#board .hs { display: grid; gap: 20px; margin-bottom: 18px; }
-#board .hs__n { display: flex; flex-wrap: wrap; gap: 10px 36px; }
-#board .hs__n strong { display: block; font-size: 34px; font-weight: 700; letter-spacing: -.03em; line-height: 1.05; font-variant-numeric: tabular-nums; }
-#board .hs__n strong em { font-style: normal; font-size: 17px; font-weight: 500; color: var(--ink3); letter-spacing: 0; }
-#board .hs__n small { font-size: 13px; color: var(--ink3); }
-#board .hs__s { overflow-x: auto; scrollbar-width: none; }
-#board .hs__g { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 16px; align-items: center; min-width: calc(110px + var(--n) * 22px); }
-#board .hs__g > b { display: flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 600; white-space: nowrap; }
-#board .hs__g > b i { width: 9px; height: 9px; border-radius: 50%; background: var(--gc); }
-#board .hs__t { color: var(--ink3); font-weight: 500 !important; }
-#board .hs__m, #board .hs__r { display: grid; grid-template-columns: repeat(var(--n), minmax(16px, 1fr)); gap: 4px; }
-#board .hs__m span { font-size: 12px; color: var(--ink3); white-space: nowrap; overflow: visible; }
-#board .hs__c { height: 30px; border-radius: 8px; background: color-mix(in srgb, var(--o) calc(var(--a) * 100%), #fff); transition: transform .15s; }
-#board .hs__c:hover, #board .hs__c:focus-visible { transform: scale(1.08); }
-#board .hs__r--t span { font-size: 12px; color: var(--ink3); text-align: center; font-variant-numeric: tabular-nums; }
-#board .hs__k { display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--ink3); }
-#board .hs__k i { width: 14px; height: 14px; border-radius: 5px; background: color-mix(in srgb, var(--o) calc(var(--a) * 100%), #fff); }
-#board .hs__k span:first-child { margin-right: 3px; } #board .hs__k span:last-child { margin-left: 3px; }
-#board .fold { border-top: 1px solid var(--line); margin-top: 0; }
-#board .duo + .fold { margin-top: 36px; }
-#board .fold > summary { cursor: pointer; padding: 14px 28px 14px 0; font-size: 15.5px; font-weight: 600; list-style: none; position: relative; }
-#board .fold > summary::-webkit-details-marker { display: none; }
-#board .fold > summary::after { content: "+"; position: absolute; right: 4px; top: 11px; font-size: 20px; font-weight: 400; color: var(--ink3); }
-#board .fold[open] > summary::after { content: "\2212"; }
-#board .fold .key { margin-top: 4px; }
-#board .fold + .faq { margin-top: 0; max-width: none; }
-#board .fold + .faq h4 { display: none; }
-#board .fold + .faq details:first-of-type { border-top: 1px solid var(--line); }
-@media (max-width: 720px) { #board .hs__n { gap: 10px 24px; } #board .hs__n strong { font-size: 28px; } #board .hs__c { height: 26px; } }

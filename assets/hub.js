@@ -849,42 +849,34 @@
 
   const creditsLede = () => {
     const F = ext("HubFindings"), fs = F ? safeCall(() => F.summary(TODAY)) : null;
-    const wl = LINK["attr-weekly"];
-    // Three routes, one row each: the row is the link. The long how-to for each waits in the fold below.
+    const weeks = BD && Array.isArray(BD.weeks) ? BD.weeks.length : 0;
+    const WL = obj(() => WEEKLINKS, null), wid = WL && WL.attribution && WL.attribution[addDays(weekOf(TODAY), 6)];
+    const wk = typeof wid === "string" && /^[\w-]{20,}$/.test(wid) ? `https://docs.google.com/document/d/${wid}/edit` : "";
     const where = [
-      { c: "var(--blue)", t: tx("每週貢獻紀錄", "Weekly Attribution"), s: tx("週六 14:45 · 大教室 · 自己的分頁", "Sat 14:45 · big room · your own tab"),
-        d: tx("每週六 14:45 在大教室，自己填：這週做了什麼、和誰一起、work 的連結。一週一份文件，每個人一個分頁。", "At 14:45 each Saturday in the big room, you fill in your own: what you did this week, who with, a link to the work. One document a week, one tab each."),
-        href: wl ? wl.url || "links.html#attr-weekly" : "", out: !!(wl && wl.url), go: tx("打開這一週", "Open this week") },
-      { c: "var(--violet, #7C5CFF)", t: tx("研究貢獻", "Research Attribution"), s: tx("讀到有用的，就做一張卡", "One card per useful thing you read"),
-        d: tx("讀到有用的東西，就做一張卡：你弄懂了什麼、團隊因此可以做什麼。卡會出現在研究發現那一頁。", "When you read something useful, make a card: what you figured out and what the team can do about it. The cards show up on the Research page."),
-        href: "research.html", go: tx("研究發現", "Findings"),
-        n: fs && !fs.empty ? tx(`${fs.total} 個發現 · ${fs.people} 人`, `${fs.total} findings · ${fs.people} people`) : "" },
-      { c: "var(--green, #00A86B)", t: tx("任務", "Tasks"), s: tx("第一批 1/30 公布", "First tasks out 30 Jan"),
-        d: tx("第一階段的任務 1/30 公布。認領了什麼、做完了什麼，都會留在紀錄裡。", "The first tasks are published on 30 Jan. What you claim and what you finish stays on the record."),
-        href: "roadmap.html", go: "Roadmap" }
+      { t: tx("每週貢獻紀錄", "Weekly Attribution"), d: tx("每週六 14:45 在大教室，自己填：這週做了什麼、和誰一起、work 的連結。一週一份文件，每個人一個分頁。", "At 14:45 each Saturday in the big room, you fill in your own: what you did this week, who with, a link to the work. One document a week, one tab each."),
+        go: `${wk ? `<a href="${esc(wk)}"${EXT}>${tx("打開這一週的文件", "Open this week’s document")} ↗</a> · ` : ""}${linkTo("attr-weekly", tx("所有週次的資料夾", "Folder of every week"))}` },
+      { t: tx("研究貢獻", "Research Attribution"), d: tx("讀到有用的東西，就做一張卡：你弄懂了什麼、團隊因此可以做什麼。卡會出現在研究發現那一頁。", "When you read something useful, make a card: what you figured out and what the team can do about it. The cards show up on the Research page."),
+        go: `${linkTo("attr-research", tx("三份簡報的資料夾", "Folder of the three decks"))} · <a href="research.html">${tx("研究發現", "Findings")} →</a>`,
+        n: fs && !fs.empty ? tx(`目前 ${fs.total} 個發現、${fs.people} 個人`, `${fs.total} findings by ${fs.people} people so far`) : tx("還沒有人貼第一張", "Nobody has posted the first one yet") },
+      { t: tx("任務", "Tasks"), d: tx("第一階段的任務 1/30 公布。認領了什麼、做完了什麼，都會留在紀錄裡。", "The first tasks are published on 30 Jan. What you claim and what you finish stays on the record."),
+        go: `<a href="roadmap.html">Roadmap →</a>` }
     ];
-    const row = w => { const body = `<i style="background:${w.c}"></i><b>${esc(w.t)}</b><span>${esc(w.s)}</span>${w.n ? `<strong>${esc(w.n)}</strong>` : ""}${w.href ? `<em>${esc(w.go)} ${w.out ? "↗" : "→"}</em>` : ""}`;
-      return `<li>${w.href ? `<a href="${esc(w.href)}"${w.out ? EXT : ""}>${body}</a>` : `<div>${body}</div>`}</li>`; };
     return sec(`<div class="ph ph--tight"><p class="eyebrow">${tx("貢獻", "Growth")}</p>
       <h1 class="h1">${tx("你做的事，怎麼被記下來", "How what you do gets recorded")}</h1>
-      <p class="lede">${tx("每週記一次，只記做了什麼：不放成績、不放評語，也不放誰沒交。", "Recorded weekly, and only what was done: no grades, no reviews, no list of who has not handed in.")}</p></div>
+      <p class="lede">${tx("iGEM 要每一隊在 wiki 凍結前交一份 Attributions：誰做了什麼、哪裡有人幫忙。十月才回想，只會剩下模糊的功勞，對做最多的人最不公平。所以我們每週記。",
+        "Before the wiki freezes, iGEM asks every team for an Attributions page: who did what, and where they had help. Reconstructing it in October leaves everyone with the same vague credit, which is least fair to whoever did the most. So we record it weekly.")}</p></div>
       ${hfig("findings")}
-      <ul class="gro">${where.map(row).join("")}</ul>
-      <details class="lg gro__why" id="why"><summary class="lg__h"><h2>${tx("為什麼每週記，三條路怎麼走", "Why weekly, and how each route works")}</h2></summary>
-        <p>${tx("iGEM 要每一隊在 wiki 凍結前交一份 Attributions：誰做了什麼、哪裡有人幫忙。十月才回想，只會剩下模糊的功勞，對做最多的人最不公平。所以我們每週記。",
-          "Before the wiki freezes, iGEM asks every team for an Attributions page: who did what, and where they had help. Reconstructing it in October leaves everyone with the same vague credit, which is least fair to whoever did the most. So we record it weekly.")}</p>
-        <dl>${where.map(w => `<dt>${esc(w.t)}</dt><dd>${esc(w.d)}</dd>`).join("")}</dl>
-        <p>${tx("wiki 凍結前，這些紀錄會整理成正式的 Attributions 頁，送出前每個人先確認自己那一行。誰負責哪一塊，看", "Before the wiki freezes, this record becomes the official Attributions page, and each member checks their own line before it ships. For who owns which area, see")} <a href="team.html">${tx("團隊", "Team")}</a>${tx("。", ".")}</p>
-      </details>`, "sec--first");
+      <ul class="cred">${where.map(w => `<li><h3>${esc(w.t)}</h3><p>${esc(w.d)}</p>${w.n ? `<p class="cred__n">${esc(w.n)}</p>` : ""}${w.go ? `<p class="cred__go">${w.go}</p>` : ""}</li>`).join("")}</ul>
+      <p class="note">${tx("這一頁不放成績、評語，也不放誰沒交。只有做了什麼。", "This page holds no grades, no reviews and no list of who has not handed in. Only what was done.")}${weeks ? "" : ` ${tx("下面的看板會在第一次週更之後出現。", "The board below fills in after the first weekly update.")}`}</p>`, "sec--first");
   };
-  // Below the board. A kind of outside help is drawn once it has an entry; with none, the section is not drawn.
-  // What the site is built from waits under its title.
   P.credits = [
-    () => { const got = OUT.map(o => ({ o, items: (Array.isArray(o.items) ? o.items : []).filter(x => x && x.who) })).filter(x => x.items.length);
-      return got.length ? sec(`<h2 class="h2" id="outside">${tx("隊外的協助", "Help from outside the team")}</h2>
-      <ul class="out">${got.map(({ o, items }) => `<li><h3>${esc(L(o.t))}</h3><ul>${items.map(x => `<li><b>${esc(L(x.who))}</b> ${esc(L(x.what))}${x.when ? ` <span class="muted">· ${esc(x.when)}</span>` : ""}</li>`).join("")}</ul></li>`).join("")}</ul>
-      <details class="figmore gro__fine"><summary>${tx("寫名字的規則", "The rule on names")}</summary><p>${tx("要寫出一個人的名字，先要有對方同意的紀錄。", "Naming a person here needs their recorded consent first.")}</p></details>`) : ""; },
-    () => CRED.length ? sec(`<details class="lg" id="built"><summary class="lg__h"><h2>${tx("這個網站用了什麼", "What this site is built from")}</h2><span class="tn">${CRED.length}</span></summary><ul class="out">${CRED.map(c => `<li><h3>${esc(L(c.t))}</h3><p>${esc(L(c.d))}</p>${c.url ? `<p>${more(c.url, c.url.replace(/^https:\/\//, "").replace(/\/$/, ""), 1)}</p>` : ""}</li>`).join("")}</ul></details>`) : ""];
+    () => sec(`<h2 class="h2">${tx("交給 iGEM 的 Attributions", "The Attributions page for iGEM")}</h2>
+      <p class="sub">${tx("iGEM 要每一隊寫清楚：哪些是隊員自己做的，哪些有人幫忙。上面的紀錄會在 wiki 凍結前整理成正式的 Attributions 頁，送出前每個人先確認自己那一行。", "iGEM asks every team to say what its members did and where they had help. Before the wiki freezes, the record above becomes the official Attributions page, and each member checks their own line before it ships.")}</p>
+      <p class="note">${tx("誰負責哪一塊，看", "For who owns which area, see")} <a href="team.html">${tx("團隊", "Team")}</a>${tx("。", ".")}</p>`, "sec--first"),
+    () => OUT.length ? sec(`<h2 class="h2">${tx("隊外的協助", "Help from outside the team")}</h2><p class="sub">${tx("要寫出一個人的名字，先要有對方同意的紀錄。", "Naming a person here needs their recorded consent first.")}</p>
+      <ul class="out">${OUT.map(o => { const items = (Array.isArray(o.items) ? o.items : []).filter(x => x && x.who); return `<li><h3>${esc(L(o.t))}</h3><p>${esc(L(o.d))}</p>${items.length ? `<ul>${items.map(x => `<li><b>${esc(L(x.who))}</b> ${esc(L(x.what))}${x.when ? ` <span class="muted">· ${esc(x.when)}</span>` : ""}</li>`).join("")}</ul>` : ""}</li>`; }).join("")}</ul>
+      ${OUT.some(o => (o.items || []).length) ? "" : `<p class="note">${tx("還沒有紀錄。賽季開始後會一筆一筆加上來。", "Nothing recorded yet. Entries are added one by one once the season starts.")}</p>`}`) : "",
+    () => CRED.length ? sec(`<h2 class="h2">${tx("這個網站用了什麼", "What this site is built from")}</h2><ul class="out">${CRED.map(c => `<li><h3>${esc(L(c.t))}</h3><p>${esc(L(c.d))}</p>${c.url ? `<p>${more(c.url, c.url.replace(/^https:\/\//, "").replace(/\/$/, ""), 1)}</p>` : ""}</li>`).join("")}</ul>`) : ""];
 
   // ----- Links -----
   const linkList = () => {

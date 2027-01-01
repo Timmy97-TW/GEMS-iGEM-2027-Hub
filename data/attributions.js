@@ -15,6 +15,6 @@ const OUTSIDE = [
 // CREDITS: what this site itself is built from.
 //   { t: { zh, en }, d: { zh, en }, url: "https://…" }
 const CREDITS = [
-  { t: { zh: "時程、席位、規則和資料夾", en: "Schedule, seats, rules and folders" }, d: { zh: "每天從 GEMS iGEM 系統網站同步，這裡不重打。", en: "Synced daily from the GEMS iGEM System site; nothing is retyped here." }, url: "https://timmy97-tw.github.io/GEMS-iGEM-SYSTEM/" },
+  { t: { zh: "時程、席位、規則和資料夾", en: "Schedule, seats, rules and folders" }, d: { zh: "每天從 GEMS iGEM 系統網站同步，這裡不重打。", en: "Synced daily from the GEMS iGEM System site; nothing is retyped here." } },
   { t: { zh: "配色", en: "Colour" }, d: { zh: "沿用 2026 ReLEAF 前進巴黎的藍與綠。", en: "The blue and green of the 2026 ReLEAF road-to-Paris site." }, url: "https://timmy97-tw.github.io/releaf-jamboree/" }
 ];

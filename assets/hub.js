@@ -817,7 +817,7 @@
       <ul class="ros">${ros.map(p => `<li>${esc(p.n)}</li>`).join("")}</ul>` : "";
     const seats = gs.map(g => `<section class="grp"><h3><i style="--c:${g.c}"></i>${esc(L(g))}</h3><div class="seats">${rs.filter(r => r.group === g.id).map(seatRow).join("")}</div></section>`).join("");
     return `${ask.length ? `<h2 class="h2" id="ask">${tx("問誰", "Who to ask")}</h2><ul class="ask">${ask.map(a => `<li><h3>${esc(L(a.q))}</h3><p>${esc(L(a.a))}</p></li>`).join("")}</ul>` : ""}${roster}
-      ${!gs.length ? "" : held || q ? `<div class="h2row h2--gap" id="seats"><h2 class="h2">${tx("席位", "Seats")}<span class="tn">${q ? rs.length : `${held} / ${ROLES.length}`}</span></h2>${more(SYS + "people.html", tx("系統網站", "System site"), 1)}</div><div class="grps">${seats}</div>`
+      ${!gs.length ? "" : held || q ? `<div class="h2row h2--gap" id="seats"><h2 class="h2">${tx("席位", "Seats")}<span class="tn">${q ? rs.length : `${held} / ${ROLES.length}`}</span></h2></div><div class="grps">${seats}</div>`
         : `<details class="past past--gap" id="seats"><summary>${tx(`${ROLES.length} 個席位，都還沒有人`, `${ROLES.length} seats, none held yet`)}</summary><div class="grps">${seats}</div></details>`}
       ${!ask.length && !gs.length && !ros.length ? empty(q ? tx("找不到。", "Nothing found.") : tx("尚未開放", "Not open yet")) : ""}`;
   };
@@ -928,13 +928,13 @@
       ${ch.length ? `<div class="chains">${ch.map(c => `<p><b>${esc(L(c.name))}</b>${c.ids.map(x => `<code>${esc(x)}</code>`).join("<span>→</span>")}</p>`).join("")}</div>` : ""}
       <ul class="ids">${ids.map(r => `<li><code>${esc(r[0])}</code><h3>${esc(L(r[1]))}</h3>${r[3] ? `<p>${esc(r[3])}</p>` : ""}</li>`).join("")}</ul>` : ""; }],
     ["names", ["檔名", "File names"], () => { const parts = [["var(--blue)", "20270412", tx("日期", "Date"), tx("年月日八碼", "Eight digits")], ["var(--green)", "R0412", "ID", tx("屬於哪一筆紀錄", "The record it belongs to")], ["var(--violet)", "label", tx("標籤", "Label"), tx("幾個英文字，用連字號", "A few words, hyphenated")], ["var(--amber)", "v2", tx("版本", "Version"), tx("改了就加一，不寫 final", "Add one per change, never “final”")]];
-      return `<div class="h2row"><h2 class="h2">${tx("檔名", "File names")}</h2><span class="more">${linkTo("file-rules", "File Rules")}</span></div>
+      return `<div class="h2row"><h2 class="h2">${tx("檔名", "File names")}</h2></div>
       <div class="tile"><p class="name__ex">${parts.map(([c, ex]) => `<i style="--c:${c}">${ex}</i>`).join("<u>_</u>")}</p><div class="name__k">${parts.map(([c, , k, d]) => `<p><b><i style="--c:${c}"></i>${esc(k)}</b>${esc(d)}</p>`).join("")}</div></div>`; }],
-    ["tabs", ["Hub 分頁", "Hub tabs"], () => { const t = REF_TABS(); return t.length ? `<div class="h2row"><h2 class="h2">${tx("Hub 試算表的分頁", "Hub Sheet tabs")}<span class="tn">${t.length}</span></h2><span class="more">${linkTo("hubsheet", tx("Hub 試算表", "Hub Sheet"))}</span></div>
+    ["tabs", ["Hub 分頁", "Hub tabs"], () => { const t = REF_TABS(); return t.length ? `<div class="h2row"><h2 class="h2">${tx("Hub 試算表的分頁", "Hub Sheet tabs")}<span class="tn">${t.length}</span></h2></div>
       <ul class="ids ids--tab">${t.map(h => `<li><h3>${esc(h.tab)}</h3><p>${esc(L(h.why))}</p></li>`).join("")}</ul>` : ""; }],
     ["gates", ["關卡", "Gates"], () => { const g = REF_GATES(); return g.length ? `<h2 class="h2">${tx("關卡", "Gates")}<span class="tn">${g.length}</span></h2>
       <ol class="rules">${g.map(x => `<li><h3>${esc(L(x.t))}</h3><p>${esc(L(x.rule))}</p></li>`).join("")}</ol>` : ""; }],
-    ["rules", ["規則", "Rules"], () => { const p = REF_RULES(); return p.length ? `<div class="h2row"><h2 class="h2">${tx("規則", "Rules")}<span class="tn">${p.length}</span></h2>${more(SYS + "system.html", tx("系統網站", "System site"), 1)}</div>
+    ["rules", ["規則", "Rules"], () => { const p = REF_RULES(); return p.length ? `<div class="h2row"><h2 class="h2">${tx("規則", "Rules")}<span class="tn">${p.length}</span></h2></div>
       <ol class="rules">${p.map(x => `<li><h3>${esc(L(x.t))}</h3><p>${esc(L(x.d))}</p></li>`).join("")}</ol>` : ""; }]
   ];
   P.guide = [() => {

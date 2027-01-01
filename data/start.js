@@ -24,14 +24,8 @@
 const START = {
   asof: "2026-12-28",
   steps: [
-    { id: "S1", t: { zh: "讀 Drive 裡的「從這裡開始」", en: "Read “Start here” in the Drive" },
-      d: { zh: "一頁：每週的兩件事、第一天做什麼、卡住找誰。目前是草稿。", en: "One page: the two things you do each week, day one and who to ask. A draft for now." },
-      link: "start-here" },
     { id: "S2", t: { zh: "加入團隊 Discord", en: "Join the team Discord" },
       d: { zh: "邀請連結會私下寄給你，不會放在這個公開網站。", en: "The invite is sent to you privately. It is never posted on this public site." } },
-    { id: "S3", t: { zh: "打開團隊 Drive", en: "Open the team Drive" },
-      d: { zh: "標「團隊帳號」的連結，要用已加入團隊 Drive 的 Google 帳號開。", en: "Links marked Team account open only with the Google account that was added to the team Drive." },
-      link: "drive-root" },
     { id: "S4", t: { zh: "讀最新一篇週報", en: "Read the latest weekly post" },
       d: { zh: "每週六課後一篇。", en: "One after each Saturday class." },
       link: "weekly.html" },
@@ -69,7 +63,7 @@ const START = {
     { q: { zh: "大家讀過哪些文獻", en: "What the team has read" }, to: "research.html" },
     { q: { zh: "我做過的事記在哪裡", en: "Where my work is recorded" }, to: "attributions.html" },
     { q: { zh: "作業和怎麼交", en: "Homework and how to hand it in" }, to: "homework.html" },
-    { q: { zh: "表單、Drive 資料夾和範本", en: "Forms, Drive folders and templates" }, to: "links.html" },
+    { q: { zh: "表單和常用連結", en: "Forms and everyday links" }, to: "links.html" },
     { q: { zh: "每個位置負責什麼", en: "What each seat is responsible for" }, to: "team.html" }
   ],
   ask: [
@@ -77,7 +71,7 @@ const START = {
       a: { zh: "先看週報和行事曆。還是不確定，問學生管理員。", en: "Check Weekly and the Calendar first. Still unsure? Ask a student admin." } },
     { q: { zh: "這次活動來不了", en: "I cannot come to a session" },
       a: { zh: "那張表單沒有開。活動開始前直接跟老師說一聲。", en: "That form never opened. Tell an instructor before it starts." } },
-    { q: { zh: "進不去 Drive、表單或 Hub 試算表", en: "I cannot open the Drive, a form or the Hub Sheet" },
+    { q: { zh: "打不開某個 Drive 連結或表單", en: "I cannot open a Drive link or a form" },
       a: { zh: "學生管理員；還是不行就問老師。", en: "A student admin first, then an instructor." } },
     { q: { zh: "研究發現卡不知道怎麼寫", en: "Not sure how to write a finding card" },
       a: { zh: "研究發現那一頁有範例卡和三個步驟；每一份簡報的第 2 張也是一個完整的例子。", en: "The Research page has worked examples and the three steps; slide 2 of every deck is a filled-in one." } },

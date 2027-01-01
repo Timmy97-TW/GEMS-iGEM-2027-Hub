@@ -28,5 +28,5 @@ const HOMEWORK = [
   { id: "HW04", group: "all", due: "2027-01-23", optional: true,
     t: { zh: "想提題目的人：一題一張 Topic Card", en: "Proposing a topic? One Topic Card per topic" },
     body: { zh: "題目由老師發展，學生也可以自己提。每個候選題目至少要有 3 張研究發現卡，其中至少 1 張是法規、倫理或方法。", en: "Instructors develop the topics, and students may propose their own. Each candidate topic needs at least three finding cards, at least one of them on regulation, ethics or method." },
-    submit: { link: "topic-cards", how: { zh: "用 Topic Card 範本，存進", en: "Use the Topic Card template and save it in" } }, review: "staff" }
+    submit: { how: { zh: "照題目提案頁的說明交", en: "Hand it in as the Proposal page describes" } }, review: "staff" }
 ];

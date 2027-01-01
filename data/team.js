@@ -9,7 +9,7 @@ const ASK = [
     a: { zh: "研究發現那一頁有範例卡和三個步驟；每一份簡報的第 2 張也是一個完整的例子。", en: "The Research page has worked examples and the three steps; slide 2 of every deck is a filled-in one." } },
   { q: { zh: "這次活動來不了", en: "I cannot come to a session" },
     a: { zh: "那張表單沒有開。活動開始前直接跟老師說一聲。", en: "That form never opened. Tell an instructor before it starts." } },
-  { q: { zh: "進不去 Drive、表單或 Hub 試算表", en: "I cannot open the Drive, a form or the Hub Sheet" },
+  { q: { zh: "打不開某個 Drive 連結或表單", en: "I cannot open a Drive link or a form" },
     a: { zh: "學生管理員；還是不行就問老師。", en: "A student admin first, then an instructor." } },
   { q: { zh: "iGEM 的截止日或官方表單", en: "An iGEM deadline or official form" },
     a: { zh: "PI。", en: "The PI." } },

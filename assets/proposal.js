@@ -128,6 +128,19 @@
   }
   const pfig = name => pfigData(name, undefined);
 
+  // From everyone's ideas to one topic, as a picture: the funnel narrows at the two dates the page counts down to.
+  // Only the shape and the dates; what each stage asks for is the rest of the page.
+  function funnel(d, NOW) {
+    if (!d.due || !d.announce) return "";
+    const at = NOW < d.due.date ? 0 : NOW < d.announce.date ? 1 : 2;
+    const dots = (n, x0, w, y0, h, cols) => Array.from({ length: n }, (_, i) => `<circle cx="${x0 + (cols > 1 ? ((i % cols) / (cols - 1)) * w : w / 2) + (Math.floor(i / cols) % 2) * 7}" cy="${y0 + (n > cols ? (Math.floor(i / cols) / (Math.ceil(n / cols) - 1)) * h : h / 2)}" r="${n === 1 ? 11 : 5.5}" fill="var(--blue)" opacity="${n === 1 ? 1 : 0.28 + ((i * 5) % 4) * 0.14}"/>`).join("");
+    const st = [[tx("每個人的想法", "Everyone’s ideas"), tx("現在", "Now")], [tx("每組一份提案", "One proposal per group"), mdw(d.due.date)], [tx("一個題目", "One topic"), mdw(d.announce.date)]];
+    return `<figure class="pp-fun" aria-label="${tx("從想法到題目", "From ideas to one topic")}">
+      <svg viewBox="0 0 900 150" aria-hidden="true"><path d="M10 12 H300 L400 40 H560 L660 62 H890 V88 H660 L560 110 H400 L300 138 H10 Z" fill="var(--tile)"/>
+        <path d="M350 26 V124 M610 51 V99" stroke="var(--ink4)" stroke-width="1.5" stroke-dasharray="3 5"/>
+        ${dots(24, 40, 220, 38, 74, 8)}${dots(6, 430, 100, 62, 26, 3)}${dots(1, 700, 140, 50, 50, 1)}</svg>
+      <ol>${st.map(([t, w], i) => `<li${i === at ? ' class="is-now"' : ""}><b>${esc(t)}</b><span class="tn">${esc(w)}</span></li>`).join("")}</ol></figure>`;
+  }
   let exOpen = false;   // the example stays open across a language switch once someone has opened it
   function page(d, NOW) {
     const dDue = d.due ? diff(NOW, d.due.date) : null, dAnn = d.announce ? diff(NOW, d.announce.date) : null;
@@ -145,6 +158,7 @@
       <div class="pp-hero"><p class="eyebrow tn">${esc(eyebrow)}</p><h1 class="h1">${tx("題目提案", "Topic proposal")}</h1>${has(d.intro) ? `<p class="lede">${esc(L(d.intro))}</p>` : ""}
         ${empty ? `<p class="lede">${tx("內容還沒放上來。", "Nothing has been posted here yet.")}</p>` : ""}</div>
       ${d.due || d.announce ? `<div class="pp-two">${whenTile(d.due, dDue, "due", lead === "due")}${whenTile(d.announce, dAnn, "announce", lead === "announce")}</div>` : ""}
+      ${funnel(d, NOW)}
       ${what.length ? `<section class="pp-what" aria-label="${tx("每一組要交什麼", "What each group hands in")}"><h2 class="pp-k">${tx("每一組要交什麼", "What each group hands in")}</h2>
         <ul>${what.map(([href, t, n], i) => `<li><a href="${href}"><i class="tn">${i + 1}</i><b>${esc(t)}</b><span>${esc(n)} ↓</span></a></li>`).join("")}</ul></section>` : ""}
     </div>

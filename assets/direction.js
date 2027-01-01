@@ -90,6 +90,7 @@
     ].filter(Boolean);
     return `<section class="d-hero"><div class="wrap">
       <p class="eyebrow"><a href="${esc(keep("research.html"))}">${tx("研究", "Research")}</a>${"\u00A0· "}${tx("方向", "Direction")}</p>
+      ${FIG() && FIG().cover ? `<div class="d-cover">${FIG().cover(ID, C)}</div>` : ""}
       <h1 class="h1"><i class="d-dot" style="--c:${esc(C)}" aria-hidden="true"></i>${esc(TITLE())}</h1>
       ${L(D.line) ? `<p class="lede">${esc(L(D.line))}</p>` : ""}
       ${L(D.lede) ? `<p class="d-lede2">${esc(L(D.lede))}</p>` : ""}

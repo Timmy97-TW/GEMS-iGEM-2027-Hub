@@ -156,3 +156,6 @@ html:lang(zh-Hant) #page .f-card h3 { font-size: 20px; line-height: 1.45; }
   #page .f-fig__swipe { display: block; font-size: 12.5px; color: var(--ink3); margin: 8px 0 0; }
   #page .f-fig__cap { font-size: 13px; margin-top: 10px; padding-top: 12px; }
 }
+
+/* the cover leads each direction card */
+#page .f-deck__g { grid-column: 1 / -1; width: 100%; margin-bottom: 16px; }

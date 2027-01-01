@@ -176,6 +176,7 @@
       <figcaption class="f-fig__cap"><b>${tx("圖", "Fig.")} ${FIGN} |</b> ${esc(f.title)}${f.caption ? `<details class="figmore"><summary>${tx("圖說", "Legend")}</summary><p>${esc(f.caption)}</p></details>` : ""}</figcaption>
     </figure>`;
   }
+  const cover = (kind, c) => { const F = FIG(); return F && F.cover ? F.cover(kind, c) : glyph(kind, c); };
   const glyph = (kind, c) => { const F = FIG(); return F && F.glyph ? F.glyph(kind, c) : ""; };
 
   const DIRS = () => { const g = f => { try { return f(); } catch (e) { return null; } };
@@ -187,7 +188,7 @@
       <div class="h2row"><h2 class="h2">${tx("三個方向", "Three directions")}</h2></div>
       <div class="f-decks">${sm.byDeck.map(k => { const d = dir[k.id];
         return `<article class="f-deck"><a class="f-deck__go" href="${esc(keep(`d-${k.id}.html`))}">
-          <span class="f-deck__g">${glyph(k.id, k.c)}</span>
+          <span class="f-deck__g">${cover(k.id, k.c)}</span>
           <i style="--c:${esc(k.c)}" aria-hidden="true"></i><h3>${esc(L(k.t))}</h3>
           ${d && L(d.line) ? `<p>${esc(L(d.line))}</p>` : ""}
           ${k.n ? `<b>${k.n}</b><span>${tx("個發現", plural(k.n, "finding", "findings"))}</span>` : ""}

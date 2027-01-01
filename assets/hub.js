@@ -380,7 +380,10 @@
     const body = list.length
       ? `<ul class="list">${list.slice(0, 3).map(f => `<li><p><a href="research.html#${esc(f.id)}"><b>${esc(L(f.head))}</b></a></p><small>${[f.by, md(f.wk)].filter(Boolean).map(esc).join(" · ")}</small></li>`).join("")}</ul>`
         + `<p class="note">${tx(`本週 ${sm.week} 個 · 累計 ${sm.total} 個，${sm.people} 個人`, `${sm.week} this week · ${sm.total} in all, by ${sm.people} ${plural(sm.people, "person", "people")}`)}</p>`
-      : `<ul class="list list--g">${sm.byDeck.map(k => `<li><span class="list__g">${hglyph(k.id, k.c)}</span><p><a href="d-${esc(k.id)}.html"><b>${esc(L(k.t))}</b></a></p>${k.n ? `<small>${tx(`${k.n} 個發現`, `${k.n} ${plural(k.n, "finding", "findings")}`)}</small>` : ""}</li>`).join("")}</ul>`;
+      : "";
+    // Nobody has posted yet: the three directions are three pictures to walk into, across the whole row.
+    if (!list.length) return `<section class="hm__dirs" aria-label="${tx("三個方向", "Three directions")}"><div class="h2row"><h2 class="h2">${tx("三個方向", "Three directions")}</h2>${more("research.html", tx("研究", "Research"))}</div>
+      <ul>${sm.byDeck.map(k => `<li><a href="d-${esc(k.id)}.html" style="--c:${esc(k.c)}"><span class="hm__art">${hcover(k.id, k.c)}</span><b><i></i>${esc(L(k.t))}</b></a></li>`).join("")}</ul></section>`;
     return tile(list.length ? tx("研究發現", "Findings") : tx("三個方向", "Three directions"), more("research.html", sm.total ? tx(`${sm.total} 個`, `${sm.total}`) : tx("研究", "Research")), body, "o3");
   };
   const researchTileOld = () => { if (!RS || !Array.isArray(RS.cards)) return "";
@@ -586,7 +589,7 @@
     const WK = ext("HubWeekly"), sat = WK ? WK.week(TODAY) : addDays(weekOf(TODAY), 6), stale = WK && WK.stale(TODAY), post = WK && !stale ? WK.current(TODAY) : null, last = WK && WK.latest();
     const gs = post ? post.next : [], nDone = gs.filter(g => g.done).length;
     const news = WK ? WK.notices(TODAY).slice(0, 3) : [];
-    const goals = !last || (over && !post) ? "" : tile(`${tx("本週要做的", "To do this week")} · ${md(addDays(sat, -6))} – ${md(sat)}`, more(post ? `weekly.html#${post.week}` : "weekly.html", gs.length ? `${nDone} / ${gs.length} ${tx("完成", "done")}` : tx("週報", "Weekly")),
+    const goals = !last || (over && !post) ? "" : tile(`${tx("本週要做的", "To do this week")} · ${md(addDays(sat, -6))} – ${md(sat)}`, (gs.length ? `<svg class="ring" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15"/><circle cx="18" cy="18" r="15" pathLength="100" stroke-dasharray="${Math.round((nDone / gs.length) * 100)} 100"/></svg>` : "") + more(post ? `weekly.html#${post.week}` : "weekly.html", gs.length ? `${nDone} / ${gs.length} ${tx("完成", "done")}` : tx("週報", "Weekly")),
       gs.length ? nextHTML(post) : empty(post ? tx("這週沒有要交的事。", "Nothing to hand in this week.") : tx("這週的週報還沒發。", "This week’s post is not up yet.")) + (!post ? `<p class="note"><a href="weekly.html#${last.week}">${tx(`上一篇：${md(last.week)} 那一週`, `Last post: week of ${md(last.week)}`)} →</a></p>` : ""), "hm__goals");
     // Homework is a dated thing, so it sits in the timeline with everything else instead of in a tile of its own.
     const ag = over ? [] : agenda(false).slice(0, 5);
@@ -810,6 +813,7 @@
       <figcaption class="hfig__cap"><b>${tx("圖", "Fig.")} ${HFIGN} |</b> ${esc(f.title)}${f.caption ? `<details class="figmore"><summary>${tx("圖說", "Legend")}</summary><p>${esc(f.caption)}</p></details>` : ""}</figcaption>
     </figure>`;
   }
+  const hcover = (kind, c) => { const F = FIGLIB(); return F && F.cover ? F.cover(kind, c) : hglyph(kind, c); };
   const hglyph = (kind, c) => { const F = FIGLIB(); return F && F.glyph ? F.glyph(kind, c) : ""; };
 
   const creditsLede = () => {

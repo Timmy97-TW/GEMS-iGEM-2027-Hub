@@ -149,3 +149,13 @@
 .pp-fold > summary:hover .h2 { color: var(--blue); }
 .pp-fold[open] > summary { margin-bottom: 24px; }
 .pp-fold:not([open]) { padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+
+/* the funnel: ideas, proposals, one topic */
+#page .pp-fun { margin: 36px 0 0; }
+#page .pp-fun svg { display: block; width: 100%; height: auto; }
+#page .pp-fun ol { display: grid; grid-template-columns: 350fr 260fr 290fr; margin-top: 12px; }
+#page .pp-fun li { padding: 0 12px 0 10px; min-width: 0; }
+#page .pp-fun li b { display: block; font-size: 16px; font-weight: 600; line-height: 1.35; }
+#page .pp-fun li span { display: block; font-size: 13.5px; color: var(--ink3); margin-top: 2px; }
+#page .pp-fun li.is-now b { color: var(--blue); }
+@media (max-width: 640px) { #page .pp-fun li b { font-size: 14px; } #page .pp-fun li { padding: 0 6px 0 4px; } }

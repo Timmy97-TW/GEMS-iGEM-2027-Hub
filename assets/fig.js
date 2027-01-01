@@ -729,6 +729,34 @@
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 92 78" role="presentation" aria-hidden="true" style="width:100%;height:auto;display:block"><rect width="92" height="78" rx="14" fill="${C.tile}"/>${art}</svg>`;
   }
 
+  // A wide illustration for a direction: the same three ideas as the glyphs, drawn large enough to lead a card.
+  // No background of its own, so it sits on whatever tile holds it. Marks only, no words: it needs no translation.
+  function cover(kind, c) {
+    const a = c || C.blue, dots = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join("");
+    const art = {
+      // a designed backbone: a ribbon that folds back on itself, its residues as beads, one pocket that holds the target
+      denovo: dots(40, i => `<circle cx="${20 + (i % 10) * 36}" cy="${18 + Math.floor(i / 10) * 38}" r="1.6" fill="${a}" opacity=".16"/>`)
+        + `<path d="M28 112 C58 28, 96 28, 112 84 S158 136, 182 70 S228 18, 250 74 S300 128, 332 50" fill="none" stroke="${a}" stroke-opacity=".2" stroke-width="20" stroke-linecap="round"/>`
+        + `<path d="M28 112 C58 28, 96 28, 112 84 S158 136, 182 70 S228 18, 250 74 S300 128, 332 50" fill="none" stroke="${a}" stroke-width="3.4" stroke-linecap="round"/>`
+        + [[28, 112], [66, 50], [112, 84], [148, 109], [182, 70], [216, 41], [250, 74], [291, 99], [332, 50]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${i === 4 ? 9 : 5.5}" fill="${i === 4 ? a : "#fff"}" stroke="${a}" stroke-width="2.6"/>`).join("")
+        + `<circle cx="182" cy="70" r="21" fill="none" stroke="${a}" stroke-width="1.6" stroke-dasharray="3 5"/>`,
+      // light as a switch: a beam from the left, a cell on the right, and the gene inside it turned on
+      opto: `<path d="M34 75 L196 30 V120 Z" fill="${a}" opacity=".14"/><path d="M34 75 L196 52 V98 Z" fill="${a}" opacity=".2"/>`
+        + `<circle cx="34" cy="75" r="13" fill="${a}"/>` + dots(8, i => { const t = (i * Math.PI) / 4; return `<path d="M${r(34 + 19 * Math.cos(t))} ${r(75 + 19 * Math.sin(t))} L${r(34 + 26 * Math.cos(t))} ${r(75 + 26 * Math.sin(t))}" stroke="${a}" stroke-width="2.6" stroke-linecap="round"/>`; })
+        + `<rect x="196" y="24" width="138" height="102" rx="51" fill="#fff" stroke="${a}" stroke-width="3"/>`
+        + `<rect x="226" y="60" width="78" height="30" rx="15" fill="${a}"/><circle cx="289" cy="75" r="11" fill="#fff"/>`
+        + `<path d="M214 75 h6 M310 75 h8" stroke="${a}" stroke-width="2.4" stroke-linecap="round" opacity=".5"/>`
+        + dots(5, i => `<circle cx="${232 + i * 17}" cy="104" r="2.6" fill="${a}" opacity="${0.25 + i * 0.17}"/>`),
+      // many problems in, one buildable question out
+      ideas: `<path d="M20 20 H200 L262 62 H340 V88 H262 L200 130 H20 Z" fill="${a}" opacity=".12"/>`
+        + `<path d="M20 20 H200 L262 62 H340 M340 88 H262 L200 130 H20" fill="none" stroke="${a}" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>`
+        + dots(21, i => { const col = i % 7, row = Math.floor(i / 7); return `<circle cx="${40 + col * 24 + (row % 2) * 8}" cy="${45 + row * 30}" r="${5 + ((i * 7) % 3)}" fill="${a}" opacity="${0.22 + ((i * 5) % 4) * 0.12}"/>`; })
+        + `<circle cx="226" cy="75" r="6" fill="${a}" opacity=".55"/><circle cx="250" cy="75" r="6" fill="${a}" opacity=".75"/><circle cx="316" cy="75" r="10" fill="${a}"/>`
+        + `<path d="M272 75 H296 M289 68 l8 7 l-8 7" fill="none" stroke="${a}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`
+    }[kind] || "";
+    return art ? `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 150" role="presentation" aria-hidden="true" style="width:100%;height:auto;display:block">${art}</svg>` : "";
+  }
+
   // ---- api ----------------------------------------------------------------------------------------
   const names = () => Object.keys(FIGS);
   const has = n => Object.prototype.hasOwnProperty.call(FIGS, n);
@@ -797,5 +825,5 @@
     return errs;
   }
 
-  return { figure, svg, has, names, glyph, validate, _m: { wrap, px, emWidth, logScale, fitsW } };
+  return { figure, svg, has, names, glyph, cover, validate, _m: { wrap, px, emWidth, logScale, fitsW } };
 }));

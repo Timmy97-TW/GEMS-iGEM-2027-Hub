@@ -201,7 +201,7 @@
     const pts = vals.map((v, i) => `${X(i).toFixed(1)},${Y(v).toFixed(1)}`);
     return `<svg class="spark" viewBox="0 0 ${w} ${h}" aria-hidden="true"><path class="spark__l" d="M${pts.join(" L")}"/><circle cx="${X(vals.length - 1).toFixed(1)}" cy="${Y(vals[vals.length - 1]).toFixed(1)}" r="3"/></svg>`;
   };
-  const ring = (n, of) => { const r = 17, c = 2 * Math.PI * r, f = of ? Math.min(1, n / of) : 0;
+  const ringA = (n, of) => { const r = 17, c = 2 * Math.PI * r, f = of ? Math.min(1, n / of) : 0;
     return `<svg class="aring" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="${r}"/>${f ? `<circle class="aring__v" cx="22" cy="22" r="${r}" stroke-dasharray="${(c * f).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 22 22)"/>` : ""}</svg>`; };
   const delta = (a, b, w) => (b == null || a === b ? "" : `<em class="dl${a > b ? " dl--up" : ""}" title="${esc(tx(`和 ${md(w)} 比`, `vs ${md(w)}`))}">${a > b ? "▲" : "▼"}${Math.abs(a - b)}</em>`);
   const mixBar = (c, keys, name) => `<span class="mix" role="img" aria-label="${esc(keys.filter(k => c[k]).map(k => `${name(k)} ${c[k]}`).join(tx("、", ", ")))}">${keys.filter(k => c[k]).map(k => `<i class="m-${k}" style="flex:${c[k]}" title="${esc(name(k))} ${c[k]}"></i>`).join("")}</span>`;
@@ -243,8 +243,8 @@
     const li = D.weeks.length - 1, N = D.people.length, mk = p => wkMark(p.id, last), prev = D.weeks[li - 1];
     const f = wkFacts(last), pf = prev ? wkFacts(prev) : null, lastEs = f.es, wrote = new Set(lastEs.map(e => e.p)).size;
     const nums = [
-      ...(f.roll ? [[tx("出席", "Present"), `${f.here}<em> / ${f.roll}</em>`, pf && pf.roll ? delta(f.here, pf.here, prev) : "", ring(f.here, f.roll)]] : []),
-      [tx("寫了紀錄", "Wrote it down"), `${wrote}<em> / ${N}</em>`, pf ? delta(wrote, new Set(pf.es.map(e => e.p)).size, prev) : "", ring(wrote, N)],
+      ...(f.roll ? [[tx("出席", "Present"), `${f.here}<em> / ${f.roll}</em>`, pf && pf.roll ? delta(f.here, pf.here, prev) : "", ringA(f.here, f.roll)]] : []),
+      [tx("寫了紀錄", "Wrote it down"), `${wrote}<em> / ${N}</em>`, pf ? delta(wrote, new Set(pf.es.map(e => e.p)).size, prev) : "", ringA(wrote, N)],
       [tx("★ 和 ◆", "★ and ◆"), `${lastEs.filter(e => e.lv === "v" && !e.redo).length}<em> ★ </em>${lastEs.filter(e => e.lv === "o" && !e.redo).length}<em> ◆</em>`, "", ""],
       [tx("等組長核定", "Waiting for the lead"), `${f.pend}<em> ${tx("筆", "entries")}</em>`, "", ""]];
     const groups = [...GROUPS, OTHER].map(g => ({ g, ps: D.people.filter(p => (g.k === "_" ? !G[p.g] || p.g === "all" : p.g === g.k)).sort(byName) })).filter(x => x.ps.length);
@@ -293,7 +293,7 @@
     const months = monthRow(li > 3 ? li - 2 : li + 1).map((x, i) => (i === li && li ? `<span class="hs__now">${md(ws[i])}</span>` : x)).join("");
     const sq = (r, i) => { const c = n[r.g.k + i] || 0, a = c ? 0.16 + 0.84 * (c / max) : 0;
       return `<button class="hs__c${i === li ? " hs__c--last" : ""}" data-gowk="${i}" style="--a:${a.toFixed(2)};--i:${i}" title="${esc(`${md(ws[i])} · ${L(r.g)} · ${c} ${tx("筆", c === 1 ? "entry" : "entries")}`)}" aria-label="${esc(`${md(ws[i])} ${L(r.g)} ${c}`)}"></button>`; };
-    const big = [[D.entries.length, tx("筆紀錄", D.entries.length === 1 ? "entry" : "entries"), spark(tot)], [`${wrote}<em> / ${D.people.length}</em>`, tx("人寫過", "people have written"), ring(wrote, D.people.length)],
+    const big = [[D.entries.length, tx("筆紀錄", D.entries.length === 1 ? "entry" : "entries"), spark(tot)], [`${wrote}<em> / ${D.people.length}</em>`, tx("人寫過", "people have written"), ringA(wrote, D.people.length)],
       ...(stars ? [[stars, tx("個已核定的 ★", "confirmed ★"), `<span class="sbars" aria-hidden="true">${st.map(v => `<i style="height:${(v / Math.max(1, ...st)) * 100}%"></i>`).join("")}</span>`]] : []), [ws.length, tx("個週六", ws.length === 1 ? "Saturday" : "Saturdays"), ""]];
     return `<div class="panel hs hs--a"><div class="hs__n">${big.map(([v, l, pic]) => `<div>${pic}<span><strong>${v}</strong><small>${l}</small></span></div>`).join("")}</div>
       <div class="hs__s"><div class="hs__g" style="--n:${ws.length}" role="group" aria-label="${tx("每組每個週六的紀錄筆數", "Entries per group on each Saturday")}">
@@ -370,7 +370,7 @@
   const still = cls => (document.querySelector("#bd-body ." + cls) ? " c-still" : "");
   const pop = i => ` style="--i:${i}"`;
   // A donut of counts: [[n, colour], …]. All zero draws the empty track only.
-  const ring = (parts, size, sw) => {
+  const ringC = (parts, size, sw) => {
     const r = (size - sw) / 2, c = size / 2, C = 2 * Math.PI * r, live = parts.filter(p => p[0] > 0), tot = live.reduce((s, p) => s + p[0], 0), gap = live.length > 1 ? 3 : 0;
     let off = 0;
     const arcs = live.map(([n, col]) => { const len = (n / tot) * C, s = `<circle cx="${c}" cy="${c}" r="${r}" stroke="${col}" stroke-dasharray="${Math.max(0.5, len - gap).toFixed(2)} ${(C - Math.max(0.5, len - gap)).toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}"/>`; off += len; return s; }).join("");
@@ -411,7 +411,7 @@
     let i = 0;
     return `<div class="c-map${still("c-map")}">
       <div class="panel c-sum">
-        <div class="c-sum__r">${ring(STS.map(k => [by(k), STC[k]]), 132, 14)}<div><strong>${by("done")}</strong><small>/ ${N} ${tx("完成", "done")}</small></div></div>
+        <div class="c-sum__r">${ringC(STS.map(k => [by(k), STC[k]]), 132, 14)}<div><strong>${by("done")}</strong><small>/ ${N} ${tx("完成", "done")}</small></div></div>
         <div class="c-sts" role="group" aria-label="${tx("依狀態篩選", "Filter by status")}">${STS.map(k => `<button class="c-st" data-cst="${k}" aria-pressed="${CS.st === k}"${by(k) ? "" : " disabled"} style="--sc:${STC[k]}"><strong>${by(k)}</strong><span><i></i>${tx(...STN[k])}</span></button>`).join("")}</div>
         <div class="c-lm">${lanes.map(({ g, ts }) => `<button data-clane="${esc(g.k)}" style="--gc:${g.c}"><b><i></i>${esc(L(g))}</b>${taskPips(ts)}<small>${ts.length}</small></button>`).join("")}</div>
       </div>
@@ -639,7 +639,7 @@
     const pic = `<div class="panel wkp">
         <div class="wkp__h">${step(S.wk - 1, tx("上一週", "Previous week"), "M14.5 6 8.5 12l6 6")}<h3>${md(wk)}</h3>${step(S.wk + 1, tx("下一週", "Next week"), "m9.5 6 6 6-6 6")}<small>${tx(`第 ${S.wk + 1} / ${D.weeks.length} 個週六`, `Saturday ${S.wk + 1} of ${D.weeks.length}`)}</small></div>
         <div class="wkp__g">
-          <div><div class="wkp__n">${ring(wrote.size, N)}<span><strong>${wrote.size}<em> / ${N}</em>${pf ? delta(wrote.size, new Set(pf.es.map(e => e.p)).size, pw) : ""}</strong><small>${tx("人寫了紀錄", "wrote it down")}</small></span></div>
+          <div><div class="wkp__n">${ringA(wrote.size, N)}<span><strong>${wrote.size}<em> / ${N}</em>${pf ? delta(wrote.size, new Set(pf.es.map(e => e.p)).size, pw) : ""}</strong><small>${tx("人寫了紀錄", "wrote it down")}</small></span></div>
             ${f.who.length ? `<div class="wkp__av">${f.who.map(id => `<button data-who="${esc(id)}" aria-label="${esc(nameOf(per(id)))}">${av(per(id))}</button>`).join("")}</div>` : ""}</div>
           <div><div class="wkp__n"><span><strong>${f.n}${pf ? delta(f.n, pf.n, pw) : ""}</strong><small>${tx("筆紀錄", f.n === 1 ? "entry" : "entries")}</small></span></div>
             ${f.n ? `${mixBar(f.lv, lvKeys, lvName)}<div class="gleg">${lvKeys.filter(k => f.lv[k]).map(k => `<span><i class="c c--${k}">${LV[k] ? LV[k].g : "·"}</i>${esc(lvName(k))} <b>${f.lv[k]}</b></span>`).join("")}</div>
@@ -702,7 +702,7 @@
   const photosOf = es => es.filter(e => Array.isArray(e.ph)).flatMap(e => e.ph.filter(goodId).map(id => ({ id, e })));
   const researchOf = pid => { const R = typeof RESEARCH === "object" && RESEARCH && Array.isArray(RESEARCH.cards) ? RESEARCH : null; return R ? R.cards.filter(c => c && c.p === pid) : null; };
   // ---------- the member page opens on a picture: level mix, the season's Saturdays, areas covered ----------
-  const ring = (c, mid, unit, label) => {
+  const ringB = (c, mid, unit, label) => {
     const ks = "voqb".split("").filter(k => c[k]), tot = ks.reduce((s, k) => s + c[k], 0), R = 44, C = 2 * Math.PI * R, gap = ks.length > 1 ? 3 : 0; let off = 0;
     const segs = ks.map(k => { const len = (c[k] / tot) * C, s = `<circle r="${R}" cx="60" cy="60" stroke="var(--${k})" stroke-dasharray="${Math.max(1, len - gap).toFixed(1)} ${C.toFixed(1)}" stroke-dashoffset="${(-off).toFixed(1)}"/>`; off += len; return s; }).join("");
     return `<svg class="lvr" viewBox="0 0 120 120" role="img" aria-label="${esc(label)}"><circle class="lvr__t" r="${R}" cx="60" cy="60"/><g class="lvr__s" transform="rotate(-90 60 60)">${segs}</g>
@@ -724,7 +724,7 @@
     // Nothing written, no roll call, no hours: say so once, calmly, instead of a page of zeros.
     if (!es.length && !hasAtt && !hasHrs) return `${head}
       <div class="dr__b">
-        <div class="dcard pic pic--0"><div class="pic__top">${ring({}, "voq".split("").filter(k => LV[k]).map(k => LV[k].g).join(" "), "", tx("還沒有紀錄", "No entries yet"))}
+        <div class="dcard pic pic--0"><div class="pic__top">${ringB({}, "voq".split("").filter(k => LV[k]).map(k => LV[k].g).join(" "), "", tx("還沒有紀錄", "No entries yet"))}
           <div><b class="pic__0">${tx("還沒有紀錄", "No entries yet")}</b><p class="bnote">${tx("第一個週六核定之後，這一頁開始有內容。", "This page fills in after the first confirmed Saturday.")}</p></div></div>
           ${D.weeks.length ? weekStrip(pid) : ""}${ownedBy(pid)}</div>
         ${researchCard(pid)}${key}
@@ -750,7 +750,7 @@
     const pts = ptsOf(es);
     return `${head}
       <div class="dr__b">
-        <div class="dcard pic"><div class="pic__top">${ring(s.c, pts, tx("分", pts === 1 ? "pt" : "pts"), tx(`整季已核定 ${pts} 分`, `${ptsU(pts)} confirmed this season`))}
+        <div class="dcard pic"><div class="pic__top">${ringB(s.c, pts, tx("分", pts === 1 ? "pt" : "pts"), tx(`整季已核定 ${pts} 分`, `${ptsU(pts)} confirmed this season`))}
           <div>${ra.n ? `<p class="pic__rk">${tx(`整季第 ${ra.r} / ${N} 名`, `#${ra.r} of ${N} this season`)}</p>` : ""}${lvCounts(s.c)}
             ${pend || redo ? `<p class="dr__more">${[pend ? tx(`另有 ${pend} 筆等組長核定`, `${pend} more waiting for the lead`) : "", redo ? tx(`${redo} 筆被退回重做`, `${redo} sent back`) : ""].filter(Boolean).join(tx("，", ", "))}${tx("。", ".")}</p>` : ""}</div></div>
           ${D.weeks.length ? `<div class="pic__r"><small>${tx("週六", "Saturdays")} · ${wroteW.size} / ${D.weeks.length}</small>${weekStrip(pid)}</div>` : ""}
